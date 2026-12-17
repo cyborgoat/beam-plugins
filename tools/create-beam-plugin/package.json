@@ -1,0 +1,19 @@
+{
+  "name": "create-beam-plugin",
+  "version": "0.1.0",
+  "description": "Create a standalone TypeScript plugin for the Beam desktop launcher.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/x21labs/beam-plugins.git",
+    "directory": "tools/create-beam-plugin"
+  },
+  "bin": {
+    "create-beam-plugin": "index.mjs"
+  },
+  "engines": { "node": ">=24" },
+  "files": ["index.mjs", "template"],
+  "scripts": { "test": "node --test cli.test.mjs" },
+  "publishConfig": { "registry": "https://registry.npmjs.org/", "access": "public" }
+}

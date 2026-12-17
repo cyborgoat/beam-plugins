@@ -1,6 +1,30 @@
 # Beam plugins
 
-Build downloadable plugins for [Beam](https://beam.x21labs.com) with Node.js 24 or later and pnpm 12.28.0. You can clone this repository anywhere. The build pulls [`@x21labs/beam-plugin-sdk`](https://www.npmjs.com/package/@x21labs/beam-plugin-sdk) from npm. You only need the installed app to run the result.
+Build a plugin anywhere with Node.js 24 or later and pnpm 12.28.0. You only need [Beam](https://beam.x21labs.com) installed to run it. The project gets the [SDK](https://www.npmjs.com/package/@x21labs/beam-plugin-sdk) from npm.
+
+## Create a plugin
+
+Run the following commands in a directory where you keep your projects. [create-beam-plugin](tools/create-beam-plugin) creates a standalone project without cloning this repository.
+
+```sh
+pnpm create beam-plugin my-plugin
+cd my-plugin
+pnpm install --frozen-lockfile
+pnpm build
+```
+
+In Beam, open **Settings → Plugins → Install from File…** and choose **`my-plugin.beam-plugin`**. Type `my-plugin Ada`, open **My Plugin Greeting**, and press Enter to toggle uppercase. Edit `src/index.ts`, rebuild, and reinstall to see your changes.
+
+Follow the [developer guide](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#write-your-first-command) to learn how commands run, add permissions and troubleshoot issues. The standalone examples [Tally](examples/tally/README.md) and [Reader](examples/reader/README.md) show persistent state, confirmations, and formatted text.
+
+## Choose a view
+
+Open a screenshot to enlarge it. The code links show how one plugin uses all three views.
+
+| Browse items | Collect input | Show a result |
+| --- | --- | --- |
+| ![Tasks grouped by date in a list](plugins/todo/previews/list.webp) | ![Form with title, notes and due date](plugins/todo/previews/add.webp) | ![Task details and metadata](plugins/todo/previews/detail.webp) |
+| [ListView](plugins/todo/src/views/list.ts) groups rows and exposes actions. | [FormView](plugins/todo/src/views/form.ts) validates fields and submits changes. | [DetailView](plugins/todo/src/views/detail.ts) displays text and metadata. |
 
 ## Build and install a plugin
 
@@ -26,11 +50,17 @@ The build validates the manifest, checks TypeScript, and bundles the worker and 
 
 You can also run `pnpm build` inside an individual plugin folder after installing dependencies at the root.
 
-## Write your own plugin
+## Submit a plugin
 
-Follow the [step-by-step authoring guide](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#write-your-first-command) to add a command, declare permissions, handle events, and test your archive. Keep each catalog plugin’s source, manifest, user instructions and optional previews together in [plugins](plugins).
+You can share a `.beam-plugin` file directly. For a public catalog listing, submit a pull request to [x21labs/beam-plugins](https://github.com/x21labs/beam-plugins).
 
-For a project outside the catalog, copy [Tally](examples/tally/README.md) for persistent state and confirmation actions or [Reader](examples/reader/README.md) for formatted text. Each example has its own lockfile and builds from its own folder.
+1. Fork this repository, clone your fork and create a branch. Run `pnpm install --frozen-lockfile` at its root.
+2. Create `plugins/<id>/`. Copy your standalone project's `manifest.json`, `src/`, and README there. Include any declared `showcase.json` and `previews/`. Document a sample query, shortcuts, permissions, and what data the plugin stores.
+3. Use the catalog [package.json](plugins/todo/package.json) and [tsconfig.json](plugins/todo/tsconfig.json) as templates. Give the package a unique name and match its version to the manifest. Keep the shared build script. The workspace supplies the SDK and packager, so leave the standalone build configuration, lockfile and generated files out of the plugin folder.
+4. Run `pnpm install` at the root to update the workspace lockfile. Run `pnpm build <id>` and `pnpm test`. Install the new archive in Beam and try the documented query, empty input and any actions that change data.
+5. Commit the plugin folder and updated root lockfile. Push to your fork and open a pull request against `x21labs/beam-plugins:main`. Include the test steps and a screenshot of the result. For updates, keep the existing ID and bump the manifest version.
+
+The [publishing guide](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#publishing-previews-and-configuring-a-registry) covers optional catalog screenshots. The website updates after the pull request merges.
 
 ## SDK upgrades
 

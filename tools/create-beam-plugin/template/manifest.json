@@ -1,0 +1,17 @@
+{
+  "apiVersion": 1,
+  "id": "{{id}}",
+  "name": "{{title}}",
+  "version": "0.1.0",
+  "description": "Greet someone by name and toggle uppercase text.",
+  "entry": "dist/index.js",
+  "permissions": [],
+  "commands": [
+    { "id": "show", "name": "{{title}} Greeting", "alias": "{{alias}}" }
+  ],
+  "searchExample": {
+    "commandId": "show",
+    "argument": "Ada",
+    "description": "Press Enter in the greeting to toggle uppercase."
+  }
+}
