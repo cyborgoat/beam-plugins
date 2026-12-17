@@ -1,0 +1,26 @@
+name: Publish Beam plugins
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'plugins/**'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  publish:
+    if: github.repository == 'x21labs/beam-plugins' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Request a production website build
+        env:
+          GH_TOKEN: ${{ secrets.BEAM_WEBSITE_DISPATCH_TOKEN }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::error::Set BEAM_WEBSITE_DISPATCH_TOKEN in x21labs/beam-plugins with Actions write access to x21labs/beam."
+            exit 1
+          fi
+          gh workflow run website.yml --repo x21labs/beam --ref main
