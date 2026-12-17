@@ -1,4 +1,4 @@
-import type { CommandContext, PluginEvent } from "@beam/plugin-sdk";
+import type { CommandContext, PluginEvent } from "@x21labs/beam-plugin-sdk";
 import { createDraft, newId, normalizePriority, showsCompleted, type TodoDraft, type TodoItem, type TodoState } from "./model";
 import { saveTodos } from "./storage";
 

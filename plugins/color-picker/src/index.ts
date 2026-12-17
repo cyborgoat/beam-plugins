@@ -1,4 +1,4 @@
-import { defineCommand, definePlugin, type FormField } from "@beam/plugin-sdk";
+import { defineCommand, definePlugin, type FormField } from "@x21labs/beam-plugin-sdk";
 import { formats } from "./colors";
 
 type Format = "HEX" | "RGB" | "HSL";

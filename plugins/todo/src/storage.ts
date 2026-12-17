@@ -1,4 +1,4 @@
-import type { CommandContext } from "@beam/plugin-sdk";
+import type { CommandContext } from "@x21labs/beam-plugin-sdk";
 import type { TodoItem } from "./model";
 
 const STORAGE_KEY = "todos:v1";

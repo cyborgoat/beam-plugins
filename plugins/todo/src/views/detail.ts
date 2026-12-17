@@ -1,4 +1,4 @@
-import type { DetailView } from "@beam/plugin-sdk";
+import type { DetailView } from "@x21labs/beam-plugin-sdk";
 import {
   formatShortDate,
   listColor,

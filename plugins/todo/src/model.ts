@@ -1,4 +1,4 @@
-import type { RenderContext, SemanticColor } from "@beam/plugin-sdk";
+import type { RenderContext, SemanticColor } from "@x21labs/beam-plugin-sdk";
 
 export type Priority = "none" | "low" | "medium" | "high";
 

@@ -1,4 +1,4 @@
-import { defineCommand, definePlugin, type ActionItem } from "@beam/plugin-sdk";
+import { defineCommand, definePlugin, type ActionItem } from "@x21labs/beam-plugin-sdk";
 
 const increment: ActionItem = {
   id: "increment",

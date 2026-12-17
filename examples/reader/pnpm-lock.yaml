@@ -8,9 +8,9 @@ importers:
 
   .:
     devDependencies:
-      '@beam/plugin-sdk':
-        specifier: link:../../../../beam/packages/plugin-sdk
-        version: link:../../../../beam/packages/plugin-sdk
+      '@x21labs/beam-plugin-sdk':
+        specifier: 0.0.6
+        version: 0.0.6
       fflate:
         specifier: ^0.8.4
         version: 0.8.4
@@ -325,6 +325,9 @@ packages:
   '@types/estree@1.0.11':
     resolution: {integrity: sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==}
 
+  '@x21labs/beam-plugin-sdk@0.0.6':
+    resolution: {integrity: sha512-JuECA+vaEQ3hrBVfb8nj9fT5scF/c6D2rO2JI/Ws/o0EypYKzPskwXs0BSgvei2e25vV6bQi63De8VRwL66ETw==}
+
   esbuild@0.28.2:
     resolution: {integrity: sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA==}
     engines: {node: '>=18'}
@@ -580,6 +583,8 @@ snapshots:
     optional: true
 
   '@types/estree@1.0.11': {}
+
+  '@x21labs/beam-plugin-sdk@0.0.6': {}
 
   esbuild@0.28.2:
     optionalDependencies:

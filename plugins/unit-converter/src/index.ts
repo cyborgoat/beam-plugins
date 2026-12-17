@@ -1,4 +1,4 @@
-import { defineCommand, definePlugin, type ListControl } from "@beam/plugin-sdk";
+import { defineCommand, definePlugin, type ListControl } from "@x21labs/beam-plugin-sdk";
 import { calculate, categoryOf, convert, editInput, selectUnit, unitName, units, type State } from "./units";
 
 function controls({ from, to }: State): ListControl[] {

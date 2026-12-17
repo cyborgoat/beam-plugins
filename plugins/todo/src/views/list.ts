@@ -5,7 +5,7 @@ import type {
   ListSection,
   ListView,
   RenderContext,
-} from "@beam/plugin-sdk";
+} from "@x21labs/beam-plugin-sdk";
 import {
   availableLists,
   bucketForTodo,

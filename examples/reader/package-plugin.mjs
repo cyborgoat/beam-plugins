@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { validateManifest } from "../../../../beam/scripts/plugin-manifest.mjs";
+import { validateManifest } from "@x21labs/beam-plugin-sdk/manifest";
 import { zipSync } from "fflate";
 
 const output = resolve("reader.beam-plugin");

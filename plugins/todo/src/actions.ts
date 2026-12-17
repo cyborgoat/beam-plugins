@@ -1,4 +1,4 @@
-import { shortcuts, type ActionItem } from "@beam/plugin-sdk";
+import { shortcuts, type ActionItem } from "@x21labs/beam-plugin-sdk";
 import { addDaysIso, todayIso, type TodoItem } from "./model";
 
 export const addTaskAction: ActionItem = {

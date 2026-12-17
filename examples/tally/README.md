@@ -4,11 +4,11 @@ Tally is a small Beam plugin that saves a counter between sessions. Its [source]
 
 ## Build and install
 
-From the beam-plugins repository root, run
+Use Node.js 24 or later and pnpm 12.28.0. From the beam-plugins repository root, run
 
 ```sh
 cd examples/tally
-pnpm install
+pnpm install --frozen-lockfile
 pnpm build
 ```
 
@@ -25,7 +25,7 @@ The Overview shows a sample starting value of zero. Open the command to see your
 
 ## Edit the plugin
 
-Tally has its own pnpm workspace and links to the [local SDK](https://github.com/x21labs/beam/tree/main/packages/plugin-sdk). Edit [src/index.ts](src/index.ts) and run `pnpm build` again from this folder to refresh the package.
+Tally installs the [Beam SDK](https://www.npmjs.com/package/@x21labs/beam-plugin-sdk) from npm. You can copy this folder anywhere. Edit [src/index.ts](src/index.ts), run `pnpm build` in the copied folder, and reinstall `tally.beam-plugin`.
 
 For live iteration, replace `dist/index.js` inside Beam’s installed `example-tally` folder. Find the folder and troubleshoot loader errors using the [plugin developer guide](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md).
 

@@ -4,12 +4,14 @@
   "type": "module",
   "packageManager": "pnpm@12.28.0",
   "scripts": {
-    "build": "pnpm typecheck && pnpm --dir ../../beam build:plugins",
+    "build": "node scripts/build.mjs",
     "typecheck": "pnpm -r run typecheck",
     "test": "node --test plugins/*/*.test.mjs"
   },
   "devDependencies": {
-    "@beam/plugin-sdk": "link:../../beam/packages/plugin-sdk",
-    "typescript": "^5.9.3"
+    "@x21labs/beam-plugin-sdk": "0.0.6",
+    "fflate": "^0.8.4",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
   }
 }

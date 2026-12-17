@@ -3,7 +3,7 @@ import {
   definePlugin,
   type PluginView,
   type RenderContext,
-} from "@beam/plugin-sdk";
+} from "@x21labs/beam-plugin-sdk";
 import { handleTodoEvent } from "./events";
 import { createDraft, type TodoState } from "./model";
 import { loadTodos } from "./storage";

@@ -2,7 +2,7 @@ import {
   defineCommand, definePlugin, parseTags, shortcuts,
   type ActionItem, type CommandContext, type DetailView, type FormView,
   type ListFilter, type MarkdownDocument, type NoteItem, type NoteResults,
-} from "@beam/plugin-sdk";
+} from "@x21labs/beam-plugin-sdk";
 
 interface Draft {
   id?: string;

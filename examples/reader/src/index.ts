@@ -1,4 +1,4 @@
-import { definePlugin, defineCommand, iconPicker } from "@beam/plugin-sdk";
+import { definePlugin, defineCommand, iconPicker } from "@x21labs/beam-plugin-sdk";
 
 type State = { icon: string; page: "markdown" | "code" | "settings" | "error" | "loading" };
 

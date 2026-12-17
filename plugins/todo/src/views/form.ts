@@ -1,4 +1,4 @@
-import { shortcuts, type FormView, type RenderContext } from "@beam/plugin-sdk";
+import { shortcuts, type FormView, type RenderContext } from "@x21labs/beam-plugin-sdk";
 import {
   addDaysIso,
   availableLists,

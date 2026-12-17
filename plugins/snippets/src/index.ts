@@ -7,7 +7,7 @@ import {
   type CommandContext,
   type DetailView,
   type ActionItem,
-} from "@beam/plugin-sdk";
+} from "@x21labs/beam-plugin-sdk";
 
 interface Snippet {
   id: string;
