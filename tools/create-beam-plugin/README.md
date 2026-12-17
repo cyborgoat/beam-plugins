@@ -1,13 +1,15 @@
-# create-beam-plugin
+# @x21labs/create-beam-plugin
 
 Create an independent TypeScript project for the [Beam launcher](https://beam.x21labs.com). Use Node.js 24 or later and pnpm 12.28.0.
 
 ```sh
-pnpm create beam-plugin my-plugin
+pnpm create @x21labs/beam-plugin my-plugin
 cd my-plugin
 pnpm install --frozen-lockfile
 pnpm build
 ```
+
+The shorter `pnpm create beam-plugin my-plugin` command runs this generator through the [compatibility wrapper](https://www.npmjs.com/package/create-beam-plugin).
 
 Choose a new folder name starting with a lowercase letter. Use up to 40 lowercase letters, digits, hyphens or underscores. The generator writes files only inside the new folder.
 

@@ -2,10 +2,10 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const usage = "Usage: pnpm create beam-plugin <plugin-id>";
+const usage = "Usage: pnpm create @x21labs/beam-plugin <plugin-id>";
 const [id, ...extra] = process.argv.slice(2);
 if (id === "--help" || id === "-h") {
-  console.log(usage + "\nExample: pnpm create beam-plugin my-plugin");
+  console.log(usage + "\nExample: pnpm create @x21labs/beam-plugin my-plugin");
   process.exit(0);
 }
 

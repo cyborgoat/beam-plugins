@@ -1,0 +1,21 @@
+{
+  "name": "create-beam-plugin",
+  "version": "0.1.1",
+  "description": "Short command for the official @x21labs/create-beam-plugin generator.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/x21labs/beam-plugins.git",
+    "directory": "tools/create-beam-plugin-wrapper"
+  },
+  "bin": {
+    "create-beam-plugin": "index.mjs"
+  },
+  "engines": { "node": ">=24" },
+  "files": ["index.mjs"],
+  "dependencies": {
+    "@x21labs/create-beam-plugin": "0.1.0"
+  },
+  "publishConfig": { "registry": "https://registry.npmjs.org/", "access": "public" }
+}

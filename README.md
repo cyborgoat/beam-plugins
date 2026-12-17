@@ -4,14 +4,16 @@ Build a plugin anywhere with Node.js 24 or later and pnpm 12.28.0. You only need
 
 ## Create a plugin
 
-Run the following commands in a directory where you keep your projects. [create-beam-plugin](tools/create-beam-plugin) creates a standalone project without cloning this repository.
+Run the following commands in a directory where you keep your projects. [@x21labs/create-beam-plugin](tools/create-beam-plugin) creates a standalone project without cloning this repository.
 
 ```sh
-pnpm create beam-plugin my-plugin
+pnpm create @x21labs/beam-plugin my-plugin
 cd my-plugin
 pnpm install --frozen-lockfile
 pnpm build
 ```
+
+The short command `pnpm create beam-plugin my-plugin` uses the [compatibility wrapper](tools/create-beam-plugin-wrapper) to run the same generator.
 
 In Beam, open **Settings → Plugins → Install from File…** and choose **`my-plugin.beam-plugin`**. Type `my-plugin Ada`, open **My Plugin Greeting**, and press Enter to toggle uppercase. Edit `src/index.ts`, rebuild, and reinstall to see your changes.
 
