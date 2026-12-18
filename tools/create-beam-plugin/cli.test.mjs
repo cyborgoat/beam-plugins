@@ -16,6 +16,20 @@ function project(t) {
   };
 }
 
+test("both commands use the same generator version", t => {
+  const { cwd, run } = project(t);
+  const readPackage = path => JSON.parse(readFileSync(join(import.meta.dirname, path, "package.json"), "utf8"));
+  const generator = readPackage(".");
+  const wrapper = readPackage("../create-beam-plugin-wrapper");
+  assert.equal(wrapper.dependencies[generator.name], generator.version);
+  for (const flag of ["--version", "-v"]) {
+    const result = run(flag);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout.trim(), generator.version);
+  }
+  assert.deepEqual(readdirSync(cwd), []);
+});
+
 test("generate an independent plugin and preserve user edits on rerun", t => {
   const { cwd, run } = project(t);
   const first = run("my-plugin");
@@ -27,7 +41,11 @@ test("generate an independent plugin and preserve user edits on rerun", t => {
   assert.equal(manifest.name, "My Plugin");
   assert.equal(manifest.commands[0].alias, "my-plugin");
   assert.match(read("src/index.ts"), /defineCommand/);
-  assert.match(read("pnpm-lock.yaml"), /@x21labs\/beam-plugin-sdk/);
+  const sdk = JSON.parse(read("package.json")).devDependencies["@x21labs/beam-plugin-sdk"];
+  assert.match(sdk, /^\d+\.\d+\.\d+$/);
+  const pin = `@x21labs/beam-plugin-sdk@${sdk}`;
+  assert.ok(read("pnpm-lock.yaml").includes(pin));
+  assert.ok(read("pnpm-workspace.yaml").includes(pin));
   assert.match(read(".gitignore"), /\.beam-plugin/);
   writeFileSync(join(root, "README.md"), "preserve me");
   assert.notEqual(run("my-plugin").status, 0);

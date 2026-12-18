@@ -22,3 +22,5 @@ Keep command IDs in [manifest.json](manifest.json) and `definePlugin` in sync. U
 [Beam plugin developer guide](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md)
 
 Explore the [standalone examples](https://github.com/x21labs/beam-plugins/tree/main/examples). Start with Views for List, Form and Detail, then choose Tally for persistence or Reader for rich text and navigation.
+
+For [additional views](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#workspace-views-and-controls), use Beam and SDK 0.1.0 or later. Check `ctx.capabilities` before rendering each optional view and keep a fallback for older hosts. Keep manifest `apiVersion` at `1`.

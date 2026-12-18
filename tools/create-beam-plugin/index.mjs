@@ -2,8 +2,13 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const usage = "Usage: pnpm create @x21labs/beam-plugin <plugin-id>";
+const usage = "Usage: pnpm create @x21labs/beam-plugin <plugin-id> | --help | --version";
 const [id, ...extra] = process.argv.slice(2);
+if (id === "--version" || id === "-v") {
+  const { version } = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
+  console.log(version);
+  process.exit(0);
+}
 if (id === "--help" || id === "-h") {
   console.log(usage + "\nExample: pnpm create @x21labs/beam-plugin my-plugin");
   process.exit(0);

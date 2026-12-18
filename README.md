@@ -51,6 +51,16 @@ In Beam, choose **Settings → Plugins → Install from File…** and select **v
 
 The [examples index](examples/README.md) includes the archive name and installation steps for each project. Each example builds independently and stays out of the public catalog.
 
+Beam and SDK 0.1.0 add five [workspace views](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#workspace-views-and-controls). Check the matching `ctx.capabilities` flag and keep a List, Form or Detail fallback for older hosts.
+
+| View | Use it for |
+| --- | --- |
+| Chat | A conversation with a composer and optional streaming replies |
+| Transform | Editable input and a result, with separate source and target selectors for translation |
+| Grid | Browsing visual items such as colors or images |
+| Calendar | A date picker with an agenda for the selected day |
+| Table | Sorting and paging through comparable rows |
+
 For a larger working example, open a screenshot or follow the source links below.
 
 | Browse items | Collect input | Show a result |
@@ -98,12 +108,13 @@ The [publishing guide](https://github.com/x21labs/beam/blob/main/docs/plugin-dev
 
 The workspace, each standalone example and the generator template pin the SDK independently. The SDK version follows the Beam release that introduced a change. Keep the manifest’s `apiVersion` at 1 for the current worker protocol.
 
+Existing archives bundle their own SDK. A new Beam release alone requires no catalog version bump. Upgrade the starter after npm publishes the SDK, then release both CLI packages using the [generator checklist](tools/README.md).
+
 To adopt a new SDK, run `pnpm add -Dw --save-exact @x21labs/beam-plugin-sdk@<version>` at the root. For each example you want to update, run `pnpm add -D --save-exact @x21labs/beam-plugin-sdk@<version>` inside its folder. Replace `<version>` with the published version. If adopting a verified release on its release day, update the exact SDK exception in the corresponding `pnpm-workspace.yaml`. Keep generated archives out of Git.
 
 1. Review optional capabilities and keep a fallback for older hosts. Rebuild and test each updated package against installed Beam.
-2. Update the generator’s template package and workspace settings. Regenerate its `lock.yaml` from a fresh starter’s `pnpm-lock.yaml` and follow the [generator release checklist](tools/README.md). The wrapper pins the scoped generator.
-3. Commit the package files and lockfiles together. Increase the version of every catalog package whose archive changed, including changes caused by the SDK. Run `pnpm build` followed by `node --test scripts/archives.test.mjs`.
-4. Check [Verify plugins](.github/workflows/verify.yml) on the pull request. It also builds the standalone examples, exercises all three teaching commands and builds a generated starter.
+2. Commit the package files and lockfiles together. Increase the version of every catalog package whose archive changed, including changes caused by the SDK. Run `pnpm build` followed by `node --test scripts/archives.test.mjs`.
+3. Check [Verify plugins](.github/workflows/verify.yml) on the pull request. It also builds the standalone examples, exercises all three teaching commands and builds a generated starter.
 
 ## Publishing
 

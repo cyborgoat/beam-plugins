@@ -12,3 +12,5 @@ pnpm build
 In Beam, open **Settings → Plugins → Install from File…** and select `my-plugin.beam-plugin`. See the [developer guide](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md) to customize your command.
 
 You can also invoke the organization package directly with `pnpm create @x21labs/beam-plugin my-plugin`.
+
+Pass `--version` in place of the plugin ID to check the generator version. The generated project pins its SDK separately in `package.json`.
