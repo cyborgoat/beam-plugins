@@ -1,0 +1,77 @@
+name: Update Beam SDK
+on:
+  schedule:
+    - cron: '27 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency: beam-sdk-upgrade
+
+jobs:
+  propose:
+    if: github.repository == 'x21labs/beam-plugins' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Find the newest published SDK with a desktop release
+        id: sdk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(npm view @x21labs/beam-plugin-sdk@latest version --registry=https://registry.npmjs.org/)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          current="$(node -p "require('./package.json').devDependencies['@x21labs/beam-plugin-sdk']")"
+          if [[ "$version" == "$current" ]]; then exit 0; fi
+          gh release view "v$version" --repo x21labs/beam --json isDraft,isPrerelease --jq '.isDraft or .isPrerelease' | grep -qx false
+          if [[ -n "$(gh pr list --head "automation/sdk-$version" --state all --json number --jq '.[].number')" ]]; then exit 0; fi
+          branch="automation/sdk-$version"
+          echo "[Review SDK $version and open a pull request]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1)" >> "$GITHUB_STEP_SUMMARY"
+          if gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/heads/automation/sdk-$version" --jq '.[].ref' | grep -Fxq "refs/heads/automation/sdk-$version"; then
+            echo "Upgrade branch already exists."
+          else
+            echo "version=$version" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v6
+        if: steps.sdk.outputs.version
+        with:
+          repository: x21labs/beam
+          ref: v${{ steps.sdk.outputs.version }}
+          path: .beam-release
+          persist-credentials: false
+      - name: Verify the release and build all consumers
+        if: steps.sdk.outputs.version
+        env:
+          SDK_VERSION: ${{ steps.sdk.outputs.version }}
+        run: |
+          (cd .beam-release && pnpm install --frozen-lockfile && pnpm --filter @x21labs/beam-plugin-sdk build)
+          pnpm install --frozen-lockfile
+          node tools/sync-sdk.mjs "$SDK_VERSION"
+          pnpm install --frozen-lockfile
+          node tools/verify-sdk.mjs .beam-release/packages/plugin-sdk/dist
+      - name: Push the verified upgrade branch
+        if: steps.sdk.outputs.version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SDK_VERSION: ${{ steps.sdk.outputs.version }}
+        run: |
+          branch="automation/sdk-$SDK_VERSION"
+          git switch -c "$branch"
+          git add -u -- package.json pnpm-lock.yaml pnpm-workspace.yaml examples plugins tools/create-beam-plugin/template
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Update Beam SDK to $SDK_VERSION and rebuild catalog workers"
+          gh auth setup-git
+          git push origin "$branch"
+          if ! gh pr create --base main --head "$branch" --title "Update Beam SDK to $SDK_VERSION" --body "Verified the released SDK against Beam v$SDK_VERSION. Rebuilt catalog archives, examples and a generated starter. Review the archive version bumps before merging." 2>"$RUNNER_TEMP/pr-error"; then
+            cat "$RUNNER_TEMP/pr-error"
+            grep -qi 'not permitted to create or approve pull requests' "$RUNNER_TEMP/pr-error" || exit 1
+            echo "::notice::Actions cannot open pull requests. Use the review link in the run summary."
+          fi

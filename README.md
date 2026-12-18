@@ -137,15 +137,20 @@ The catalog publishes the WebP separately from the archive. An artwork-only upda
 
 ## SDK upgrades
 
-The workspace, each standalone example and the generator template pin the SDK independently. The SDK version follows the Beam release that introduced a change. Keep the manifest’s `apiVersion` at 1 for the current worker protocol.
+The workspace, examples and starter share one exact SDK version. Keep manifest `apiVersion` at 1. Each catalog worker bundles the SDK, so a dependency upgrade also increments each catalog package’s patch version.
 
-Existing archives bundle their own SDK. A new Beam release alone requires no catalog version bump. Upgrade the starter after npm publishes the SDK, then release both CLI packages using the [generator checklist](tools/README.md).
+[Update Beam SDK](.github/workflows/update-sdk.yml) checks npm daily at 04:27 UTC or on manual dispatch. When a new stable SDK has a matching desktop release, the job compares the installed runtime and types with the tagged Beam build. It verifies all consumers before pushing an `automation/sdk-<version>` branch. Use the review link in the job summary if Actions cannot open a pull request. Review before merging. Merging to main triggers the normal catalog deployment.
 
-To adopt a new SDK, run `pnpm add -Dw --save-exact @x21labs/beam-plugin-sdk@<version>` at the root. For each example you want to update, run `pnpm add -D --save-exact @x21labs/beam-plugin-sdk@<version>` inside its folder. Replace `<version>` with the published version. If adopting a verified release on its release day, update the exact SDK exception in the corresponding `pnpm-workspace.yaml`. Keep generated archives out of Git.
+To prepare an upgrade locally, run these commands from the repository root. Substitute the published SDK version.
 
-1. Rebuild and test each updated package against installed Beam.
-2. Commit the package files and lockfiles together. Increase the version of every catalog package whose archive changed, including changes caused by the SDK. Run `pnpm build` followed by `node --test scripts/archives.test.mjs`.
-3. Check [Verify plugins](.github/workflows/verify.yml) on the pull request. It also builds the standalone examples, exercises all three teaching commands and builds a generated starter.
+```sh
+pnpm install --frozen-lockfile
+node tools/sync-sdk.mjs 0.1.3
+pnpm install --frozen-lockfile
+node tools/verify-sdk.mjs
+```
+
+The sync script updates exact dependencies, lockfiles and release-age exceptions together. Run `node tools/sync-sdk.mjs --check` to check pins without making changes. Pass the matching Beam checkout’s built `packages/plugin-sdk/dist` directory to `verify-sdk.mjs` to compare the published payload. Verification builds the catalog, standalone examples and a fresh CLI starter and runs their tests. Keep generated archives out of Git. Publish the CLI packages separately using the [generator checklist](tools/README.md).
 
 ## Publishing
 

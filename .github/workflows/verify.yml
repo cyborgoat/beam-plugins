@@ -21,18 +21,4 @@ jobs:
           node-version: '24'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm test
-      - run: pnpm build
-      - run: node --test scripts/archives.test.mjs tools/create-beam-plugin/cli.test.mjs
-      - name: Build standalone examples and a generated starter
-        run: |
-          for example in examples/*/; do
-            (cd "$example" && pnpm install --frozen-lockfile && pnpm build)
-          done
-          node --test examples/views/views.test.mjs
-          cd "$RUNNER_TEMP"
-          node "$GITHUB_WORKSPACE/tools/create-beam-plugin/index.mjs" starter-check
-          cd starter-check
-          pnpm install --frozen-lockfile
-          pnpm build
-          test -s starter-check.beam-plugin
+      - run: node tools/verify-sdk.mjs
