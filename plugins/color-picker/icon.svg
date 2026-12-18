@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="tile" x2=".3" y2="1">
+      <stop stop-color="#41466a"/><stop offset="1" stop-color="#101027"/>
+    </linearGradient>
+    <linearGradient id="warm" x2="1" y2=".3">
+      <stop stop-color="#ff4086"/><stop offset=".45" stop-color="#ff7347"/><stop offset="1" stop-color="#ffdc49"/>
+    </linearGradient>
+    <linearGradient id="cool" x1=".8" x2="0" y2="1">
+      <stop stop-color="#ffdc49"/><stop offset=".4" stop-color="#6fee72"/><stop offset=".75" stop-color="#20e5dd"/><stop offset="1" stop-color="#40aaff"/>
+    </linearGradient>
+    <linearGradient id="violet" x2=".6" y2="1">
+      <stop stop-color="#ff4086"/><stop offset=".5" stop-color="#b543ff"/><stop offset="1" stop-color="#40aaff"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="0" y2="1">
+      <stop stop-color="white"/><stop offset="1" stop-color="#d9f2ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" rx="24" fill="url(#tile)"/>
+  <circle cx="50" cy="53" r="39" fill="#09091d" opacity=".6"/>
+  <path fill="url(#warm)" d="M16 31A39 39 0 0 1 84 31L50 52Z"/>
+  <path fill="url(#cool)" d="M83 29.2A39 39 0 0 1 49 89L49 50Z"/>
+  <path fill="url(#violet)" d="M50 89A39 39 0 0 1 17 29.2L50 49Z"/>
+  <g transform="rotate(42 50 50)">
+    <path d="M42 39V23a8 8 0 0 1 16 0v16h2a4 4 0 0 1 0 8H40a4 4 0 0 1 0-8Z M43 47v23l7 10 7-10V47" fill="#152343" stroke="#152343" stroke-width="6" stroke-linejoin="round" opacity=".23"/>
+    <path d="M43 43v26l5 6v4h4v-4l5-6V43" fill="#24224a" stroke="url(#glass)" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M46 60h8v8l-4 5-4-5Z" fill="#67dfff"/>
+    <path d="M41 36V23a9 9 0 0 1 18 0v13h2a4.5 4.5 0 0 1 0 9H39a4.5 4.5 0 0 1 0-9Z" fill="url(#glass)"/>
+  </g>
+  <rect x=".7" y=".7" width="98.6" height="98.6" rx="23.3" stroke="white" stroke-opacity=".17" stroke-width="1.4" fill="none"/>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="tile" x2=".25" y2="1">
+      <stop stop-color="#ffdc58"/><stop offset=".52" stop-color="#ffae21"/><stop offset="1" stop-color="#eb610d"/>
+    </linearGradient>
+    <linearGradient id="page" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#fff3c9"/>
+    </linearGradient>
+    <linearGradient id="fold" x2="1" y2="1">
+      <stop stop-color="#ffd04c"/><stop offset="1" stop-color="#f38a10"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" rx="24" fill="url(#tile)"/>
+  <g transform="rotate(-8 50 50)">
+    <rect x="20" y="22" width="63" height="66" rx="9" fill="#b43804" opacity=".35"/>
+    <rect x="20" y="19" width="63" height="65" rx="9" fill="#e56a0a"/>
+    <path fill="#b54b07" opacity=".28" d="M18 28q0-9 9-9h45q9 0 9 9v35L61 83H27q-9 0-9-9Z"/>
+    <path fill="url(#page)" d="M18 24q0-9 9-9h45q9 0 9 9v35L61 79H27q-9 0-9-9Z"/>
+    <path fill="#e5a12f" opacity=".23" d="M55 79l4-17q1-5 7-5l15 2-20 20Z"/>
+    <path fill="url(#fold)" d="M61 79V66q0-7 7-7h13Z"/>
+    <path d="M32 33h32M32 46h32M32 59h15" fill="none" stroke="#8c4613" stroke-width="5.5" stroke-linecap="round"/>
+  </g>
+  <rect x=".7" y=".7" width="98.6" height="98.6" rx="23.3" stroke="white" stroke-opacity=".26" stroke-width="1.4" fill="none"/>
+</svg>

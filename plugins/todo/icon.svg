@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="tile" x2=".3" y2="1">
+      <stop stop-color="#55cbff"/><stop offset=".48" stop-color="#238aff"/><stop offset="1" stop-color="#1341ce"/>
+    </linearGradient>
+    <linearGradient id="ring" x1=".15" y1="1" x2=".8" y2=".1">
+      <stop stop-color="#66cbff"/><stop offset="1" stop-color="#cef6ff"/>
+    </linearGradient>
+    <linearGradient id="tick" x2=".7" y2=".4">
+      <stop stop-color="#d6f5ff"/><stop offset=".6" stop-color="white"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" rx="24" fill="url(#tile)"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M60 21A32 32 0 1 0 80 52" stroke="#093688" stroke-width="9" opacity=".28" transform="translate(0 3)"/>
+    <path d="M60 21A32 32 0 1 0 80 52" stroke="url(#ring)" stroke-width="9"/>
+    <path d="M33 50l13 13 34-37" stroke="#0a3096" stroke-opacity=".4" stroke-width="13" transform="translate(0 3)"/>
+    <path d="M33 50l13 13 34-37" stroke="url(#tick)" stroke-width="12"/>
+  </g>
+  <rect x=".7" y=".7" width="98.6" height="98.6" rx="23.3" stroke="white" stroke-opacity=".26" stroke-width="1.4" fill="none"/>
+</svg>

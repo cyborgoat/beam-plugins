@@ -73,6 +73,10 @@ For a larger working example, open a screenshot or follow the source links below
 
 ## Build and install a plugin
 
+| [![Color Picker](plugins/color-picker/icon.webp)](plugins/color-picker) | [![Quick Notes](plugins/quick-notes/icon.webp)](plugins/quick-notes) | [![Snippets](plugins/snippets/icon.webp)](plugins/snippets) | [![Todos](plugins/todo/icon.webp)](plugins/todo) | [![Units](plugins/unit-converter/icon.webp)](plugins/unit-converter) |
+| :---: | :---: | :---: | :---: | :---: |
+| [Color Picker](plugins/color-picker) | [Quick Notes](plugins/quick-notes) | [Snippets](plugins/snippets) | [Todos](plugins/todo) | [Units](plugins/unit-converter) |
+
 ```sh
 git clone https://github.com/x21labs/beam-plugins.git
 cd beam-plugins
@@ -118,6 +122,12 @@ You can share a `.beam-plugin` file directly. For a public catalog listing, subm
 5. Commit the plugin folder and updated root lockfile. Push to your fork and open a pull request against `x21labs/beam-plugins:main`. Include the test steps and a screenshot of the result. For updates, keep the existing ID and bump the manifest version.
 
 The [publishing guide](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#publishing-previews-and-configuring-a-registry) covers optional catalog screenshots. The website updates after the pull request merges.
+
+### Catalog icons
+
+Place an optional static 128×128 `icon.webp` beside `manifest.json`. Keep it under 24 KiB and check that its shape reads at 18 px. The five catalog plugins include editable `icon.svg` sources. Export the WebP again after editing the SVG.
+
+The catalog publishes the WebP separately from the archive. An artwork-only update keeps the plugin version and download checksum intact. Keep a built-in `icon` name in the manifest for older hosts and offline use before the first registry refresh.
 
 ## SDK upgrades
 
