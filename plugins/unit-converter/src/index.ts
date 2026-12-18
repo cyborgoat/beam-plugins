@@ -36,28 +36,26 @@ const open = defineCommand<State>({
   },
   render(state, ctx) {
     const conversion = results(state, ctx.preferences);
-    const rich = ctx.capabilities.includes("listControls");
     const include = ctx.preferences.include_unit !== "false";
     const copy = { id: "copy", label: "Copy Result" };
     const numberOnly = { id: "number", label: "Copy Number Only" };
     return {
       kind: "list", title: "Units", badge: { label: "Units", icon: "calculator" },
-      searchValue: state.input, searchPlaceholder: rich ? "Enter an amount or conversion…" : "180 cm to ft, 72 °F to °C, 1 GB…",
-      controls: rich ? controls(state) : undefined,
+      searchValue: state.input, searchPlaceholder: "Enter an amount or conversion…",
+      controls: controls(state),
       sections: conversion ? [{
         id: "results", title: conversion.category, subtitle: conversion.category === "Volume" ? "US liquid measures" : undefined,
         items: conversion.results.map(({ unit, number }) => ({
           id: conversion.from + ":" + unit, title: number + " " + unit,
           subtitle: state.to === "all" ? undefined : conversion.amount + " " + conversion.from + " → " + unit,
           meta: state.to === "all" ? unitName(unit) : undefined,
-          trailingAction: rich ? { ...(include ? copy : numberOnly), icon: "copy" } : undefined,
+          trailingAction: { ...(include ? copy : numberOnly), icon: "copy" },
           primaryAction: include ? copy : numberOnly, actions: [include ? numberOnly : copy],
         })),
       }] : [],
       emptyState: {
         title: state.input ? "Check the amount and units" : "Convert a measurement",
-        description: rich ? "Enter a number or try 180 cm to ft. Type 5 kg to see all compatible units."
-          : "Try 180 cm to ft, 32 F to C or 5 kg. Leave out the target to see all conversions.",
+        description: "Enter a number or try 180 cm to ft. Type 5 kg to see all compatible units.",
       },
     };
   },

@@ -1,5 +1,5 @@
 import { defineCommand } from "@x21labs/beam-plugin-sdk";
-import { handleItem, item, unavailable } from "./shared";
+import { handleItem, item } from "./shared";
 
 const rows = ["Amber", "Blue", "Coral", "Green", "Indigo", "Purple", "Red", "Yellow"]
   .map((name, i) => ({
@@ -10,8 +10,7 @@ const rows = ["Amber", "Blue", "Coral", "Green", "Indigo", "Purple", "Red", "Yel
 
 export const table = defineCommand({
   init: () => ({}),
-  render(_, ctx) {
-    if (!ctx.capabilities.includes("table")) return unavailable("Table");
+  render() {
     return {
       kind: "table",
       title: "Color samples",

@@ -3,7 +3,7 @@ import { formats } from "./colors";
 
 type Format = "HEX" | "RGB" | "HSL";
 type State = { input: string; lastHex: string; output: Format };
-const options = (["HEX", "RGB", "HSL"] as const).map(value => ({ value, label: value }));
+const options = ["HEX", "RGB", "HSL"] as const;
 
 function preferred(value: string): Format {
   return value === "RGB" || value === "HSL" ? value : "HEX";
@@ -19,29 +19,23 @@ const open = defineCommand<State>({
     const values = formats(input, ctx.preferences.hex_case === "Lowercase");
     const fields: FormField[] = [
       { kind: "text", id: "input", label: "HEX, RGB or HSL", value: input, autoFocus: true, maxLength: 80, placeholder: "#0F766E" },
+      { kind: "color", id: "picker", label: "RGB channels", value: values?.HEX ?? lastHex },
     ];
-    if (ctx.capabilities.includes("colorField")) {
-      fields.push({ kind: "color", id: "picker", label: "RGB channels", value: values?.HEX ?? lastHex });
-    }
-    const rows = ctx.capabilities.includes("formOutputs");
-    if (!rows) fields.push({ kind: "select", id: "output", label: "Copy as", value: output, options, style: "segmented" });
-    const actions = options.map(({ value }) => ({ id: value, label: "Copy " + value, icon: "copy" }));
+    const actions = options.map(value => ({ id: value, label: "Copy " + value, icon: "copy" }));
     return {
       kind: "form", title: "Color Picker", fields,
-      outputs: rows && values ? actions.map(action => ({
+      outputs: values ? actions.map(action => ({
         label: action.id, value: values[action.id], action, highlighted: action.id === output,
       })) : undefined,
-      notice: !rows && values ? Object.values(values).join("   ·   ") : undefined,
       errors: values ? undefined : { input: "Try #08F, rgb(0, 136, 255) or hsl(208, 100%, 50%)." },
       submitActionId: "copy", submitLabel: "Copy " + output,
-      actions: rows ? actions.filter(action => action.id !== output) : actions,
+      actions: actions.filter(action => action.id !== output),
     };
   },
   async onEvent(event, state, ctx) {
     if (event.type === "pop") return ctx.popToRoot();
     if (event.type === "preferences_change") return { ...state, output: preferred(ctx.preferences.default_format) };
     if (event.type === "form_change") {
-      if (event.fieldId === "output") return { ...state, output: preferred(event.value) };
       const hex = formats(event.value, ctx.preferences.hex_case === "Lowercase")?.HEX;
       return { ...state, input: event.fieldId === "picker" && hex ? hex : event.value, lastHex: hex ?? state.lastHex };
     }

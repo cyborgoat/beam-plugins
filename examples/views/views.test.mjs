@@ -44,11 +44,9 @@ test("form rejects a blank title and previews edits", async () => {
   assert.equal((await event(submit)).notice, "★ The Secret Garden · Classics");
 });
 
-test("detail toggles with a plain text fallback", async () => {
-  for (const capabilities of [[], ["markdown"]]) {
-    const { view, event } = await open("detail", capabilities);
-    const toggle = { type: "action", actionId: view.primaryAction.id };
-    assert.equal((await event(toggle)).bodyFormat, capabilities.length ? "markdown" : "text");
-    assert.equal((await event(toggle)).body, view.body);
-  }
+test("detail toggles between the summary and expanded Markdown", async () => {
+  const { view, event } = await open("detail", ["markdown"]);
+  const toggle = { type: "action", actionId: view.primaryAction.id };
+  assert.equal((await event(toggle)).bodyFormat, "markdown");
+  assert.equal((await event(toggle)).body, view.body);
 });

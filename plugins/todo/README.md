@@ -6,10 +6,6 @@ The panel fits its content and scrolls when it reaches its height limit. Drag th
 
 ## Launcher commands
 
-Todos 0.0.3 uses `td` to list commands on Beam builds with grouped aliases. If you previously used `td Buy milk`, use `td new Buy milk` instead.
-
-On Beam 0.1.0, search for **Add Todo** or **List Todo Items** by name. You can still assign an individual alias in that version’s plugin settings.
-
 | Launcher input | Action |
 | --- | --- |
 | `td` | Show available Todo commands |

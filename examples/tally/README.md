@@ -30,4 +30,4 @@ Tally installs the [Beam SDK](https://www.npmjs.com/package/@x21labs/beam-plugin
 
 For live iteration, replace `dist/index.js` inside Beam’s installed `example-tally` folder. Find the folder and troubleshoot loader errors using the [plugin developer guide](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md).
 
-The keyboard binding and confirmation require a Beam build with the new v1 action fields. The reset handler checks for confirmation before writing, including when the bundle runs in an older host.
+The reset handler checks for confirmation before writing.

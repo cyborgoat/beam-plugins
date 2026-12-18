@@ -4,8 +4,6 @@ Connect a **Notes folder** in Settings → Plugins → Quick Notes → Settings,
 
 ## Launcher commands
 
-Quick Notes groups both commands under `notes` on Beam builds with grouped aliases. Replace `notes meeting` with `notes list meeting` and `note Project ideas` with `notes new Project ideas`.
-
 | Launcher input | Action |
 | --- | --- |
 | `notes` | Show both commands |
@@ -15,7 +13,7 @@ Quick Notes groups both commands under `notes` on Beam builds with grouped alias
 | `notes new` | Open **New Note** |
 | `notes new Project ideas` | Start a note titled “Project ideas” |
 
-Change the prefix or edit the comma-separated subcommands in **Settings → Plugins → Quick Notes → Commands**. On Beam 0.1.0, search for **List Quick Notes** or **New Note** by name, or assign individual aliases in plugin settings.
+Change the prefix or edit the comma-separated subcommands in **Settings → Plugins → Quick Notes → Commands**.
 
 ## Find a note
 

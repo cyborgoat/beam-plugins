@@ -1,6 +1,6 @@
 # View Lab
 
-Six offline commands demonstrate Beam’s Chat, Transform, Grid, Calendar and Table views. Translator and Transform use the same split layout with different controls. The example uses the published TypeScript SDK 0.1.0, requests no permissions and keeps state only while a command is open.
+Six offline commands demonstrate Beam’s Chat, Transform, Grid, Calendar and Table views. Translator and Transform use the same split layout with different controls. The example uses the Beam SDK, requests no permissions and keeps state only while a command is open.
 
 ## Build and install
 
@@ -14,7 +14,7 @@ pnpm build
 
 Open **Settings → Plugins → Install from File…** in Beam and select **view-lab.beam-plugin** from this folder. This example uses the same `beam-view-lab` ID as the earlier local demo, so installing it updates that copy.
 
-Search for **View Lab** to see all six commands on Beam 0.1.0 or later. On builds with [grouped aliases](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#grouped-aliases), type `vl` to see the shortcuts. Change the prefix or subcommand names in **Settings → Plugins → View Lab → Commands**.
+Search for **View Lab** to see all six commands. Type `vl` to see the shortcuts. Change the prefix or subcommand names in **Settings → Plugins → View Lab → Commands**.
 
 ## Try each command
 
@@ -34,7 +34,7 @@ Chat simulates a reply word by word. Translator uses a small phrasebook with **H
 1. Compare [manifest.json](manifest.json) with [src/index.ts](src/index.ts). Each command ID has one handler. Beam resolves the alias and passes the remaining input as `ctx.argument`.
 2. Start with [Transform](src/transform.ts). Its handler updates state when the user types or chooses a conversion. [Translator](src/translator.ts) adds two comboboxes and a swap action between them. To add a phrase, extend the `phrases` array.
 3. In [Chat](src/chat.ts), the timer updates one assistant message and calls `ctx.rerender()` between events. Stop and Back both clear the timer.
-4. Grid, Calendar and Table share [selection handling](src/shared.ts). Each command checks host capabilities before returning its view. Older builds get a Detail view explaining the required update.
+4. Grid, Calendar and Table share [selection handling](src/shared.ts).
 
 Run `pnpm test` in this folder to rebuild the archive and exercise its worker. Reinstall the generated file after editing. This example stays outside the public catalog.
 

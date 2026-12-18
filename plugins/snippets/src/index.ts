@@ -155,7 +155,7 @@ const command = defineCommand<State>({
       return {
         kind: "form",
         editor: true,
-        layout: ctx.capabilities.includes("composer") ? "composer" : undefined,
+        layout: "composer",
         dirty: s.original !== JSON.stringify(d),
         title: s.items.some((x) => x.id === d.id) ? "Edit Snippet" : "New Snippet",
         submitActionId: "save",

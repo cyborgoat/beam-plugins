@@ -11,7 +11,7 @@ const worker = new TextDecoder().decode(files[manifest.entry]);
 const views = ["chat", "transform", "grid", "calendar", "table", "viewControls"];
 
 // Exercise the actual archive. Advance the chat timer one word at a time.
-async function open(commandId, argument, capabilities = views) {
+async function open(commandId, argument) {
   let tick;
   const messages = [];
   const scope = {
@@ -33,7 +33,7 @@ async function open(commandId, argument, capabilities = views) {
     await new Promise(resolve => setImmediate(resolve));
     return read();
   }
-  const view = await send({ type: "mount", commandId, argument, preferences: {}, capabilities });
+  const view = await send({ type: "mount", commandId, argument, preferences: {}, capabilities: views });
   return { view, event: event => send({ type: "event", event }), nextWord: () => {
     if (!tick) return;
     tick();
@@ -41,14 +41,14 @@ async function open(commandId, argument, capabilities = views) {
   } };
 }
 
-test("all six commands have subcommands and an older-host fallback", async () => {
+test("all six subcommands open their declared views", async () => {
   const { alias, subcommands } = manifest.aliasGroup;
   assert.equal(alias, "vl");
   assert.equal(manifest.commands.length, 6);
   assert.deepEqual(manifest.permissions, []);
   for (const command of manifest.commands) {
     assert.ok(!command.alias && subcommands[command.id].length);
-    assert.equal((await open(command.id, null, [])).view.kind, "detail");
+    assert.equal((await open(command.id)).view.kind, command.id === "translator" ? "transform" : command.id);
   }
 });
 

@@ -1,5 +1,5 @@
 import { defineCommand } from "@x21labs/beam-plugin-sdk";
-import { handleItem, item, unavailable } from "./shared";
+import { handleItem, item } from "./shared";
 
 // Use local dates so the selected day agrees with the user's calendar near midnight.
 function localDate(day: Date) {
@@ -12,8 +12,7 @@ export const calendar = defineCommand<{ date: string; today: string }>({
     const today = localDate(new Date());
     return { date: today, today };
   },
-  render({ date, today }, ctx) {
-    if (!ctx.capabilities.includes("calendar")) return unavailable("Calendar");
+  render({ date, today }) {
     return {
       kind: "calendar",
       title: "Sample agenda",

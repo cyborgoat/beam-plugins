@@ -1,5 +1,4 @@
 import { defineCommand, type ViewControl } from "@x21labs/beam-plugin-sdk";
-import { unavailable } from "./shared";
 
 const phrases = [
   { en: "Hello", zh: "你好" },
@@ -28,10 +27,7 @@ export const translator = defineCommand<State>({
     const chinese = phrases.some(pair => pair.zh === value.trim());
     return { source: chinese ? "zh" : "en", target: chinese ? "en" : "zh", value };
   },
-  render(state, ctx) {
-    if (!ctx.capabilities.includes("transform") || !ctx.capabilities.includes("viewControls")) {
-      return unavailable("Translator");
-    }
+  render(state) {
     const { source, target, value } = state;
     const output = translate(state);
     const examples = phrases.map(pair => pair[source]).join(" · ");

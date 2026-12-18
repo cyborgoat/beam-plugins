@@ -1,5 +1,5 @@
 import { defineCommand } from "@x21labs/beam-plugin-sdk";
-import { handleItem, item, unavailable } from "./shared";
+import { handleItem, item } from "./shared";
 
 const icons = [
   ["Tree", "🌲"], ["Flower", "🌸"], ["Sun", "☀️"], ["Moon", "🌙"],
@@ -8,8 +8,7 @@ const icons = [
 
 export const grid = defineCommand<{ query: string }>({
   init: ctx => ({ query: ctx.argument ?? "" }),
-  render({ query }, ctx) {
-    if (!ctx.capabilities.includes("grid")) return unavailable("Grid");
+  render({ query }) {
     const items = icons.filter(icon => icon.title.toLowerCase().includes(query.trim().toLowerCase()));
     return {
       kind: "grid",

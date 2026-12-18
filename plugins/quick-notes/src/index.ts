@@ -30,7 +30,6 @@ interface State {
   conflict?: boolean;
   error?: string;
   group?: { name: string; parent: string; error?: string };
-  structured: boolean;
 }
 const choose = { id: "choose", label: "Choose Folder", icon: "folder" };
 const create = { id: "note.new", label: "New Note", icon: "plus-circle", keybinding: shortcuts.new, group: 3 };
@@ -69,10 +68,6 @@ function copyDraft(s: State, d: Draft) {
   start(s, { ...d, id: undefined, revision: undefined, modified: undefined, title: d.title + " copy" }, "title");
   s.original = undefined;
 }
-async function read(s: State, ctx: CommandContext, id: string): Promise<MarkdownDocument> {
-  if (s.structured) return ctx.notes.readDocument(id);
-  return { ...await ctx.notes.read(id), tags: [], header: "" };
-}
 function fromFile(item: NoteItem, doc: MarkdownDocument): Draft {
   const title = stem(item.path);
   return {
@@ -101,7 +96,7 @@ async function preview(s: State, ctx: CommandContext) {
   try {
     const problem = item.problem || item.metadataError;
     if (problem) throw new Error(problem);
-    const doc = await read(s, ctx, item.id);
+    const doc = await ctx.notes.readDocument(item.id);
     s.preview = { itemId: item.id, detail: detail(fromFile(item, doc)), revision: doc.revision };
   } catch (error) {
     s.preview = { itemId: item.id, detail: {
@@ -121,7 +116,7 @@ async function changed(s: State, ctx: CommandContext) {
   if (!d) return load(s, ctx);
   if (!d.id) return;
   try {
-    const doc = await read(s, ctx, d.id);
+    const doc = await ctx.notes.readDocument(d.id);
     if (doc.revision === d.revision) {
       s.conflict = false;
       return;
@@ -179,11 +174,8 @@ async function save(s: State, ctx: CommandContext) {
   let id = d.id;
   try {
     const input = { notebook: s.data!.notebook, folder: d.folder, title, tags: parseTags(d.tags), body: d.body };
-    if (s.structured) {
-      id = d.id ? await ctx.notes.updateDocument(d.id, d.revision!, input)
-        : await ctx.notes.createDocument(input, d.header);
-    } else if (d.id) await ctx.notes.save(d.id, d.revision!, d.body);
-    else id = await ctx.notes.create(input.notebook, d.folder, title, d.body);
+    id = d.id ? await ctx.notes.updateDocument(d.id, d.revision!, input)
+      : await ctx.notes.createDocument(input, d.header);
   } catch (error) {
     s.error = String(error);
     if (d.id) await changed(s, ctx);
@@ -216,11 +208,9 @@ function actions(s: State, item: NoteItem, previewFirst: boolean): ActionItem[] 
   const view = { id: "view", label: "Preview Note", icon: "eye" };
   return [
     ...(previewFirst ? [view, edit] : [edit, view]),
-    ...(s.structured ? [
-      { id: "title", label: "Rename", keybinding: shortcuts.rename },
-      { id: "folder", label: "Move to Group", icon: "folder", group: 1 },
-      { id: "tags", label: "Edit Tags", icon: "tag", group: 1 },
-    ] : []),
+    { id: "title", label: "Rename", keybinding: shortcuts.rename },
+    { id: "folder", label: "Move to Group", icon: "folder", group: 1 },
+    { id: "tags", label: "Edit Tags", icon: "tag", group: 1 },
     pinAction,
     { id: "copy", label: "Copy Markdown", keybinding: shortcuts.copy, group: 2 },
     { ...duplicate, label: "Duplicate", group: 2 }, open, reveal,
@@ -250,34 +240,33 @@ function filterFor(data: NoteResults, value: string): ListFilter {
   };
 }
 const createOption = ":new:";
-function editor(s: State, d: Draft, capabilities: readonly string[]): FormView {
+function editor(s: State, d: Draft): FormView {
   const options = groupOptions(s.data!);
-  if (s.structured) options.push({ value: createOption, label: "New Group…", icon: "plus-circle" });
-  const canOrganize = s.structured || !d.id;
+  options.push({ value: createOption, label: "New Group…", icon: "plus-circle" });
   return {
-    kind: "form", editor: true, layout: capabilities.includes("document") ? "document" : undefined,
+    kind: "form", editor: true, layout: "document",
     badge: { icon: "book", label: "Quick Notes" }, dirty: dirty(s),
-    title: d.id ? (s.structured ? "Edit Note" : d.title) : "New Note",
+    title: d.id ? "Edit Note" : "New Note",
     submitLabel: s.conflict ? "Save a Copy" : "Save Note", submitActionId: s.conflict ? "duplicate" : "save",
     notice: s.conflict ? "File changed or moved. Save a copy to keep your edits, or reload to discard them."
-      : s.error || (!s.structured ? "Update Beam to organize notes with groups and tags." : undefined),
+      : s.error,
     toolbar: s.conflict ? [reload] : [toggle],
-    actions: [toggle, ...(s.structured ? [newGroup] : []), ...(d.id ? [reload, duplicate, open, reveal] : [])],
+    actions: [toggle, newGroup, ...(d.id ? [reload, duplicate, open, reveal] : [])],
     fields: [
-      ...(canOrganize ? [{
-        kind: "text" as const, id: "title", label: "Note title", value: d.title,
+      {
+        kind: "text", id: "title", label: "Note title", value: d.title,
         autoFocus: s.focus === "title" || !d.title, placeholder: "Note title", required: true,
-      }] : []),
-      ...(s.structured ? [{
-        kind: capabilities.includes("tags") ? "tags" as const : "text" as const,
+      },
+      {
+        kind: "tags",
         id: "tags", label: "Tags", value: d.tags, suggestions: s.data!.tags,
-        placeholder: capabilities.includes("tags") ? "Add a tag…" : "Comma-separated tags",
+        placeholder: "Add a tag…",
         autoFocus: s.focus === "tags",
-      }] : []),
+      },
       { kind: "textarea", id: "body", label: "Markdown", placeholder: "Start writing in Markdown…", rows: 8, value: d.body },
-      ...(canOrganize ? [{
-        kind: "select" as const, id: "folder", label: "Group", value: d.folder, options, autoFocus: s.focus === "folder",
-      }] : []),
+      {
+        kind: "select", id: "folder", label: "Group", value: d.folder, options, autoFocus: s.focus === "folder",
+      },
     ],
   };
 }
@@ -288,7 +277,7 @@ const command = defineCommand<State>({
       query: ctx.commandId === "list" ? (ctx.argument ?? "") : "",
       filter: "all",
       pins: new Set((await ctx.storage.list()).filter(key => key.startsWith("pin-")).map(key => key.slice(4))),
-      data: null, structured: ctx.capabilities.includes("noteMetadata"),
+      data: null,
     };
     await load(s, ctx);
     if (s.data && ctx.commandId === "new") add(s, ctx.argument ?? "");
@@ -312,7 +301,7 @@ const command = defineCommand<State>({
     };
     if (s.draft) {
       if (s.reading) return { ...detail(s.draft), primaryAction: { id: "back", label: "Keep Editing" } };
-      return editor(s, s.draft, ctx.capabilities);
+      return editor(s, s.draft);
     }
     if (s.full && s.preview) return {
       ...s.preview.detail, primaryAction: edit, actions: [edit, open, reveal],
@@ -325,7 +314,7 @@ const command = defineCommand<State>({
     });
     const alphabetical = ctx.preferences.sort_order === "Title";
     if (alphabetical) matches.sort((a, b) => stem(a.path).localeCompare(stem(b.path)));
-    const sidePreview = ctx.preferences.side_preview !== "false" || !ctx.capabilities.includes("trackSelection");
+    const sidePreview = ctx.preferences.side_preview !== "false";
     const warning = data.warning ? "Some folders could not be read"
       : !data.watching ? "Use Refresh Notes to check for external changes" : undefined;
     const filtered = s.query || filter.value !== "all";
@@ -334,7 +323,7 @@ const command = defineCommand<State>({
       searchPlaceholder: "Search notes, groups, or #tags…", filter,
       split: sidePreview, trackSelection: !sidePreview, preview: sidePreview ? s.preview : undefined,
       header: warning ? { title: warning } : undefined,
-      actions: [create, ...(s.structured ? [newGroup] : []), refresh], primaryAction: create,
+      actions: [create, newGroup, refresh], primaryAction: create,
       emptyState: {
         title: filtered ? "No matching notes" : "No Markdown notes yet",
         description: filtered ? "Create a note here or switch to All Notes." : "Create your first note or add Markdown files to your folder.",
@@ -414,7 +403,7 @@ const command = defineCommand<State>({
         return;
       case "reload":
         if (d?.id && e.confirmed) {
-          const doc = await read(s, ctx, d.id);
+          const doc = await ctx.notes.readDocument(d.id);
           start(s, { ...s.original!, ...doc, tags: tagValue(doc.tags) });
         }
         return;
@@ -442,7 +431,7 @@ const command = defineCommand<State>({
       s.full = true;
       return;
     }
-    const doc = await read(s, ctx, id);
+    const doc = await ctx.notes.readDocument(id);
     if (e.actionId === "copy") return ctx.copyText(doc.body);
     const draft = fromFile(item, doc);
     if (e.actionId === "duplicate") return copyDraft(s, draft);

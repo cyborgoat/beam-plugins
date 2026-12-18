@@ -52,9 +52,9 @@ In Beam, choose **Settings → Plugins → Install from File…** and select **v
 
 The [examples index](examples/README.md) includes the archive name and installation steps for each project. Each example builds independently and stays out of the public catalog.
 
-To run the six [View Lab demos](examples/view-lab/README.md), follow the same build steps in `examples/view-lab` and install `view-lab.beam-plugin`. Search for **View Lab** by name or type `vl` on builds that support grouped aliases.
+To run the six [View Lab demos](examples/view-lab/README.md), follow the same build steps in `examples/view-lab` and install `view-lab.beam-plugin`. Search for **View Lab** by name or type `vl`.
 
-Beam and SDK 0.1.0 add five [workspace views](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#workspace-views-and-controls). Check the matching `ctx.capabilities` flag and keep a List, Form or Detail fallback for older hosts.
+The SDK includes five [workspace views](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#workspace-views-and-controls).
 
 | View | Use it for |
 | --- | --- |
@@ -86,7 +86,7 @@ pnpm build todo
 
 1. Open the installed Beam app and choose **Settings → Plugins → Install from File…**.
 2. Select **`plugins/todo/todo.beam-plugin`** and review the requested permissions.
-3. Search for **List Todo Items** to try it. If your Beam build supports grouped aliases, type `td` to see the [Todos shortcuts](plugins/todo/README.md#launcher-commands). After editing the source, rebuild and reinstall the file. You can reuse the same version during local development.
+3. Search for **List Todo Items** to try it. Type `td` to see the [Todos shortcuts](plugins/todo/README.md#launcher-commands). After editing the source, rebuild and reinstall the file. You can reuse the same version during local development.
 
 The build validates the manifest, checks TypeScript, and bundles the worker and SDK into `dist/index.js`. Share the generated `.beam-plugin` file. It contains the manifest, compiled worker, and any declared showcase and previews. Users can install it without Node.js, a development server, or a Beam source checkout.
 
@@ -99,17 +99,23 @@ The build validates the manifest, checks TypeScript, and bundles the worker and 
 
 You can also run `pnpm build` inside an individual plugin folder after installing dependencies at the root.
 
+## Aliases and keyboard shortcuts
+
+Active plugin prefixes, command aliases and enabled Quicklinks share a case-insensitive namespace. Start each alias or subcommand with an ASCII letter and use at most 32 letters, digits, underscores or hyphens. Subcommands are unique within their group. Disabling a plugin or Quicklink releases its alias. If another item takes it, edit one of the aliases before enabling it again.
+
+For actions, set `keybinding` explicitly using SDK `shortcuts` or a custom binding. The `shortcut` array only displays a hint. Enter runs the primary action.
+
 ## Move a plugin to grouped aliases
 
 Use a group when a short prefix should list related commands. Keep a single command alias when users can pass text directly to the same action every time.
 
 1. Keep the existing plugin ID, command IDs and worker handlers. Remove the individual `commands[].alias` values. Declare one `aliasGroup` in the manifest, with a prefix in `alias` and an array of names for each command ID in `subcommands`. See the [Todos manifest](plugins/todo/manifest.json).
 2. Pick short action names that make sense under the prefix. Beam groups synonyms on a single row. Put the preferred spelling first. Only the text after a complete subcommand reaches `ctx.argument`.
-3. Update the package README, previews and `showcase.json` examples. Include the full shortcut in each showcase input. For `searchExample`, keep the command ID and supply only the sample argument. Document how to find each command by name on older hosts.
-4. Run `pnpm build <folder>` and install the archive from a file in a Beam build with grouped aliases. Try the prefix alone, a partial match, each synonym and an unknown word. Edit the prefix in **Commands** and check the Overview examples again.
+3. Update the package README, previews and `showcase.json` examples. Include the full shortcut in each showcase input. For `searchExample`, keep the command ID and supply only the sample argument.
+4. Run `pnpm build <folder>` and install the archive from a file in Beam. Try the prefix alone, a partial match, each synonym and an unknown word. Edit the prefix in **Commands** and check the Overview examples again.
 5. Before merging a changed package to `main`, bump its version in both `manifest.json` and `package.json`, then rebuild. Keep `apiVersion` at 1.
 
-See the [Beam migration guide](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#migrate-an-existing-plugin) for the manifest rules and compatibility details.
+See the [Beam migration guide](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#migrate-an-existing-plugin) for the manifest rules.
 
 ## Submit a plugin
 
@@ -127,7 +133,7 @@ The [publishing guide](https://github.com/x21labs/beam/blob/main/docs/plugin-dev
 
 Place an optional static 128×128 `icon.webp` beside `manifest.json`. Keep it under 24 KiB and check that its shape reads at 18 px. The five catalog plugins include editable `icon.svg` sources. Export the WebP again after editing the SVG.
 
-The catalog publishes the WebP separately from the archive. An artwork-only update keeps the plugin version and download checksum intact. Keep a built-in `icon` name in the manifest for older hosts and offline use before the first registry refresh.
+The catalog publishes the WebP separately from the archive. An artwork-only update keeps the plugin version and download checksum intact. Keep a built-in `icon` name in the manifest for offline use before the first registry refresh.
 
 ## SDK upgrades
 
@@ -137,7 +143,7 @@ Existing archives bundle their own SDK. A new Beam release alone requires no cat
 
 To adopt a new SDK, run `pnpm add -Dw --save-exact @x21labs/beam-plugin-sdk@<version>` at the root. For each example you want to update, run `pnpm add -D --save-exact @x21labs/beam-plugin-sdk@<version>` inside its folder. Replace `<version>` with the published version. If adopting a verified release on its release day, update the exact SDK exception in the corresponding `pnpm-workspace.yaml`. Keep generated archives out of Git.
 
-1. Review optional capabilities and keep a fallback for older hosts. Rebuild and test each updated package against installed Beam.
+1. Rebuild and test each updated package against installed Beam.
 2. Commit the package files and lockfiles together. Increase the version of every catalog package whose archive changed, including changes caused by the SDK. Run `pnpm build` followed by `node --test scripts/archives.test.mjs`.
 3. Check [Verify plugins](.github/workflows/verify.yml) on the pull request. It also builds the standalone examples, exercises all three teaching commands and builds a generated starter.
 

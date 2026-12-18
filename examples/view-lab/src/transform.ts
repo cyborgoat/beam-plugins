@@ -1,12 +1,8 @@
 import { defineCommand } from "@x21labs/beam-plugin-sdk";
-import { unavailable } from "./shared";
 
 export const transform = defineCommand<{ value: string; mode: string }>({
   init: ctx => ({ value: ctx.argument ?? "Hello Beam", mode: "upper" }),
-  render({ value, mode }, ctx) {
-    if (!ctx.capabilities.includes("transform") || !ctx.capabilities.includes("viewControls")) {
-      return unavailable("Transform");
-    }
+  render({ value, mode }) {
     return {
       kind: "transform",
       title: "Transform",

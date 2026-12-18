@@ -1,5 +1,4 @@
 import { defineCommand, type ChatMessage } from "@x21labs/beam-plugin-sdk";
-import { unavailable } from "./shared";
 
 type State = { messages: ChatMessage[]; speed: string; timer?: ReturnType<typeof setInterval> };
 
@@ -10,18 +9,17 @@ function stop(state: State) {
 
 export const chat = defineCommand<State>({
   init: () => ({ messages: [], speed: "normal" }),
-  render({ messages, speed, timer }, ctx) {
-    if (!ctx.capabilities.includes("chat")) return unavailable("Chat");
+  render({ messages, speed, timer }) {
     return {
       kind: "chat",
       title: "Chat",
       badge: { label: "Offline demo", icon: "message-circle" },
       messages,
       placeholder: "Type a message for a simulated reply…",
-      controls: ctx.capabilities.includes("viewControls") ? [{
+      controls: [{
         kind: "combobox", id: "speed", label: "Reply speed", value: speed,
         options: [{ value: "normal", label: "Normal" }, { value: "fast", label: "Fast" }],
-      }] : [],
+      }],
       stopAction: timer === undefined ? undefined : { id: "stop", label: "Stop" },
     };
   },

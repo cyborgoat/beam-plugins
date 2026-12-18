@@ -27,7 +27,7 @@ Open **Form Demo**. Submit an empty title using Preview to see the validation me
 
 Open **Detail Demo**. Check the author and publication year. Press Enter to read more, then again to return to the summary.
 
-[Read detail.ts](src/detail.ts). The expanded text uses Markdown when the host advertises that capability. Other hosts get plain text. Try changing the summary and adding a metadata row.
+[Read detail.ts](src/detail.ts). The expanded text uses Markdown. Try changing the summary and adding a metadata row.
 
 After each edit, rebuild and reinstall the file. See the [developer guide](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md) for the SDK reference.
 

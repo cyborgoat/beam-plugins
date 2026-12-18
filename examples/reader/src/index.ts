@@ -6,7 +6,7 @@ definePlugin({
   commands: {
     read: defineCommand<State>({
       init: () => ({ icon: "book", page: "markdown" }),
-      render({ icon, page }, ctx) {
+      render({ icon, page }) {
         if (page === "settings")
           return {
             kind: "form",
@@ -35,7 +35,7 @@ definePlugin({
           title: "Reader",
           badge: { icon, label: "Demo" },
           metadata: [],
-          bodyFormat: ctx.capabilities.includes(format) ? format : "text",
+          bodyFormat: format,
           language: "typescript",
           lineNumbers: true,
           status,

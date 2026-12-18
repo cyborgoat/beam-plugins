@@ -4,8 +4,6 @@ Find reusable text, code and templates in local plugin storage. Press Enter to c
 
 ## Launcher commands
 
-Snippets 0.0.3 groups both commands under `sn` on Beam builds with grouped aliases. Replace `sn signature` with `sn list signature` and `snnew Signature` with `sn new Signature`.
-
 | Launcher input | Action |
 | --- | --- |
 | `sn` | Show both commands |
@@ -14,7 +12,7 @@ Snippets 0.0.3 groups both commands under `sn` on Beam builds with grouped alias
 | `sn new` | Open **New Snippet** |
 | `sn new Signature` | Start a snippet titled “Signature” |
 
-Change the prefix or edit the comma-separated subcommands in **Settings → Plugins → Snippets → Commands**. On Beam 0.1.0, search for **List Snippets** or **New Snippet** by name, or assign individual aliases in plugin settings.
+Change the prefix or edit the comma-separated subcommands in **Settings → Plugins → Snippets → Commands**.
 
 ## Working with snippets
 

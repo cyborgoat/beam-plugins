@@ -2,8 +2,7 @@ import { defineCommand } from "@x21labs/beam-plugin-sdk";
 
 export const detail = defineCommand<{ expanded: boolean }>({
   init: () => ({ expanded: false }),
-  render({ expanded }, ctx) {
-    const markdown = expanded && ctx.capabilities.includes("markdown");
+  render({ expanded }) {
     const summary = "A mysterious map sends Jim Hawkins to sea.";
     const action = { id: "toggle", label: expanded ? "Show summary" : "Read more" };
     return {
@@ -13,9 +12,9 @@ export const detail = defineCommand<{ expanded: boolean }>({
         { label: "Author", value: "Robert Louis Stevenson" },
         { label: "Published", value: "1883" },
       ],
-      bodyFormat: markdown ? "markdown" : "text",
+      bodyFormat: expanded ? "markdown" : "text",
       body: expanded
-        ? (markdown ? "## Adventure" : "Adventure") + "\n\n" + summary + " Who can he trust aboard the ship?"
+        ? "## Adventure\n\n" + summary + " Who can he trust aboard the ship?"
         : summary,
       primaryAction: action,
       actions: [action],
