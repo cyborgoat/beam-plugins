@@ -1,12 +1,16 @@
 {
-  "about": "Organize local Markdown notes with one folder group and as many tags as you need. Search from Beam, preview a note beside the list, and choose whether Enter edits or previews the selected note.",
+  "about": "Organize local Markdown notes by folder and tag. Search from Beam and preview notes beside the list. On Beam 0.1.0, search for List Quick Notes or New Note by name. The notes shortcuts require a Beam build with grouped aliases.",
   "examples": [
     {
-      "input": "notes Work #release",
+      "input": "notes list",
+      "description": "Browse your notes or choose a Markdown folder to get started."
+    },
+    {
+      "input": "notes show Work #release",
       "description": "Search for release notes in Work."
     },
     {
-      "input": "note Project ideas",
+      "input": "notes new Project ideas",
       "description": "Start a new note with this title."
     }
   ],

@@ -1,12 +1,16 @@
 {
-  "about": "Search titles, categories, tags and content in Snippets. Press Enter to copy, then paste with ⌘V or Ctrl+V. You can keep Beam open after copying in Settings. Choose Template to expand {date}, {time}, {datetime} or prompt for a value such as {name}.",
+  "about": "Search titles, categories, tags and content. Press Enter to copy text or fill in a template. On Beam 0.1.0, search for List Snippets or New Snippet by name. The sn shortcuts require a Beam build with grouped aliases.",
   "examples": [
     {
-      "input": "sn signature",
+      "input": "sn list signature",
       "description": "Press Enter to search Snippets for “signature”."
     },
     {
-      "input": "snnew Signature",
+      "input": "sn show",
+      "description": "Browse saved snippets and press Enter to copy the selected text."
+    },
+    {
+      "input": "sn new Signature",
       "description": "Start a new snippet with this title."
     }
   ],

@@ -2,7 +2,7 @@
   "apiVersion": 1,
   "id": "quick-notes",
   "name": "Quick Notes",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Write and search local Markdown notes by group, tag, or content.",
   "icon": "book",
   "entry": "dist/index.js",
@@ -50,6 +50,13 @@
     "itemLabel": "Note",
     "actionLabel": "Open Note"
   },
+  "aliasGroup": {
+    "alias": "notes",
+    "subcommands": {
+      "list": ["list", "show"],
+      "new": ["new"]
+    }
+  },
   "searchExample": {
     "commandId": "list",
     "argument": "meeting",
@@ -58,10 +65,9 @@
   "commands": [
     {
       "id": "list",
-      "name": "Quick Notes",
-      "subtitle": "Write and search local Markdown notes by group, tag, or content.",
+      "name": "List Quick Notes",
+      "subtitle": "Browse Markdown notes or search by group, tag, or content.",
       "label": "Open Command",
-      "alias": "notes",
       "keywords": [
         "note",
         "search",
@@ -75,7 +81,6 @@
       "name": "New Note",
       "subtitle": "Write a Markdown note with a group and tags",
       "label": "Open Command",
-      "alias": "note",
       "keywords": [
         "note",
         "create",

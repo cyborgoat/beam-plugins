@@ -1,16 +1,31 @@
 # Quick Notes
 
-Connect a **Notes folder** in Settings → Plugins → Quick Notes → Settings, or open `notes` and choose a folder. Beam reads local `.md` and `.markdown` files in that folder and its subfolders.
+Connect a **Notes folder** in Settings → Plugins → Quick Notes → Settings, or open **List Quick Notes** and choose a folder. Beam reads local `.md` and `.markdown` files in that folder and its subfolders.
+
+## Launcher commands
+
+Quick Notes 0.0.3 groups both commands under `notes` on Beam builds with grouped aliases. Replace `notes meeting` with `notes list meeting` and `note Project ideas` with `notes new Project ideas`.
+
+| Launcher input | Action |
+| --- | --- |
+| `notes` | Show both commands |
+| `notes list` or `notes show` | Open **List Quick Notes** |
+| `notes list meeting` | Find notes matching “meeting” |
+| `notes show Work #release` | Search for release notes in Work |
+| `notes new` | Open **New Note** |
+| `notes new Project ideas` | Start a note titled “Project ideas” |
+
+Change the prefix or edit the comma-separated subcommands in **Settings → Plugins → Quick Notes → Commands**. On Beam 0.1.0, search for **List Quick Notes** or **New Note** by name, or assign individual aliases in plugin settings.
 
 ## Find a note
 
-Type `notes meeting` to browse matching notes, or search directly in Beam. Search matches filenames, groups, Markdown text, and tags. Try `Work #release` to combine a group name with a tag search. Choose a launcher result to open the matching path.
+Search inside Quick Notes or directly in Beam. Search matches filenames, groups, Markdown text, and tags. Try `Work #release` to combine a group name with a tag search. Choose a launcher result to open the matching path.
 
 The list puts pinned notes first. In **Settings**, choose recently modified or title order, show or hide the side preview, and choose whether Enter edits or previews a note. The following shortcuts use the defaults. Press Enter to edit the selected note, or use **New Note** in the footer (⌘N on macOS, Ctrl+N on Windows). Each row shows the group, the first tag, and a count of additional tags. Select a note to read its Markdown and see every tag. Use **All Notes** to filter by pinned notes, ungrouped notes, a group, or a tag. **Preview Note** opens a full-width reading view.
 
 ## Write and organize
 
-Type `note Project ideas` to start writing with the title filled in, or type `note` and enter a title. Press Enter in the title to focus the body. The title becomes the filename. Avoid slashes, reserved characters and leading or trailing dots.
+In **New Note**, press Enter in the title to focus the body. The title becomes the filename. Avoid slashes, reserved characters and leading or trailing dots.
 
 - **Group** corresponds to one folder. Root-level notes are **Ungrouped**. Choose the folder below the body to move the note on save. Choose **New Group…** to create a subfolder immediately, even while drafting. Pick its parent to nest it. Rename or delete folders in Finder or File Explorer.
 - **Tags** can contain spaces. Type a tag and press Enter or comma, or pick a suggestion. Select the × to remove a tag. Capitalization differences do not create duplicates. Beam stores tags in YAML front matter, for example `tags: ["release","team"]`. The editor, preview and **Copy Markdown** show the body without front matter.
