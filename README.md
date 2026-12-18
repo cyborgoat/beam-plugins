@@ -79,7 +79,7 @@ pnpm build todo
 
 1. Open the installed Beam app and choose **Settings → Plugins → Install from File…**.
 2. Select **`plugins/todo/todo.beam-plugin`** and review the requested permissions.
-3. Search for `todo` to try it. After editing the source, rebuild and reinstall the file. You can reuse the same version during local development.
+3. Search for **List Todo Items** to try it. If your Beam build supports grouped aliases, type `td` to see the [Todos shortcuts](plugins/todo/README.md#launcher-commands). After editing the source, rebuild and reinstall the file. You can reuse the same version during local development.
 
 The build validates the manifest, checks TypeScript, and bundles the worker and SDK into `dist/index.js`. Share the generated `.beam-plugin` file. It contains the manifest, compiled worker, and any declared showcase and previews. Users can install it without Node.js, a development server, or a Beam source checkout.
 
@@ -91,6 +91,18 @@ The build validates the manifest, checks TypeScript, and bundles the worker and 
 | `pnpm test` | Run the plugin unit tests |
 
 You can also run `pnpm build` inside an individual plugin folder after installing dependencies at the root.
+
+## Move a plugin to grouped aliases
+
+Use a group when a short prefix should list related commands. Keep a single command alias when users can pass text directly to the same action every time.
+
+1. Keep the existing plugin ID, command IDs and worker handlers. Remove the individual `commands[].alias` values. Declare one `aliasGroup` in the manifest, with a prefix in `alias` and an array of names for each command ID in `subcommands`. See the [Todos manifest](plugins/todo/manifest.json).
+2. Pick short action names that make sense under the prefix. Beam groups synonyms on a single row. Put the preferred spelling first. Only the text after a complete subcommand reaches `ctx.argument`.
+3. Update the package README, previews and `showcase.json` examples. Include the full shortcut in each showcase input. For `searchExample`, keep the command ID and supply only the sample argument. Document how to find each command by name on older hosts.
+4. Run `pnpm build <folder>` and install the archive from a file in a Beam build with grouped aliases. Try the prefix alone, a partial match, each synonym and an unknown word. Edit the prefix in **Commands** and check the Overview examples again.
+5. Before merging a changed package to `main`, bump its version in both `manifest.json` and `package.json`, then rebuild. Keep `apiVersion` at 1.
+
+See the [Beam migration guide](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#migrate-an-existing-plugin) for the manifest rules and compatibility details.
 
 ## Submit a plugin
 

@@ -1,11 +1,12 @@
 {
-  "about": "Capture a task while you’re working, then open Todos to see what’s due today. Filter by list or priority, check off finished tasks, and keep notes with the work they belong to.",
+  "about": "Capture tasks, filter by list or priority and see what’s due today. On Beam 0.1.0, search for Add Todo or List Todo Items by name. The td shortcuts require a Beam build with grouped aliases.",
   "examples": [
-    { "input": "td Buy groceries", "preview": { "kind": "task", "text": "Buy groceries" }, "description": "Open Add Todo with the title filled in. Choose a due date and save." },
-    { "input": "Todos", "description": "Open your tasks and use the All Tasks menu to focus on one list or priority." }
+    { "input": "td new Buy groceries", "preview": { "kind": "task", "text": "Buy groceries" }, "description": "Open Add Todo with the title filled in. Choose a due date and save." },
+    { "input": "td show groceries", "description": "Find tasks that mention groceries." },
+    { "input": "td list", "description": "Open your tasks and use the All Tasks menu to focus on one list or priority." }
   ],
   "previews": [
-    { "label": "Todos", "file": "list.webp", "alt": "Tasks grouped by due date with priorities and lists" },
+    { "label": "List Todo Items", "file": "list.webp", "alt": "Tasks grouped by due date with priorities and lists" },
     { "label": "Add Todo", "file": "add.webp", "alt": "New task with a title, notes, priority, due date and list" },
     { "label": "Task details", "file": "detail.webp", "alt": "Launch checklist task with status, priority, date and notes" }
   ]

@@ -4,7 +4,23 @@ In **Settings**, set the default list, priority and due date for new tasks. Choo
 
 The panel fits its content and scrolls when it reaches its height limit. Drag the grip in the center of the footer to choose a height. Double-click it to restore automatic sizing.
 
-Search `todo` to open Todos. Type `td Buy milk` to add a task.
+## Launcher commands
+
+Todos 0.0.3 uses `td` to list commands on Beam builds with grouped aliases. If you previously used `td Buy milk`, use `td new Buy milk` instead.
+
+On Beam 0.1.0, search for **Add Todo** or **List Todo Items** by name. You can still assign an individual alias in that version’s plugin settings.
+
+| Launcher input | Action |
+| --- | --- |
+| `td` | Show available Todo commands |
+| `td new` | Open **Add Todo** |
+| `td new Buy milk` | Start a task titled “Buy milk” |
+| `td list` or `td show` | Open **List Todo Items** |
+| `td list groceries` or `td show groceries` | Search your tasks for “groceries” |
+
+Use **Settings → Plugins → Todos → Commands** to change the main alias or edit the comma-separated subcommands. To create a task, include `new` before the title. Unrecognized text after `td` never becomes a task title.
+
+## Working with tasks
 
 Beam asks before discarding changes when you use Back, Esc or Cancel. Restoring the original values clears that prompt.
 
