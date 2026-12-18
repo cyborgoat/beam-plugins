@@ -23,11 +23,12 @@ Follow the [developer guide](https://github.com/x21labs/beam/blob/main/docs/plug
 
 ## Try the examples
 
-Start with **Views**. Then choose either follow-up based on what you want to build.
+Start with **Views**. Try **View Lab** for the newer views, **Tally** for storage or **Reader** for navigation.
 
 | Example | What you’ll learn | Permissions |
 | --- | --- | --- |
 | [Views](examples/views/README.md) | Handle events in a searchable list, a form and a detail view | None |
+| [View Lab](examples/view-lab/README.md) | Build six offline commands using Chat, Transform, Grid, Calendar and Table | None |
 | [Tally](examples/tally/README.md) | Save state between sessions, read preferences and confirm a reset | `storage` |
 | [Reader](examples/reader/README.md) | Render Markdown and code, switch screens and recover from an error | None |
 
@@ -50,6 +51,8 @@ In Beam, choose **Settings → Plugins → Install from File…** and select **v
 | Detail Demo | [detail.ts](examples/views/src/detail.ts) | Expand a summary into Markdown |
 
 The [examples index](examples/README.md) includes the archive name and installation steps for each project. Each example builds independently and stays out of the public catalog.
+
+To run the six [View Lab demos](examples/view-lab/README.md), follow the same build steps in `examples/view-lab` and install `view-lab.beam-plugin`. Search for **View Lab** by name or type `vl` on builds that support grouped aliases.
 
 Beam and SDK 0.1.0 add five [workspace views](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#workspace-views-and-controls). Check the matching `ctx.capabilities` flag and keep a List, Form or Detail fallback for older hosts.
 

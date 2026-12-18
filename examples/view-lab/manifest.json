@@ -1,0 +1,34 @@
+{
+  "apiVersion": 1,
+  "id": "beam-view-lab",
+  "name": "View Lab",
+  "version": "1.2.0",
+  "description": "Explore five Beam views with six offline demos. Search for View Lab to choose a command.",
+  "icon": "graduation-cap",
+  "entry": "dist/index.js",
+  "permissions": [],
+  "aliasGroup": {
+    "alias": "vl",
+    "subcommands": {
+      "chat": ["chat"],
+      "translator": ["translate", "translator"],
+      "transform": ["transform"],
+      "grid": ["grid"],
+      "calendar": ["calendar"],
+      "table": ["table"]
+    }
+  },
+  "searchExample": {
+    "commandId": "translator",
+    "argument": "Good morning",
+    "description": "Translate a sample phrase and swap the languages."
+  },
+  "commands": [
+    { "id": "chat", "name": "View Lab Chat", "subtitle": "Stream and stop a simulated reply" },
+    { "id": "translator", "name": "View Lab Translator", "subtitle": "Translate sample phrases between English and Simplified Chinese" },
+    { "id": "transform", "name": "View Lab Transform", "subtitle": "Change the case of text in a split view" },
+    { "id": "grid", "name": "View Lab Grid", "subtitle": "Filter and select emoji" },
+    { "id": "calendar", "name": "View Lab Calendar", "subtitle": "Browse a sample agenda" },
+    { "id": "table", "name": "View Lab Table", "subtitle": "Sort rows and page through sample data" }
+  ]
+}

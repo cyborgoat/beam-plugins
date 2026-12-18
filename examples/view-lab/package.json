@@ -1,0 +1,17 @@
+{
+  "name": "beam-example-view-lab",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "pnpm typecheck && vite build && node package-plugin.mjs",
+    "test": "pnpm build && node --test view-lab.test.mjs"
+  },
+  "devDependencies": {
+    "@x21labs/beam-plugin-sdk": "0.1.0",
+    "fflate": "^0.8.4",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  }
+}

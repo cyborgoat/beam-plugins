@@ -1,10 +1,11 @@
 # Learn to build Beam plugins
 
-Start with **Views** to learn how a command responds to input. Then choose **Tally** for saving data or **Reader** for switching screens. You can try either one independently.
+Start with **Views** to learn how a command responds to input. Explore five more view types in **View Lab**, save data with **Tally** or switch screens with **Reader**. Each example runs independently.
 
 | Example | What to try | Permission | Output |
 | --- | --- | --- | --- |
 | [Views](views/README.md) | Search a list, validate a form and expand a detail | None | `views.beam-plugin` |
+| [View Lab](view-lab/README.md) | Simulate chat, translate sample phrases, transform text and explore a grid, calendar and table | None | `view-lab.beam-plugin` |
 | [Tally](tally/README.md) | Save a count, change a preference and confirm a reset | `storage` | `tally.beam-plugin` |
 | [Reader](reader/README.md) | Switch between Markdown, code and a settings form, then retry a failed load | None | `reader.beam-plugin` |
 
@@ -18,7 +19,7 @@ pnpm install --frozen-lockfile
 pnpm build
 ```
 
-For a different example, replace `views` with `tally` or `reader`. Each folder has its own lockfile and uses the published SDK. You can also copy a folder anywhere and run the last two commands there.
+For a different example, replace `views` with `view-lab`, `tally` or `reader`. Each folder has its own lockfile and uses the published SDK. You can also copy a folder anywhere and run the last two commands there.
 
 In Beam, choose **Settings → Plugins → Install from File…** and select the archive from that folder. For Views, search for **List Demo**, **Form Demo** or **Detail Demo**. The [walkthrough](views/README.md) explains what to expect in each command.
 

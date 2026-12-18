@@ -1,0 +1,9 @@
+allowBuilds:
+  esbuild: true
+
+registries:
+  '@x21labs': https://registry.npmjs.org/
+
+# Only the SDK release verified against our own build may install on release day.
+minimumReleaseAgeExclude:
+  - '@x21labs/beam-plugin-sdk@0.1.0'
