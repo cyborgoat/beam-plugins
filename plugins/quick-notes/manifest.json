@@ -2,7 +2,7 @@
   "apiVersion": 1,
   "id": "quick-notes",
   "name": "Quick Notes",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Write and search local Markdown notes by group, tag, or content.",
   "icon": "book",
   "entry": "dist/index.js",

@@ -5,12 +5,23 @@ on:
     branches: [main]
     paths:
       - 'plugins/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'tsconfig.base.json'
   workflow_dispatch:
 
 permissions: {}
 
 jobs:
+  verify:
+    if: github.repository == 'x21labs/beam-plugins' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/verify.yml
   publish:
+    needs: verify
     if: github.repository == 'x21labs/beam-plugins' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5

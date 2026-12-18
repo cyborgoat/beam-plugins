@@ -2,7 +2,7 @@
   "apiVersion": 1,
   "id": "color-picker",
   "name": "Color Picker",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Pick, convert and copy colors in HEX, RGB and HSL.",
   "icon": "sun",
   "entry": "dist/index.js",

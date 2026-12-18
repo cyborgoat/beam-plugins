@@ -21,7 +21,15 @@ Follow the [developer guide](https://github.com/x21labs/beam/blob/main/docs/plug
 
 ## Choose a view
 
-Open a screenshot to enlarge it. The code links show how one plugin uses all three views.
+Start with the [installable three-view walkthrough](examples/views/README.md). Copy the folder anywhere, run `pnpm install --frozen-lockfile` and `pnpm build`, then install **views.beam-plugin** in Beam. Each command uses in-memory data and requests no permissions.
+
+| Command | Source | Try it |
+| --- | --- | --- |
+| List Demo | [list.ts](examples/views/src/list.ts) | Search, filter and save a row |
+| Form Demo | [form.ts](examples/views/src/form.ts) | Validate a title and preview the result |
+| Detail Demo | [detail.ts](examples/views/src/detail.ts) | Expand a summary into Markdown |
+
+For a larger working example, open a screenshot or follow the source links below.
 
 | Browse items | Collect input | Show a result |
 | --- | --- | --- |
@@ -66,17 +74,22 @@ The [publishing guide](https://github.com/x21labs/beam/blob/main/docs/plugin-dev
 
 ## SDK upgrades
 
-The workspace and both examples pin the SDK independently. The SDK version follows the Beam release that introduced a change. Keep the manifest’s `apiVersion` at 1 for the current worker protocol.
+The workspace, each standalone example and the generator template pin the SDK independently. The SDK version follows the Beam release that introduced a change. Keep the manifest’s `apiVersion` at 1 for the current worker protocol.
 
-To adopt a new SDK, run `pnpm add -Dw --save-exact @x21labs/beam-plugin-sdk@<version>` at the root. For each example you want to update, run `pnpm add -D --save-exact @x21labs/beam-plugin-sdk@<version>` inside its folder. Replace `<version>` with the published version. Rebuild, test in Beam and commit the updated manifests and lockfiles. Keep generated archives out of Git.
+To adopt a new SDK, run `pnpm add -Dw --save-exact @x21labs/beam-plugin-sdk@<version>` at the root. For each example you want to update, run `pnpm add -D --save-exact @x21labs/beam-plugin-sdk@<version>` inside its folder. Replace `<version>` with the published version. If adopting a verified release on its release day, update the exact SDK exception in the corresponding `pnpm-workspace.yaml`. Keep generated archives out of Git.
+
+1. Review optional capabilities and keep a fallback for older hosts. Rebuild and test each updated package against installed Beam.
+2. Update the generator’s template package and workspace settings. Regenerate its `lock.yaml` from a fresh starter’s `pnpm-lock.yaml` and follow the [generator release checklist](tools/README.md). The wrapper pins the scoped generator.
+3. Commit the package files and lockfiles together. Increase the version of every catalog package whose archive changed, including changes caused by the SDK. Run `pnpm build` followed by `node --test scripts/archives.test.mjs`.
+4. Check [Verify plugins](.github/workflows/verify.yml) on the pull request. It also builds the standalone examples, exercises all three teaching commands and builds a generated starter.
 
 ## Publishing
 
-Bump the manifest version for each release. Beam offers an update when the published version is newer than the installed version.
+Use a semantic version such as `1.0.1` in the manifest and package. Production rejects a changed archive at an existing version and any downgrade. An identical rebuild or a README-only edit needs no bump. To roll back, restore the last good code with a higher version. Local file installs still allow the same version.
 
-A push or merge changing `plugins/**` on [x21labs/beam-plugins](https://github.com/x21labs/beam-plugins) `main` starts [Publish Beam plugins](https://github.com/x21labs/beam-plugins/actions/workflows/publish-plugins.yml). For a fork checkout with the organization repository configured as `upstream`, use `git push upstream main`. Fork pushes, pull requests, and changes confined to `examples/` do not publish.
+A push or merge changing `plugins/**`, build scripts, root dependencies, TypeScript configuration, workspace settings or the lockfile on [x21labs/beam-plugins](https://github.com/x21labs/beam-plugins) `main` starts [Publish Beam plugins](https://github.com/x21labs/beam-plugins/actions/workflows/publish-plugins.yml). For a fork checkout with the organization repository configured as `upstream`, use `git push upstream main`. Fork pushes, pull requests, and changes confined to `examples/` do not publish.
 
-A successful request starts [Deploy Beam website](https://github.com/x21labs/beam/actions/workflows/website.yml). Check that run for the build and Cloudflare deployment result. It reads the latest plugin sources from `main`, so adding or removing a plugin also updates the directory, pages, previews, and downloads. To retry, run **Publish Beam plugins** manually on `main`.
+A successful request starts [Deploy Beam website](https://github.com/x21labs/beam/actions/workflows/website.yml). Check that run for the build and Cloudflare deployment result. An isolated job builds the latest upstream `main` with this repository’s lockfile. The site validates and distributes those exact archives. Check the [catalog](https://beam.x21labs.com/plugins/catalog.json) for the plugin commit under `revision` and each archive’s `sha256`. To retry, run **Publish Beam plugins** manually on `main`.
 
 ### Maintainer setup for automatic publishing
 

@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
+import semver from "semver";
 import { zipSync } from "fflate";
 import { build, normalizePath } from "vite";
 import { packageFiles, validateManifest } from "@x21labs/beam-plugin-sdk/manifest";
@@ -25,6 +26,7 @@ for (const dir of sources) {
   const read = (file) => readFileSync(path.join(dir, file));
   const manifest = validateManifest(JSON.parse(read("manifest.json")), path.basename(dir));
   const { id, version, entry } = manifest;
+  if (!semver.valid(version) || version.startsWith("v")) throw new Error(id + " requires a semantic version.");
   if (ids.has(id)) throw new Error("Duplicate plugin ID: " + id);
   ids.add(id);
   const showcase = manifest.showcase && JSON.parse(read(manifest.showcase));
@@ -60,7 +62,8 @@ for (const dir of sources) {
   const size = Object.values(contents).reduce((sum, bytes) => sum + bytes.length, 0);
   if (contents[entry].length > 4 * 1024 * 1024) throw new Error(id + " exceeds Beam's 4 MiB worker limit.");
   if (size > 32 * 1024 * 1024) throw new Error(id + " exceeds Beam's 32 MiB unpacked size limit.");
-  const archive = zipSync(contents);
+  // Fixed ZIP timestamps keep a rebuild of the same inputs byte-identical.
+  const archive = zipSync(contents, { mtime: new Date(2000, 0, 1) });
   if (archive.length > 32 * 1024 * 1024) throw new Error(id + " exceeds Beam's 32 MiB archive limit.");
   const output = path.join(dir, id + ".beam-plugin");
   writeFileSync(output, archive);
