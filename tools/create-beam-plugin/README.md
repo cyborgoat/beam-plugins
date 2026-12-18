@@ -16,3 +16,5 @@ Choose a new folder name starting with a lowercase letter. Use up to 40 lowercas
 In Beam, open **Settings → Plugins → Install from File…** and select `my-plugin.beam-plugin`. Type `my-plugin Ada` and open the greeting. Press Enter to toggle uppercase.
 
 The starter includes a permission-free command, the [Beam SDK](https://www.npmjs.com/package/@x21labs/beam-plugin-sdk), a manifest, a lockfile and a Vite build that packages the worker into an installable archive. See the [developer guide](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md) to add commands or submit a plugin to the catalog.
+
+Explore the [standalone examples](https://github.com/x21labs/beam-plugins/tree/main/examples). Start with Views for List, Form and Detail, then choose Tally for persistence or Reader for rich text and navigation.

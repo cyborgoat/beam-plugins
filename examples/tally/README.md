@@ -1,18 +1,19 @@
 # Tally
 
-Tally is a small Beam plugin that saves a counter between sessions. Its [source](src/index.ts) and [manifest](manifest.json) live here alongside the generated plugin.
+Tally saves a counter between sessions. The [manifest](manifest.json) requests `storage`. In [src/index.ts](src/index.ts), `init` reads the count and `onEvent` saves each change. The label comes from the user’s preferences.
+
+New to Beam views? Try [Views](../views/README.md) first or [compare all examples](../README.md).
 
 ## Build and install
 
-Use Node.js 24 or later and pnpm 12.28.0. From the beam-plugins repository root, run
+Use Node.js 24 or later and pnpm 12.28.0. From this folder, run
 
 ```sh
-cd examples/tally
 pnpm install --frozen-lockfile
 pnpm build
 ```
 
-The build creates **`examples/tally/tally.beam-plugin`** and prints its full path. In Beam, open **Settings → Plugins → Install from File…** and select that file.
+The build creates **`tally.beam-plugin`** and prints its full path. In Beam, open **Settings → Plugins → Install from File…** and select that file.
 
 The Overview shows a sample starting value of zero. Open the command to see your saved count.
 
@@ -21,7 +22,7 @@ The Overview shows a sample starting value of zero. Open the command to see your
 1. Search for **Tally Counter** in Beam and open it.
 2. Press Enter or ⌘/Ctrl+Shift+I to add one. Reopen the command to see the saved count.
 3. Change the counter label under **Settings → Tally**.
-4. Choose **Actions → Reset Count** and confirm to return to zero.
+4. Choose **Actions → Reset Count** and cancel. Check that the count stays the same. Repeat and confirm to return to zero.
 
 ## Edit the plugin
 

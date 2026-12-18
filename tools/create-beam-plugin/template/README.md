@@ -20,3 +20,5 @@ Edit [src/index.ts](src/index.ts), rebuild, then reinstall the archive. Change t
 Keep command IDs in [manifest.json](manifest.json) and `definePlugin` in sync. Update the description, search example and this README before sharing. Bump the manifest version for each release.
 
 [Beam plugin developer guide](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md)
+
+Explore the [standalone examples](https://github.com/x21labs/beam-plugins/tree/main/examples). Start with Views for List, Form and Detail, then choose Tally for persistence or Reader for rich text and navigation.

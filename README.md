@@ -2,6 +2,8 @@
 
 Build a plugin anywhere with Node.js 24 or later and pnpm 12.28.0. You only need [Beam](https://beam.x21labs.com) installed to run it. The project gets the [SDK](https://www.npmjs.com/package/@x21labs/beam-plugin-sdk) from npm.
 
+[Create a plugin](#create-a-plugin) · [Try the examples](#try-the-examples) · [Build a catalog plugin](#build-and-install-a-plugin) · [Submit a plugin](#submit-a-plugin)
+
 ## Create a plugin
 
 Run the following commands in a directory where you keep your projects. [@x21labs/create-beam-plugin](tools/create-beam-plugin) creates a standalone project without cloning this repository.
@@ -17,17 +19,37 @@ The short command `pnpm create beam-plugin my-plugin` uses the [compatibility wr
 
 In Beam, open **Settings → Plugins → Install from File…** and choose **`my-plugin.beam-plugin`**. Type `my-plugin Ada`, open **My Plugin Greeting**, and press Enter to toggle uppercase. Edit `src/index.ts`, rebuild, and reinstall to see your changes.
 
-Follow the [developer guide](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#write-your-first-command) to learn how commands run, add permissions and troubleshoot issues. The standalone examples [Tally](examples/tally/README.md) and [Reader](examples/reader/README.md) show persistent state, confirmations, and formatted text.
+Follow the [developer guide](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#write-your-first-command) to learn how commands run, add permissions and troubleshoot issues.
+
+## Try the examples
+
+Start with **Views**. Then choose either follow-up based on what you want to build.
+
+| Example | What you’ll learn | Permissions |
+| --- | --- | --- |
+| [Views](examples/views/README.md) | Handle events in a searchable list, a form and a detail view | None |
+| [Tally](examples/tally/README.md) | Save state between sessions, read preferences and confirm a reset | `storage` |
+| [Reader](examples/reader/README.md) | Render Markdown and code, switch screens and recover from an error | None |
+
+From the root of this repository, build Views in its own folder.
+
+```sh
+cd examples/views
+pnpm install --frozen-lockfile
+pnpm build
+```
+
+In Beam, choose **Settings → Plugins → Install from File…** and select **views.beam-plugin**. Search for any command below. Each starts with fresh data.
 
 ## Choose a view
-
-Start with the [installable three-view walkthrough](examples/views/README.md). Copy the folder anywhere, run `pnpm install --frozen-lockfile` and `pnpm build`, then install **views.beam-plugin** in Beam. Each command uses in-memory data and requests no permissions.
 
 | Command | Source | Try it |
 | --- | --- | --- |
 | List Demo | [list.ts](examples/views/src/list.ts) | Search, filter and save a row |
 | Form Demo | [form.ts](examples/views/src/form.ts) | Validate a title and preview the result |
 | Detail Demo | [detail.ts](examples/views/src/detail.ts) | Expand a summary into Markdown |
+
+The [examples index](examples/README.md) includes the archive name and installation steps for each project. Each example builds independently and stays out of the public catalog.
 
 For a larger working example, open a screenshot or follow the source links below.
 
