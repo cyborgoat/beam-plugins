@@ -2,7 +2,7 @@
   "apiVersion": 1,
   "id": "quick-notes",
   "name": "Quick Notes",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "Write and search local Markdown notes by group, tag, or content.",
   "icon": "book",
   "entry": "dist/index.js",
@@ -43,13 +43,6 @@
     "clipboard",
     "notes:folder"
   ],
-  "searchProvider": {
-    "source": "markdown",
-    "showMetadata": true,
-    "commandId": "list",
-    "itemLabel": "Note",
-    "actionLabel": "Open Note"
-  },
   "aliasGroup": {
     "alias": "notes",
     "subcommands": {

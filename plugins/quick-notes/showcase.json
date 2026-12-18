@@ -1,5 +1,5 @@
 {
-  "about": "Organize local Markdown notes by folder and tag. Search from Beam and preview notes beside the list. On Beam 0.1.0, search for List Quick Notes or New Note by name. The notes shortcuts require a Beam build with grouped aliases.",
+  "about": "Organize local Markdown notes by folder and tag. Search inside Quick Notes and preview notes beside the list. On Beam 0.1.0, search for List Quick Notes or New Note by name. The notes shortcuts require a Beam build with grouped aliases.",
   "examples": [
     {
       "input": "notes list",

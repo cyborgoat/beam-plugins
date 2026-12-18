@@ -318,9 +318,7 @@ const command = defineCommand<State>({
       ...s.preview.detail, primaryAction: edit, actions: [edit, open, reveal],
     };
     const filter = filterFor(data, s.filter);
-    // Launcher results pass the exact relative path, even when filenames repeat.
-    const exact = data.items.find(item => item.path === s.query);
-    const matches = (exact ? [exact] : data.items).filter(item => {
+    const matches = data.items.filter(item => {
       if (filter.value === "pinned") return s.pins.has(item.id);
       if (filter.value.startsWith("tag:")) return hasTag(item.tags ?? [], filter.value.slice(4));
       return filter.value === "all" || filter.value === "group:" + folder(item.path);

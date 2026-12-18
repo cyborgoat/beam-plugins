@@ -4,7 +4,7 @@ Connect a **Notes folder** in Settings → Plugins → Quick Notes → Settings,
 
 ## Launcher commands
 
-Quick Notes 0.0.3 groups both commands under `notes` on Beam builds with grouped aliases. Replace `notes meeting` with `notes list meeting` and `note Project ideas` with `notes new Project ideas`.
+Quick Notes groups both commands under `notes` on Beam builds with grouped aliases. Replace `notes meeting` with `notes list meeting` and `note Project ideas` with `notes new Project ideas`.
 
 | Launcher input | Action |
 | --- | --- |
@@ -19,7 +19,7 @@ Change the prefix or edit the comma-separated subcommands in **Settings → Plug
 
 ## Find a note
 
-Search inside Quick Notes or directly in Beam. Search matches filenames, groups, Markdown text, and tags. Try `Work #release` to combine a group name with a tag search. Choose a launcher result to open the matching path.
+Open **List Quick Notes** to search filenames, groups, Markdown text and tags. Try `Work #release` to combine a group name with a tag. You can also type `notes list Work #release` in Beam and press Enter to open the filtered list.
 
 The list puts pinned notes first. In **Settings**, choose recently modified or title order, show or hide the side preview, and choose whether Enter edits or previews a note. The following shortcuts use the defaults. Press Enter to edit the selected note, or use **New Note** in the footer (⌘N on macOS, Ctrl+N on Windows). Each row shows the group, the first tag, and a count of additional tags. Select a note to read its Markdown and see every tag. Use **All Notes** to filter by pinned notes, ungrouped notes, a group, or a tag. **Preview Note** opens a full-width reading view.
 
@@ -48,4 +48,4 @@ Use **Preview** to read a draft, then **Keep Editing** to return. Save explicitl
 
 Drag the footer grip to resize the panel. Double-click to restore automatic sizing.
 
-Beam edits UTF-8 notes up to 256 KiB including metadata. Open larger files, other encodings, and unsupported YAML in your default editor. Disconnecting stops Quick Notes results and leaves your files in place. Files in other indexed folders can still appear by filename.
+Beam edits UTF-8 notes up to 256 KiB including metadata. Open larger files, other encodings, and unsupported YAML in your default editor. Disconnecting revokes access and leaves your files in place. Beam can still find Markdown files by name or path when their folder and file type are included in Search Scope.
