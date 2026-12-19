@@ -1,5 +1,5 @@
 {
-  "about": "Organize local Markdown notes by folder and tag. Search inside Quick Notes and preview notes beside the list. On Beam 0.1.0, search for List Quick Notes or New Note by name. The notes shortcuts require a Beam build with grouped aliases.",
+  "about": "Organize local Markdown notes by folder and tag. Search inside Quick Notes and preview notes beside the list. On Beam 0.1.4 or later, pop out a draft and edit several notes in one tabbed window. On Beam 0.1.0, search for List Quick Notes or New Note by name. The notes shortcuts require a Beam build with grouped aliases.",
   "examples": [
     {
       "input": "notes list",
@@ -15,6 +15,11 @@
     }
   ],
   "previews": [
+    {
+      "label": "Tabbed editor",
+      "file": "tabs.webp",
+      "alt": "Launch plan, Design review and an untitled draft in one window with new tab and search controls"
+    },
     {
       "label": "Browse notes",
       "file": "list.webp",

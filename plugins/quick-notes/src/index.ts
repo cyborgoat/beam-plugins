@@ -105,15 +105,24 @@ async function preview(s: State, ctx: CommandContext) {
     }};
   }
 }
+const reconnect = "Reconnect the original notes folder before saving.";
 async function load(s: State, ctx: CommandContext, rescan = true) {
-  s.data = await ctx.notes.search(s.query, rescan);
+  const data = await ctx.notes.search(s.query, rescan);
+  if (s.draft && s.data && s.data.notebook !== data?.notebook) {
+    s.error = reconnect;
+    return false;
+  }
+  s.data = data;
   if (s.data && s.filter !== "all") s.filter = filterFor(s.data, s.filter).value;
   if (!s.data || !find(s, s.selected)) s.preview = undefined;
-  if (!s.draft && (rescan || !s.preview)) await preview(s, ctx);
+  if (s.error === reconnect) s.error = undefined;
+  if (ctx.presentation !== "picker" && !s.draft && (rescan || !s.preview)) await preview(s, ctx);
+  return true;
 }
 async function changed(s: State, ctx: CommandContext) {
   const d = s.draft;
-  if (!d) return load(s, ctx);
+  if (!d) { await load(s, ctx); return; }
+  if (ctx.presentation === "tab" && !await load(s, ctx, false)) return;
   if (!d.id) return;
   try {
     const doc = await ctx.notes.readDocument(d.id);
@@ -181,12 +190,37 @@ async function save(s: State, ctx: CommandContext) {
     if (d.id) await changed(s, ctx);
     return;
   }
-  start(s);
+  if (ctx.presentation !== "tab") start(s);
   if (d.id && id && id !== d.id && s.pins.has(d.id)) {
     try {
       await pin(s, ctx, id, true);
       await pin(s, ctx, d.id, false);
     } catch { await ctx.showToast("Saved note, but could not transfer its pin."); }
+  }
+  if (ctx.presentation === "tab") {
+    // Notes use path-based IDs. Reindex before reading a new or renamed file.
+    s.query = "";
+    s.error = undefined;
+    s.selected = id;
+    try {
+      await load(s, ctx);
+      const item = find(s, id);
+      if (!item || !id || s.error) throw new Error("Could not reload the saved note.");
+      const doc = await ctx.notes.readDocument(id);
+      const saved = fromFile(item, doc);
+      if (JSON.stringify(parseTags(d.tags)) !== JSON.stringify(doc.tags) ||
+          doc.body.replaceAll("\r\n", "\n") !== d.body.replaceAll("\r\n", "\n")) {
+        s.draft = { ...d, id };
+        s.conflict = true;
+        return;
+      }
+      start(s, saved);
+    } catch (error) {
+      s.draft = { ...d, id };
+      s.conflict = true;
+      s.error = String(error);
+    }
+    return;
   }
   if (ctx.commandId === "new") return ctx.popToRoot();
   if (id !== d.id) {
@@ -271,16 +305,41 @@ function editor(s: State, d: Draft): FormView {
   };
 }
 
+const documentKey = (data: NoteResults, id: string) => data.notebook + "/" + id;
+type Snapshot = Pick<State, "draft" | "original" | "focus" | "reading" | "conflict" | "error"> & { notebook: string };
+
+async function initialize(ctx: CommandContext): Promise<State> {
+  const s: State = {
+    query: ctx.commandId === "list" ? (ctx.argument ?? "") : "",
+    filter: "all",
+    pins: new Set((await ctx.storage.list()).filter(key => key.startsWith("pin-")).map(key => key.slice(4))),
+    data: null,
+  };
+  await load(s, ctx);
+  if (ctx.presentation === "tab" && !s.data) throw new Error("Connect your notes folder before opening a tab.");
+  return s;
+}
+
 const command = defineCommand<State>({
   async init(ctx) {
-    const s: State = {
-      query: ctx.commandId === "list" ? (ctx.argument ?? "") : "",
-      filter: "all",
-      pins: new Set((await ctx.storage.list()).filter(key => key.startsWith("pin-")).map(key => key.slice(4))),
-      data: null,
-    };
-    await load(s, ctx);
-    if (s.data && ctx.commandId === "new") add(s, ctx.argument ?? "");
+    const s = await initialize(ctx);
+    if (s.data && ctx.documentId) {
+      const item = s.data.items.find(item => documentKey(s.data!, item.id) === ctx.documentId);
+      if (!item) throw new Error("This note is no longer available.");
+      start(s, fromFile(item, await ctx.notes.readDocument(item.id)));
+    } else if (s.data && ctx.commandId === "new") add(s, ctx.argument ?? "");
+    return s;
+  },
+  exportState({ draft, original, focus, reading, conflict, error, data }) {
+    if (!draft || !data) throw new Error("No note is open.");
+    return { notebook: data.notebook, draft, original, focus, reading, conflict, error } satisfies Snapshot;
+  },
+  async restoreState(snapshot, ctx) {
+    const s = await initialize(ctx);
+    const { notebook, draft, original, focus, reading, conflict, error } = snapshot as Snapshot;
+    if (!draft || notebook !== s.data?.notebook) throw new Error("The notes folder changed while opening this tab.");
+    Object.assign(s, { draft, original, focus, reading, conflict, error });
+    if (draft.id) await changed(s, ctx);
     return s;
   },
   render(s, ctx) {
@@ -290,7 +349,12 @@ const command = defineCommand<State>({
       emptyState: { title: "Connect a notes folder", action: choose,
         description: "Choose a folder to browse Markdown files and use its subfolders as groups." },
     };
+    const tab = s.draft && ctx.capabilities.includes("standaloneWindow") ? {
+      documentId: s.draft.id ? documentKey(data, s.draft.id) : undefined,
+      title: s.draft.title, dirty: dirty(s) || !!s.group?.name || !!s.conflict || (!s.draft.id && !!s.draft.title),
+    } : undefined;
     if (s.group) return {
+      tab: ctx.presentation === "tab" ? tab : undefined,
       kind: "form", title: "New Group", submitLabel: "Create Group", submitActionId: "createGroup",
       notice: s.group.error, dirty: !!s.group.name,
       fields: [
@@ -300,8 +364,24 @@ const command = defineCommand<State>({
       ],
     };
     if (s.draft) {
-      if (s.reading) return { ...detail(s.draft), primaryAction: { id: "back", label: "Keep Editing" } };
-      return editor(s, s.draft);
+      if (s.reading) return { ...detail(s.draft), tab: ctx.presentation === "tab" ? tab : undefined, primaryAction: { id: "back", label: "Keep Editing" } };
+      return { ...editor(s, s.draft), tab };
+    }
+    if (ctx.presentation === "picker") {
+      const candidates = data.items.filter(item => !item.problem && !item.metadataError);
+      const select = { id: "pick", label: "Open Note" };
+      return {
+        kind: "list", title: "Open Note", searchValue: s.query, searchPlaceholder: "Search notes, groups, or #tags…",
+        emptyState: { title: "No matching notes" },
+        sections: [true, false].map(pinned => ({
+          id: String(pinned), title: pinned ? "Pinned" : "Recently modified",
+          items: candidates.filter(item => s.pins.has(item.id) === pinned).map(item => ({
+            id: item.id, title: stem(item.path), subtitle: groupName(folder(item.path)),
+            accessories: ctx.openDocuments.includes(documentKey(data, item.id)) ? [{ text: "Open" }] : [],
+            actions: [select],
+          })),
+        })).filter(section => section.items.length),
+      };
     }
     if (s.full && s.preview) return {
       ...s.preview.detail, primaryAction: edit, actions: [edit, open, reveal],
@@ -349,20 +429,36 @@ const command = defineCommand<State>({
   },
   async onEvent(e, s, ctx) {
     if (e.type === "notes_change") return changed(s, ctx);
+    if (e.type === "tab_save") {
+      if (s.group?.name) await saveGroup(s, ctx);
+      else s.group = undefined;
+      if (!s.group) {
+        s.reading = false;
+        await save(s, ctx);
+      }
+      return;
+    }
+    if (e.type === "action" && e.actionId === "pick" && e.itemId && s.data) {
+      return ctx.tabs.open(documentKey(s.data, e.itemId));
+    }
     if (e.type === "pop") {
       if (s.group) { s.group = undefined; return; }
       if (s.full || s.reading) { s.full = s.reading = false; return; }
+      if (ctx.presentation === "tab") return ctx.tabs.close();
       if (!s.draft || ctx.commandId === "new") return ctx.popToRoot();
       start(s);
-      return load(s, ctx);
+      await load(s, ctx);
+      return;
     }
     if (e.type === "selection_change" && !s.draft && !s.full && !s.group) {
       s.selected = e.itemId;
-      return preview(s, ctx);
+      if (ctx.presentation !== "picker") return preview(s, ctx);
+      return;
     }
     if (e.type === "search_change") {
       s.query = e.value;
-      return load(s, ctx, false);
+      await load(s, ctx, false);
+      return;
     }
     if (e.type === "filter_change") { s.filter = e.value; return; }
     if (e.type === "form_change") {
@@ -394,7 +490,8 @@ const command = defineCommand<State>({
       case newGroup.id:
         return beginGroup(s);
       case "refresh":
-        return load(s, ctx);
+        await load(s, ctx);
+        return;
       case "preview":
         s.reading = true;
         return;

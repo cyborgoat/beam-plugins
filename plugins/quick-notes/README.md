@@ -31,6 +31,18 @@ In **New Note**, press Enter in the title to focus the body. The title becomes t
 
 Use **Preview** to read a draft, then **Keep Editing** to return. Save explicitly with ⌘S or Ctrl+S. Moving or renaming changes the real file path. Beam refuses to overwrite another file. If another editor changes a clean note, Beam refreshes it when notified. For a changed draft, reload the disk version or save a copy under a new name.
 
+## Write in a separate window
+
+On Beam 0.1.4 or later, choose **Pop Out** above the editor or press ⌘⇧Enter (Windows Ctrl+Shift+Enter). Your text and cursor move into a resizable window. Beam remembers the window size and position.
+
+- Choose **+** or press ⌘T or ⌘N (Windows Ctrl+T or Ctrl+N) for a blank tab.
+- Choose the magnifying glass to **Open Note**. Search by name, content, group or tag. Press Enter to open a result and Escape to return to your draft. Selecting an open note focuses its tab.
+- While the window is open, creating or editing a note in the launcher opens a tab there. Search and preview stay in the launcher.
+- Switch tabs with Ctrl+Tab or Ctrl+Shift+Tab, or select a tab with ⌘1–9 (Windows Ctrl+1–9). A dot marks unsaved changes. Save with ⌘S or Ctrl+S to keep editing.
+- Close the current tab with ⌘W or Ctrl+W. Choose Save, Discard or Cancel for unsaved changes. Closing the last tab closes the window. New edits start inline again until you pop out another note.
+
+Drafts stay in memory. Save before updating the plugin or quitting Beam. Older Beam versions keep the inline workflow.
+
 ## Shortcuts and limits
 
 | Action | macOS | Windows |
