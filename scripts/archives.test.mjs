@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { unzipSync } from "fflate";
-import { packageFiles, validateManifest } from "@x21labs/beam-plugin-sdk/manifest";
+import { packageFiles, validateManifest } from "./package-files.mjs";
 
 for (const folder of readdirSync("plugins")) {
   const root = join("plugins", folder);

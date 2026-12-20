@@ -1,0 +1,17 @@
+{
+  "name": "@beam/plugin-ai-chat",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node ../../scripts/build.mjs ."
+  },
+  "dependencies": {
+    "ai": "^7.1.15",
+    "eventsource-parser": "^3.1.1"
+  },
+  "devDependencies": {
+    "@shadcn/helpers": "^0.3.0"
+  }
+}

@@ -73,9 +73,9 @@ For a larger working example, open a screenshot or follow the source links below
 
 ## Build and install a plugin
 
-| [![Color Picker](plugins/color-picker/icon.webp)](plugins/color-picker) | [![Quick Notes](plugins/quick-notes/icon.webp)](plugins/quick-notes) | [![Snippets](plugins/snippets/icon.webp)](plugins/snippets) | [![Todos](plugins/todo/icon.webp)](plugins/todo) | [![Units](plugins/unit-converter/icon.webp)](plugins/unit-converter) |
-| :---: | :---: | :---: | :---: | :---: |
-| [Color Picker](plugins/color-picker) | [Quick Notes](plugins/quick-notes) | [Snippets](plugins/snippets) | [Todos](plugins/todo) | [Units](plugins/unit-converter) |
+| [![AI Chat](plugins/ai-chat/icon.webp)](plugins/ai-chat) | [![Color Picker](plugins/color-picker/icon.webp)](plugins/color-picker) | [![Quick Notes](plugins/quick-notes/icon.webp)](plugins/quick-notes) | [![Snippets](plugins/snippets/icon.webp)](plugins/snippets) | [![Todos](plugins/todo/icon.webp)](plugins/todo) | [![Units](plugins/unit-converter/icon.webp)](plugins/unit-converter) |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| [AI Chat](plugins/ai-chat) | [Color Picker](plugins/color-picker) | [Quick Notes](plugins/quick-notes) | [Snippets](plugins/snippets) | [Todos](plugins/todo) | [Units](plugins/unit-converter) |
 
 ```sh
 git clone https://github.com/x21labs/beam-plugins.git
@@ -85,7 +85,7 @@ pnpm build todo
 ```
 
 1. Open the installed Beam app and choose **Settings → Plugins → Install from File…**.
-2. Select **`plugins/todo/todo.beam-plugin`** and review the requested permissions.
+2. Select **`plugins/todo/todo.beam-plugin`** to install it after validation.
 3. Search for **List Todo Items** to try it. Type `td` to see the [Todos shortcuts](plugins/todo/README.md#launcher-commands). After editing the source, rebuild and reinstall the file. You can reuse the same version during local development.
 
 The build validates the manifest, checks TypeScript, and bundles the worker and SDK into `dist/index.js`. Share the generated `.beam-plugin` file. It contains the manifest, compiled worker, and any declared showcase and previews. Users can install it without Node.js, a development server, or a Beam source checkout.
@@ -131,9 +131,9 @@ The [publishing guide](https://github.com/x21labs/beam/blob/main/docs/plugin-dev
 
 ### Catalog icons
 
-Place an optional static 128×128 `icon.webp` beside `manifest.json`. Keep it under 24 KiB and check that its shape reads at 18 px. The five catalog plugins include editable `icon.svg` sources. Export the WebP again after editing the SVG.
+Place an optional static 128×128 `icon.webp` beside `manifest.json`. Keep it under 24 KiB and check that its shape reads at 18 px. The catalog plugins include editable `icon.svg` sources. Export the WebP again after editing the SVG.
 
-The catalog publishes the WebP separately from the archive. An artwork-only update keeps the plugin version and download checksum intact. Keep a built-in `icon` name in the manifest for offline use before the first registry refresh.
+For artwork that travels with the plugin, declare `"iconFile": "icon.webp"` in the manifest. Beam validates the image and uses it for local installs, including same-version reinstalls. Embedded icon changes affect the archive checksum and require a version increase for published plugins. Without this field, the catalog publishes the WebP separately and artwork changes leave the archive untouched. Keep a built-in `icon` name as a fallback.
 
 ## SDK upgrades
 

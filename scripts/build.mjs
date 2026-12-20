@@ -5,7 +5,7 @@ import path from "node:path";
 import semver from "semver";
 import { zipSync } from "fflate";
 import { build, normalizePath } from "vite";
-import { packageFiles, validateManifest } from "@x21labs/beam-plugin-sdk/manifest";
+import { packageFiles, validateManifest } from "./package-files.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const plugins = path.join(root, "plugins");

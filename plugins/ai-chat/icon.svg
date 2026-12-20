@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="tile" x2=".84" y2="1">
+      <stop stop-color="#104aa3"/><stop offset=".5" stop-color="#071c55"/><stop offset="1" stop-color="#050b27"/>
+    </linearGradient>
+    <linearGradient id="ice" x2=".8" y2="1">
+      <stop offset=".25" stop-color="#fff"/><stop offset="1" stop-color="#c1efff"/>
+    </linearGradient>
+    <linearGradient id="blue" x2=".5" y2="1">
+      <stop stop-color="#55deff"/><stop offset="1" stop-color="#0875fa"/>
+    </linearGradient>
+    <linearGradient id="sky" x2=".8" y2=".2">
+      <stop stop-color="#b2ffff"/><stop offset="1" stop-color="#40c2ff"/>
+    </linearGradient>
+    <g id="fold">
+      <path fill="url(#ice)" d="M50 10C44 29 42 34 38 38S29 44 10 50H42Q47 47 50 42Z"/>
+      <path fill="url(#blue)" d="M50 10C56 29 58 34 62 38L54 46Q52 44 50 42Z"/>
+      <path fill="url(#sky)" d="M62 38C66 42 71 44 90 50H58Q55 48 53.7 45.7Z"/>
+    </g>
+  </defs>
+  <rect width="100" height="100" rx="24" fill="url(#tile)"/>
+  <path fill="#9de6ff" fill-rule="evenodd" d="M50 10Q57 33 62 38T90 50Q67 57 62 62T50 90Q43 67 38 62T10 50Q33 43 38 38T50 10ZM50 42Q47 47 42 50Q47 53 50 58Q53 53 58 50Q53 47 50 42Z"/>
+  <use href="#fold"/>
+  <use href="#fold" transform="rotate(180 50 50)"/>
+  <rect x=".7" y=".7" width="98.6" height="98.6" rx="23.3" stroke="#9ccfff" stroke-opacity=".26" stroke-width="1.4" fill="none"/>
+</svg>
