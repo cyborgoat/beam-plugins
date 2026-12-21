@@ -3,7 +3,7 @@ import { tools } from "./tools.ts";
 import {
   defineCommand, definePlugin, parseTags, shortcuts,
   type ActionItem, type CommandContext, type DetailView, type FormView,
-  type ListFilter, type MarkdownDocument, type NoteItem, type NoteResults,
+  type ListFilter, type MarkdownDocument, type NoteItem, type NoteResults, type PluginEvent,
 } from "@x21labs/beam-plugin-sdk";
 
 interface Draft {
@@ -121,19 +121,39 @@ async function load(s: State, ctx: CommandContext, rescan = true) {
   if (ctx.presentation !== "picker" && !s.draft && (rescan || !s.preview)) await preview(s, ctx);
   return true;
 }
-async function changed(s: State, ctx: CommandContext) {
+type DocumentChanges = Record<string, string | null>;
+
+async function changed(s: State, ctx: CommandContext, documents?: DocumentChanges) {
   const d = s.draft;
+  if (s.selected && documents && Object.hasOwn(documents, s.selected)) {
+    s.selected = documents[s.selected] ?? undefined;
+  }
   if (!d) { await load(s, ctx); return; }
-  if (ctx.presentation === "tab" && !await load(s, ctx, false)) return;
+  if ((documents || ctx.presentation === "tab") && !await load(s, ctx, !!documents)) return;
   if (!d.id) return;
+  const nextId = documents?.[d.id];
+  if (nextId === null && !dirty(s)) {
+    if (ctx.presentation === "tab" || ctx.commandId === "new") {
+      add(s, "");
+      s.error = "The previous note was moved to Trash.";
+    } else {
+      start(s);
+      await preview(s, ctx);
+    }
+    return;
+  }
   try {
-    const doc = await ctx.notes.readDocument(d.id);
-    if (doc.revision === d.revision) {
+    const id = nextId ?? d.id;
+    const doc = await ctx.notes.readDocument(id);
+    if (id === d.id && doc.revision === d.revision) {
       s.conflict = false;
       return;
     }
     if (!dirty(s)) {
-      s.original = s.draft = { ...d, ...doc, tags: tagValue(doc.tags) };
+      // A move can change the path-based ID and take the note out of the active search.
+      const item = find(s, id) ?? (await ctx.notes.search("", false))?.items.find(note => note.id === id);
+      if (!item) { s.conflict = true; return; }
+      s.original = s.draft = fromFile(item, doc);
       s.conflict = false;
       return;
     }
@@ -310,11 +330,15 @@ function editor(s: State, d: Draft): FormView {
 const documentKey = (data: NoteResults, id: string) => data.notebook + "/" + id;
 type Snapshot = Pick<State, "draft" | "original" | "focus" | "reading" | "conflict" | "error"> & { notebook: string };
 
+async function readPins(ctx: CommandContext) {
+  return new Set((await ctx.storage.list()).filter(key => key.startsWith("pin-")).map(key => key.slice(4)));
+}
+
 async function initialize(ctx: CommandContext): Promise<State> {
   const s: State = {
     query: ctx.commandId === "list" ? (ctx.argument ?? "") : "",
     filter: "all",
-    pins: new Set((await ctx.storage.list()).filter(key => key.startsWith("pin-")).map(key => key.slice(4))),
+    pins: await readPins(ctx),
     data: null,
   };
   await load(s, ctx);
@@ -428,7 +452,11 @@ const command = defineCommand<State>({
       })).filter(section => section.items.length),
     };
   },
-  async onEvent(e, s, ctx) {
+  async onEvent(e: PluginEvent | { type: "agent_data_change"; documents?: DocumentChanges }, s, ctx) {
+    if (e.type === "agent_data_change") {
+      s.pins = await readPins(ctx);
+      return changed(s, ctx, e.documents ?? {});
+    }
     if (e.type === "notes_change") return changed(s, ctx);
     if (e.type === "tab_save") {
       if (s.group?.name) await saveGroup(s, ctx);

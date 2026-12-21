@@ -1,4 +1,4 @@
-import type { RenderContext, SemanticColor } from "@x21labs/beam-plugin-sdk";
+import { parseTags, type RenderContext, type SemanticColor } from "@x21labs/beam-plugin-sdk";
 
 export type Priority = "none" | "low" | "medium" | "high";
 
@@ -18,6 +18,7 @@ export interface TodoItem {
 
 export interface TodoDraft {
   editingId: string | null;
+  conflict?: boolean;
   tags: string;
   title: string;
   notes: string;
@@ -25,6 +26,14 @@ export interface TodoDraft {
   dueDate: string;
   listId: string;
   errors: Record<string, string>;
+}
+
+export function isDraftDirty(state: TodoState, draft: TodoDraft) {
+  const initial = state.initialDraft;
+  return !!draft.conflict || (!!initial && (
+    (["title", "notes", "priority", "dueDate", "listId"] as const).some(key => initial[key] !== draft[key]) ||
+    parseTags(initial.tags).join(",") !== parseTags(draft.tags).join(",")
+  ));
 }
 
 export interface TodoList {

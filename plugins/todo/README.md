@@ -51,10 +51,10 @@ In **Todos**, click a row to select it or double-click it to open **Edit Todo**.
 | ⌘⌫ / Delete | Open delete confirmation from the list |
 | Esc | Dismiss a popup or return to the previous screen |
 
-With text in the search field, deletion edits the query. Use Actions to delete a task while keeping the query. The delete dialog names the task and starts on **Cancel**. Returning to the list restores the query, filter, and selected task. If the selected task leaves the visible results, the highlight moves to the nearest row.
+With text in the search field, deletion edits the query. Use Actions to delete a task while keeping the query. The delete dialog names the task. Press Enter to confirm deletion or Esc to cancel. Returning to the list restores the query, filter, and selected task. If the selected task leaves the visible results, the highlight moves to the nearest row.
 
 ## Using Todos with AI Chat
 
-In a Beam build with built-in AI Chat, enable **Allow agent tool calls** under **Settings → AI → Tools** and approve Todos on first use. Try “Create a Launch list and add two tasks for Friday, draft release notes and test the installer.”
+Enable **Allow agent tool calls** and **Todos** under **Settings → AI → Tools**. Choose **Ask AI** or press ⌘J / Ctrl+J in Todos. Esc collapses the panel and keeps your chat available in this session. Try “Create a Launch list and add two tasks for Friday, draft release notes and test the installer.”
 
-Search, read, create, edit, move, complete, reopen or delete tasks. You can also create, rename and delete lists or change the default. Beam previews private task notes before sharing them with the model. Expand proposed edits to review them and uncheck any you want to skip. Deletions require separate confirmation. Removing a list moves its tasks to the default list. Set a different default before deleting the current one.
+Search, read, create, edit, move, complete, reopen or delete tasks. You can also create, rename and delete lists or change the default. The model can receive saved task details, including private notes. If an approved edit changes a task you’re editing, use **Save a Copy** to keep your draft. Expand proposed edits to review them and uncheck any you want to skip. Deletions require separate confirmation. Removing a list moves its tasks to the default list. Set a different default before deleting the current one.

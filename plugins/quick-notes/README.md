@@ -64,6 +64,6 @@ Beam edits UTF-8 notes up to 256 KiB including metadata. Open larger files, othe
 
 ## Using Quick Notes with AI Chat
 
-Connect your Markdown folder in Quick Notes. In a Beam build with built-in AI Chat, enable **Allow agent tool calls** under **Settings → AI → Tools**. Approve Quick Notes on first use. You can ask the assistant to search, read, create, edit, move, duplicate, tag, pin or trash notes. For example, try “Find my project kickoff note and append a section for open questions.”
+Connect your Markdown folder in Quick Notes. Enable **Allow agent tool calls** and **Quick Notes** under **Settings → AI → Tools**. Choose **Ask AI** or press ⌘J / Ctrl+J in the launcher or editor. Esc collapses the panel. Each editor tab keeps its own conversation. You can ask the assistant to search, read, create, edit, move, duplicate, tag, pin or trash notes. For example, try “Find my project kickoff note and append a section for open questions.”
 
-Beam asks before sharing a note body with your model. You choose which edits to apply. Folder operations include creating, renaming, moving and sending folders to Trash. Review every affected note before confirming a folder removal. Mixed folders and symbolic links block moves and removals. Reconnect the folder if Beam asks after a plugin update.
+The model can receive saved note bodies. If an approved edit overlaps an unsaved change, Quick Notes keeps your draft and flags the conflict. You choose which edits to apply. Folder operations include creating, renaming, moving and sending folders to Trash. Review every affected note before confirming a folder removal. Mixed folders and symbolic links block moves and removals. Reconnect the folder if Beam asks after a plugin update.

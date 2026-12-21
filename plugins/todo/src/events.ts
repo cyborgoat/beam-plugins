@@ -1,7 +1,50 @@
 import { parseTags, type CommandContext, type PluginEvent } from "@x21labs/beam-plugin-sdk";
 import { manageListsAction, newListOption } from "./actions.ts";
-import { createDraft, editDraft, hasTag, newId, normalizePriority, showsCompleted, type ListManager, type TodoDraft, type TodoItem, type TodoState } from "./model.ts";
-import { saveTodos } from "./storage.ts";
+import { createDraft, editDraft, hasTag, isDraftDirty, newId, normalizePriority, showsCompleted, type ListManager, type TodoDraft, type TodoItem, type TodoState } from "./model.ts";
+import { loadTodos, saveTodos } from "./storage.ts";
+
+async function refreshAfterAgent(state: TodoState, ctx: CommandContext): Promise<TodoState> {
+  const data = await loadTodos(ctx);
+  const next = { ...state, ...data };
+  const hasList = (id: string) => data.lists.some(list => list.id === id);
+  if ((state.filter.startsWith("list:") && !hasList(state.filter.slice(5))) ||
+      (state.filter.startsWith("tag:") && !data.todos.some(item => hasTag(item, state.filter.slice(4))))) {
+    next.filter = "all";
+  }
+
+  const manager = state.manager;
+  if (manager?.draft?.id) {
+    const rename = manager.draft;
+    const old = state.lists.find(list => list.id === rename.id);
+    const current = data.lists.find(list => list.id === rename.id);
+    if (old?.name !== current?.name) {
+      next.manager = {
+        ...manager,
+        draft: rename.name === old?.name
+          ? current && { ...current }
+          : { name: rename.name, error: "List changed. Create a new list or cancel." },
+      };
+    }
+  }
+  const draft = state.draft;
+  if (!draft) return next;
+  if (draft.editingId) {
+    const old = state.todos.find(todo => todo.id === draft.editingId);
+    const current = data.todos.find(todo => todo.id === draft.editingId);
+    if (!current || JSON.stringify(old) !== JSON.stringify(current)) {
+      if (!isDraftDirty(state, draft)) {
+        next.initialDraft = null;
+        next.draft = current ? editDraft(current) : null;
+        return next;
+      }
+      next.draft = { ...draft, editingId: null, conflict: true };
+    }
+  }
+  if (next.draft && !hasList(next.draft.listId)) {
+    next.draft = { ...next.draft, listId: data.defaultListId };
+  }
+  return next;
+}
 
 async function saveChange(ctx: CommandContext, state: TodoState, message: string): Promise<TodoState> {
   await saveTodos(ctx, state);
@@ -127,7 +170,8 @@ function toggleCompleted(state: TodoState, ctx: CommandContext): TodoState {
   return { ...state, showCompleted: !showsCompleted(state, ctx) };
 }
 
-export async function handleTodoEvent(event: PluginEvent, state: TodoState, ctx: CommandContext): Promise<TodoState> {
+export async function handleTodoEvent(event: PluginEvent | { type: "agent_data_change" }, state: TodoState, ctx: CommandContext): Promise<TodoState> {
+  if (event.type === "agent_data_change") return refreshAfterAgent(state, ctx);
   if (state.manager) return handleManagerEvent(event, state, state.manager, ctx);
   switch (event.type) {
     case "search_change":

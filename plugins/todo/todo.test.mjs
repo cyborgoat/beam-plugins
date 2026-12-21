@@ -51,6 +51,33 @@ async function worker(t, tasks = legacy) {
 const rows = view => view.sections.flatMap(section => section.items);
 const listField = view => view.fields.find(field => field.id === "list");
 
+test("agent edits refresh filtered tasks and never overwrite an open draft", async t => {
+  const w = await worker(t);
+  await w.mount();
+  await w.event({ type: "search_change", value: "keys" });
+  const saved = w.saved();
+  const task = saved.todos.find(item => item.id === "a");
+  const refresh = () => {
+    w.store.set("todos:v2", JSON.stringify(saved));
+    return w.event({ type: "agent_data_change" });
+  };
+  task.title = "New keys";
+  const list = await refresh();
+  assert.equal(list.searchValue, "keys");
+  assert.deepEqual(rows(list).map(item => item.title), ["New keys"]);
+  await w.action("todo.edit", "a");
+  task.title = "Current keys";
+  assert.equal((await refresh()).fields[0].value, task.title);
+  await w.field("title", "My draft");
+  task.title = "Updated keys";
+  const conflict = await refresh();
+  assert.equal(conflict.fields[0].value, "My draft");
+  assert.equal(conflict.submitLabel, "Save a Copy");
+  await w.submit();
+  assert.equal(w.saved().todos.find(item => item.id === "a").title, "Updated keys");
+  assert.equal(w.saved().todos[0].title, "My draft");
+});
+
 test("migrates once and opens the editor directly, preserving task context", async t => {
   const w = await worker(t);
   const view = await w.mount("list", { default_list: "Travel", primary_action: "Open Details" });

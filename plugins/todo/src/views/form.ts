@@ -1,7 +1,8 @@
-import { parseTags, shortcuts, type FormView, type ActionItem } from "@x21labs/beam-plugin-sdk";
+import { shortcuts, type FormView, type ActionItem } from "@x21labs/beam-plugin-sdk";
 import { newListOption } from "../actions.ts";
 import {
   addDaysIso,
+  isDraftDirty,
   listColor,
   PRIORITY_COLOR,
   taskTags,
@@ -29,17 +30,14 @@ export function formActions(submitLabel: string, dirty: boolean): ActionItem[] {
 
 export function renderFormView(state: TodoState, draft: TodoDraft, capabilities: readonly string[]): FormView {
   const isEditing = draft.editingId !== null;
-  const submitLabel = isEditing ? "Save Changes" : "Add Todo";
-  const initial = state.initialDraft;
-  const dirty = !!initial && (
-    (["title", "notes", "priority", "dueDate", "listId"] as const).some(key => initial[key] !== draft[key]) ||
-    parseTags(initial.tags).join(",") !== parseTags(draft.tags).join(",")
-  );
+  const submitLabel = draft.conflict ? "Save a Copy" : isEditing ? "Save Changes" : "Add Todo";
+  const dirty = isDraftDirty(state, draft);
 
   return {
     kind: "form",
     layout: capabilities.includes("composer") ? "composer" : undefined,
     dirty,
+    notice: draft.conflict ? "This task changed or was removed. Save your edits as a copy or cancel to discard them." : undefined,
     title: isEditing ? "Edit Todo" : "Add Todo",
     badge: { icon: "check-square", label: isEditing ? "Edit Todo" : "Add Todo" },
     submitLabel,
