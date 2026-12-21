@@ -536,6 +536,6 @@ const command = defineCommand<State>({
     start(s, draft, e.actionId);
   },
 });
-definePlugin({ preferredHeight: 620, commands: { list: command, new: command } });
+definePlugin({ preferredHeight: 820, commands: { list: command, new: command } });
 
 registerTools(tools);

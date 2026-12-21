@@ -17,6 +17,8 @@ Change the prefix or edit the comma-separated subcommands in **Settings → Plug
 
 ## Find a note
 
+The launcher panel grows with your notes up to 820 px or the available screen height. Drag the footer grip to resize it or double-click the grip to restore automatic sizing.
+
 Open **List Quick Notes** to search filenames, groups, Markdown text and tags. Try `Work #release` to combine a group name with a tag. You can also type `notes list Work #release` in Beam and press Enter to open the filtered list.
 
 The list puts pinned notes first. In **Settings**, choose recently modified or title order, show or hide the side preview, and choose whether Enter edits or previews a note. The following shortcuts use the defaults. Press Enter to edit the selected note, or use **New Note** in the footer (⌘N on macOS, Ctrl+N on Windows). Each row shows the group, the first tag, and a count of additional tags. Hover over the tag to see the full list. Select a note to read its Markdown and see every tag. Use **All Notes** to filter by pinned notes, ungrouped notes, a group, or a tag. **Preview Note** opens a full-width reading view.

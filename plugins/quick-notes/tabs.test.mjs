@@ -34,6 +34,7 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
     return messages.at(-1).view;
   };
   send(mount);
+  assert.equal((await last()).preferredHeight, 820);
   field("title", "First");
   field("folder", "Work");
   field("tags", "planning,");

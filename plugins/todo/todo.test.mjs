@@ -31,7 +31,7 @@ async function worker(t, tasks = legacy) {
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(last?.type, "render", last?.message);
     assert.ok(validMessage(last), viewError(last.view));
-    assert.equal(last.view.preferredHeight, 700);
+    assert.equal(last.view.preferredHeight, 820);
     assert.equal(last.view.navigationKey, undefined, "Keep list and form renders compatible with Beam 0.1.8");
     return last.view;
   }
