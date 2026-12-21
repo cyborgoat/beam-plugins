@@ -1,5 +1,5 @@
 {
-  "about": "Search titles, categories, languages and content. Press Enter to copy text or fill in a template. On Beam 0.1.0, search for List Snippets or New Snippet by name. The sn shortcuts require a Beam build with grouped aliases.",
+  "about": "Search by title, category, language or content. Press Enter to copy a snippet. For a template, fill in the named fields and copy the finished text.",
   "examples": [
     {
       "input": "sn list signature",

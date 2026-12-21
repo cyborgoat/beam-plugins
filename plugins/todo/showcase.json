@@ -1,5 +1,5 @@
 {
-  "about": "Group tasks by due date, search by #tag and open tasks directly to edit them. Choose New List in the task editor or All Tasks menu. Use Manage Lists to choose a default. On Beam 0.1.0, search for Add Todo or List Todo Items by name. The td shortcuts require a Beam build with grouped aliases.",
+  "about": "Group tasks by due date and filter by #tag. Open any task to edit it or choose Manage Lists to change your default. With your approval, AI Chat can find tasks, draft new ones and move items between lists.",
   "examples": [
     { "input": "td new Buy groceries", "preview": { "kind": "task", "text": "Buy groceries" }, "description": "Open Add Todo with the title filled in. Choose a due date and save." },
     { "input": "td show groceries", "description": "Find tasks that mention groceries." },

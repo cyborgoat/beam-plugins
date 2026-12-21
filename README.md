@@ -73,9 +73,11 @@ For a larger working example, open a screenshot or follow the source links below
 
 ## Build and install a plugin
 
-| [![AI Chat](plugins/ai-chat/icon.webp)](plugins/ai-chat) | [![Color Picker](plugins/color-picker/icon.webp)](plugins/color-picker) | [![Quick Notes](plugins/quick-notes/icon.webp)](plugins/quick-notes) | [![Snippets](plugins/snippets/icon.webp)](plugins/snippets) | [![Todos](plugins/todo/icon.webp)](plugins/todo) | [![Units](plugins/unit-converter/icon.webp)](plugins/unit-converter) |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| [AI Chat](plugins/ai-chat) | [Color Picker](plugins/color-picker) | [Quick Notes](plugins/quick-notes) | [Snippets](plugins/snippets) | [Todos](plugins/todo) | [Units](plugins/unit-converter) |
+The five catalog packages restarted at 0.0.1 with Beam 0.1.10. To replace a higher development version, install the downloaded file directly over it. Reconnect your notes folder if requested.
+
+| [![Color Picker](plugins/color-picker/icon.webp)](plugins/color-picker) | [![Quick Notes](plugins/quick-notes/icon.webp)](plugins/quick-notes) | [![Snippets](plugins/snippets/icon.webp)](plugins/snippets) | [![Todos](plugins/todo/icon.webp)](plugins/todo) | [![Units](plugins/unit-converter/icon.webp)](plugins/unit-converter) |
+| :---: | :---: | :---: | :---: | :---: |
+| [Color Picker](plugins/color-picker) | [Quick Notes](plugins/quick-notes) | [Snippets](plugins/snippets) | [Todos](plugins/todo) | [Units](plugins/unit-converter) |
 
 ```sh
 git clone https://github.com/x21labs/beam-plugins.git
@@ -166,8 +168,8 @@ Create a fine-grained GitHub token owned by `x21labs` with access only to `x21la
 
 ## AI Chat integrations
 
-Beam builds AI Chat into the desktop app. The [downloadable chat worker](plugins/ai-chat) remains here for older installations. Website staging retires the download when the first desktop release with built-in AI Chat ships.
+Beam 0.1.10 includes [AI Chat](https://beam.x21labs.com/docs/ai-chat). The [legacy chat worker](plugins/ai-chat) remains at 0.0.2 for older installations.
 
-[Todos](plugins/todo) and [Quick Notes](plugins/quick-notes) provide optional tools. Enable them in **Settings → AI** on a compatible Beam build. Both plugins continue to work independently when tools are off.
+[Todos](plugins/todo) and [Quick Notes](plugins/quick-notes) provide optional tools. Enable **Allow agent tool calls** in **Settings → AI → Tools**. Both plugins continue to work independently when tools are off.
 
 For development, `shared/tools.ts` mirrors Beam’s `packages/plugin-sdk/src/tools.ts` while this repository pins a published SDK that predates tool registration. After upgrading to an SDK that exports tools, pass the map to `definePlugin`, remove the separate registration and delete the mirror.
