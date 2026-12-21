@@ -1,6 +1,6 @@
 # Snippets
 
-Search saved snippets by title, category, language or content. Filter by category or pinned items and preview the selected snippet beside the list. Press Enter to copy and hide Beam. Paste with ⌘V or Ctrl+V.
+Search saved snippets by title, category, language or content. Filter by category or pinned items and preview the selected snippet beside the list. Press Enter to copy. Snippets stays open so you can switch to another app, paste with ⌘V or Ctrl+V and return for the next snippet. Use Back or Esc to leave.
 
 ## Launcher commands
 
@@ -16,7 +16,7 @@ Change the prefix or edit the comma-separated subcommands in **Settings → Plug
 
 ## Working with snippets
 
-In **Settings**, choose the initial format for new snippets, toggle the side preview or turn off **Hide Beam after copying** for repeated use. Existing snippets keep their format.
+In **Settings**, choose the initial format for new snippets or toggle the side preview. Existing snippets keep their format.
 
 In the list, use ⌘N / Ctrl+N to create, ⌘E / Ctrl+E to edit, ⌘D / Ctrl+D to duplicate, and ⌘C / Ctrl+C to copy. Selected text takes priority. With the search field empty, press ⌘⌫ on macOS or Delete on Windows to confirm deletion of the highlighted snippet.
 

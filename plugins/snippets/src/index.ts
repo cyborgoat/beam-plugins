@@ -89,11 +89,8 @@ async function copySnippet(item: Snippet, s: State, ctx: CommandContext) {
     text = text.replace(token, (_, name) => builtins.get(name) ?? values[name]);
   }
   await ctx.copyText(text);
-  if (ctx.preferences.hide_after_copy !== "false") await ctx.closeLauncher();
-  else {
-    s.prompt = undefined;
-    await ctx.showToast("Copied");
-  }
+  s.prompt = undefined;
+  await ctx.showToast("Copied");
 }
 async function save(s: State, item: Snippet, ctx: CommandContext) {
   await ctx.storage.setJson(item.id, item);
