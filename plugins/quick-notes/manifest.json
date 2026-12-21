@@ -3,7 +3,7 @@
   "tools": true,
   "id": "quick-notes",
   "name": "Quick Notes",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Write local Markdown notes and find them by folder, tag or phrase.",
   "icon": "book",
   "entry": "dist/index.js",
