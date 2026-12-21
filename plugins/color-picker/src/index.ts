@@ -1,5 +1,5 @@
 import { defineCommand, definePlugin, type FormField } from "@x21labs/beam-plugin-sdk";
-import { formats } from "./colors";
+import { formats } from "./colors.ts";
 
 type Format = "HEX" | "RGB" | "HSL";
 type State = { input: string; lastHex: string; output: Format };
@@ -12,13 +12,12 @@ function preferred(value: string): Format {
 const open = defineCommand<State>({
   init(ctx) {
     const start = formats(ctx.preferences.start_color || "")?.HEX ?? "#0F766E";
-    const input = ctx.argument || start;
-    return { input, lastHex: formats(input)?.HEX ?? start, output: preferred(ctx.preferences.default_format) };
+    return { input: start, lastHex: start, output: preferred(ctx.preferences.default_format) };
   },
   render({ input, lastHex, output }, ctx) {
     const values = formats(input, ctx.preferences.hex_case === "Lowercase");
     const fields: FormField[] = [
-      { kind: "text", id: "input", label: "HEX, RGB or HSL", value: input, autoFocus: true, maxLength: 80, placeholder: "#0F766E" },
+      { kind: "text", id: "input", label: "Color value", value: input, autoFocus: true, maxLength: 80, placeholder: "Enter HEX, RGB or HSL…" },
       { kind: "color", id: "picker", label: "RGB channels", value: values?.HEX ?? lastHex },
     ];
     const actions = options.map(value => ({ id: value, label: "Copy " + value, icon: "copy" }));

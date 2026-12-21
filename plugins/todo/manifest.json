@@ -2,8 +2,8 @@
   "apiVersion": 1,
   "id": "todo",
   "name": "Todos",
-  "version": "0.0.6",
-  "description": "Manage tasks with priority, due dates, lists, and notes.",
+  "version": "0.0.7",
+  "description": "Manage tasks with priorities, due dates, lists, tags and notes.",
   "icon": "check-square",
   "entry": "dist/index.js",
   "showcase": "showcase.json",
@@ -89,7 +89,7 @@
     {
       "id": "add",
       "name": "Add Todo",
-      "subtitle": "Create a task with priority, due date, and notes",
+      "subtitle": "Create a task with priority, due date, tags and notes",
       "label": "Open Command",
       "keywords": ["todo", "add", "new", "task", "create"]
     }

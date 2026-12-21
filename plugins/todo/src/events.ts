@@ -1,10 +1,14 @@
-import type { CommandContext, PluginEvent } from "@x21labs/beam-plugin-sdk";
-import { createDraft, editDraft, newId, normalizePriority, showsCompleted, type ListManager, type TodoDraft, type TodoItem, type TodoState } from "./model.ts";
+import { parseTags, type CommandContext, type PluginEvent } from "@x21labs/beam-plugin-sdk";
+import { manageListsAction, newListOption } from "./actions.ts";
+import { createDraft, editDraft, hasTag, newId, normalizePriority, showsCompleted, type ListManager, type TodoDraft, type TodoItem, type TodoState } from "./model.ts";
 import { saveTodos } from "./storage.ts";
 
 async function saveChange(ctx: CommandContext, state: TodoState, message: string): Promise<TodoState> {
   await saveTodos(ctx, state);
   await ctx.showToast(message);
+  if (state.filter.startsWith("tag:") && !state.todos.some(todo => hasTag(todo, state.filter.slice(4)))) {
+    return { ...state, filter: "all" };
+  }
   return state;
 }
 
@@ -22,6 +26,7 @@ function changeDraft(draft: TodoDraft, fieldId: string, value: string): TodoDraf
   switch (fieldId) {
     case "title":
     case "notes":
+    case "tags":
     case "dueDate":
       return { ...draft, [fieldId]: value, errors };
     case "list":
@@ -46,6 +51,7 @@ async function submitDraft(ctx: CommandContext, state: TodoState): Promise<TodoS
   const changes = {
     title,
     notes: draft.notes.trim(),
+    tags: parseTags(draft.tags),
     priority: draft.priority,
     dueDate: draft.dueDate,
     listId: draft.listId,
@@ -67,11 +73,11 @@ async function handleManagerEvent(
   const { draft, search } = manager;
   const action = event.type === "action" ? event.actionId : undefined;
   if (event.type === "pop" || action === "form.cancel") {
-    return { ...state, manager: draft ? { search } : undefined };
+    return { ...state, manager: draft && !draft.returnTo ? { search } : undefined };
   }
   if (draft) {
     if (event.type === "form_change" && event.fieldId === "name") {
-      return { ...state, manager: { search, draft: { id: draft.id, name: event.value } } };
+      return { ...state, manager: { search, draft: { ...draft, name: event.value, error: undefined } } };
     }
     if (event.type !== "form_submit" && action !== "form.submit") return state;
     const name = draft.name.trim();
@@ -80,10 +86,23 @@ async function handleManagerEvent(
       const error = duplicate ? "A list with this name already exists." : "Enter a list name.";
       return { ...state, manager: { search, draft: { ...draft, error } } };
     }
-    const lists = draft.id
-      ? state.lists.map(list => list.id === draft.id ? { ...list, name } : list)
-      : [...state.lists, { id: newId(), name }];
-    return saveChange(ctx, { ...state, lists, manager: { search: "" } }, draft.id ? "List renamed" : "List created");
+    if (draft.id) {
+      const lists = state.lists.map(list => list.id === draft.id ? { ...list, name } : list);
+      return saveChange(ctx, { ...state, lists, manager: { search: "" } }, "List renamed");
+    }
+    const list = { id: newId(), name };
+    const next: TodoState = { ...state, lists: [...state.lists, list], manager: undefined };
+    if (draft.returnTo === "editor" && state.draft) {
+      // Persist the new list now, but leave the task untouched until the user saves.
+      next.initialDraft = state.initialDraft ?? state.draft;
+      next.draft = { ...state.draft, listId: list.id };
+    } else if (draft.returnTo === "tasks") {
+      next.search = "";
+      next.filter = "list:" + list.id;
+    } else {
+      next.manager = { search: "" };
+    }
+    return saveChange(ctx, next, "List created");
   }
   if (event.type === "search_change") return { ...state, manager: { search: event.value } };
   if (event.type !== "action") return state;
@@ -114,11 +133,18 @@ export async function handleTodoEvent(event: PluginEvent, state: TodoState, ctx:
     case "search_change":
       return { ...state, search: event.value };
     case "filter_change":
+      if (event.value === newListOption.value) {
+        return { ...state, manager: { search: "", draft: { name: "", returnTo: "tasks" } } };
+      }
+      if (event.value === manageListsAction.id) return { ...state, manager: { search: "" } };
       return event.value === "toggle:completed" ? toggleCompleted(state, ctx) : { ...state, filter: event.value };
     case "pop":
       return closeScreen(ctx, state);
     case "form_change":
       if (!state.draft) return state;
+      if (event.fieldId === "list" && event.value === newListOption.value) {
+        return { ...state, manager: { search: "", draft: { name: "", returnTo: "editor" } } };
+      }
       return {
         ...state,
         initialDraft: state.initialDraft ?? state.draft,
@@ -137,7 +163,8 @@ export async function handleTodoEvent(event: PluginEvent, state: TodoState, ctx:
       return { ...state, manager: { search: "" } };
     case "todo.new": {
       const listId = state.filter.startsWith("list:") ? state.filter.slice(5) : state.defaultListId;
-      return { ...state, draft: createDraft(ctx.preferences, listId, state.search.trim()) };
+      const tag = state.filter.startsWith("tag:") ? state.filter.slice(4) : "";
+      return { ...state, draft: createDraft(ctx.preferences, listId, state.search.trim(), tag) };
     }
     case "todo.toggle_show_completed":
       return toggleCompleted(state, ctx);

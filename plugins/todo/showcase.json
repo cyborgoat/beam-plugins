@@ -1,12 +1,13 @@
 {
-  "about": "Open tasks directly to edit them. Use Manage Lists to create your own lists and choose a default for new tasks. On Beam 0.1.0, search for Add Todo or List Todo Items by name. The td shortcuts require a Beam build with grouped aliases.",
+  "about": "Group tasks by due date, search by #tag and open tasks directly to edit them. Choose New List in the task editor or All Tasks menu. Use Manage Lists to choose a default. On Beam 0.1.0, search for Add Todo or List Todo Items by name. The td shortcuts require a Beam build with grouped aliases.",
   "examples": [
     { "input": "td new Buy groceries", "preview": { "kind": "task", "text": "Buy groceries" }, "description": "Open Add Todo with the title filled in. Choose a due date and save." },
     { "input": "td show groceries", "description": "Find tasks that mention groceries." },
-    { "input": "td list", "description": "Open your tasks and use the All Tasks menu to focus on one list or priority." }
+    { "input": "td list", "description": "Open your tasks and use the All Tasks menu to focus on one list, tag or priority." }
   ],
   "previews": [
-    { "label": "List Todo Items", "file": "list.webp", "alt": "Tasks grouped by due date with priorities and lists" },
-    { "label": "Add Todo", "file": "add.webp", "alt": "New task with a title, notes, priority, due date and list" }
+    { "label": "List Todo Items", "file": "list.webp", "alt": "Tasks grouped by due date with priorities, lists and tags" },
+    { "label": "Filter tasks", "file": "filter.webp", "alt": "All Tasks menu with New List, Manage Lists, tags and task counts" },
+    { "label": "Add Todo", "file": "add.webp", "alt": "New task with a title, notes, priority, list, due date and tags" }
   ]
 }

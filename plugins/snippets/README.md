@@ -1,6 +1,6 @@
 # Snippets
 
-Find reusable text, code and templates in local plugin storage. Press Enter to copy and hide Beam. Paste with ⌘V or Ctrl+V.
+Search saved snippets by title, category, language or content. Filter by category or pinned items and preview the selected snippet beside the list. Press Enter to copy and hide Beam. Paste with ⌘V or Ctrl+V.
 
 ## Launcher commands
 

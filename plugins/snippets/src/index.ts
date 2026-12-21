@@ -15,7 +15,6 @@ interface Snippet {
   title: string;
   body: string;
   category: string;
-  tags: string;
   format: string;
   language: string;
   pinned: boolean;
@@ -44,7 +43,6 @@ const blank = (title = "", format = "Text"): Snippet => ({
   title,
   body: "",
   category: "",
-  tags: "",
   language: "",
   format,
   pinned: false,
@@ -61,9 +59,10 @@ function detail(item: Snippet): DetailView {
     body: item.body,
     bodyFormat: item.format === "Code" ? "code" : "text",
     language: item.language?.trim().toLowerCase() || undefined,
+    metadataStyle: "inline",
     metadata: [
       { label: "Format", value: item.format },
-      ...(item.tags ? [{ label: "Tags", value: item.tags }] : []),
+      ...(item.category ? [{ label: "Category", value: item.category }] : []),
     ],
     primaryAction: copy,
   };
@@ -123,7 +122,7 @@ const command = defineCommand<State>({
         );
         await save(
           s,
-          { ...blank("Signature"), body: "Best regards,\nAlex", category: "Work", tags: "email" },
+          { ...blank("Signature"), body: "Best regards,\nAlex", category: "Work" },
           ctx,
         );
       }
@@ -178,7 +177,11 @@ const command = defineCommand<State>({
             label: "Format",
             style: "segmented",
             value: d.format,
-            options: ["Text", "Code", "Template"].map((value) => ({ label: value, value })),
+            options: [
+              { label: "Text", value: "Text", icon: "file" },
+              { label: "Code", value: "Code", icon: "code" },
+              { label: "Template", value: "Template", icon: "copy" },
+            ],
           },
           ...(d.format === "Code"
             ? [
@@ -193,7 +196,6 @@ const command = defineCommand<State>({
               ]
             : []),
           { kind: "text", id: "category", label: "Category", placeholder: "e.g. Work", value: d.category },
-          { kind: "text", id: "tags", label: "Tags", placeholder: "email, work", value: d.tags },
         ],
       };
     const filter = libraryFilter(
@@ -205,13 +207,13 @@ const command = defineCommand<State>({
       (x) =>
         (filter.value === "all" ||
           (filter.value === "pinned" ? x.pinned : filter.value === "group:" + x.category)) &&
-        matchesQuery(s.query, x.title, x.category, x.tags, x.body, x.language),
+        matchesQuery(s.query, x.title, x.category, x.body, x.language),
     );
-    const selected = matches.find((x) => x.id === s.selected);
+    const selected = matches.find((x) => x.id === s.selected) ?? matches.find(x => x.pinned) ?? matches[0];
     return {
       kind: "list",
       title: "Snippets",
-      searchPlaceholder: "Search snippets, tags or content…",
+      searchPlaceholder: "Search snippets, categories or content…",
       searchValue: s.query,
       filter,
       split: ctx.preferences.side_preview !== "false",
@@ -231,10 +233,11 @@ const command = defineCommand<State>({
             .map((x) => ({
               id: x.id,
               title: x.title,
-              subtitle: x.category,
+              subtitle: x.category || undefined,
               leading: {
                 kind: "icon" as const,
-                icon: pinned ? "star" : x.format === "Code" ? "code" : "file",
+                icon: pinned ? "star" : x.format === "Code" ? "code" : x.format === "Template" ? "copy" : "file",
+                color: pinned ? "amber" as const : "muted" as const,
               },
               actions: [
                 copy,

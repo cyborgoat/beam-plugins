@@ -61,7 +61,7 @@ const chat = defineCommand<Awaited<ReturnType<typeof newChat>>>({
       badge: setupRequired ? undefined : { label: ctx.preferences.model },
       navigationKey: sessions.activeId,
       sessions: sessions.view,
-      placeholder: quick ? "Ask Quick AI…" : "Message AI Chat…",
+      placeholder: quick ? (messages.length ? "Ask a follow-up…" : "Ask Quick AI…") : "Message AI Chat…",
       primaryAction: quick || setupRequired ? undefined : { id: "new", label: "New Chat", icon: "plus-circle" },
       stopAction: busy ? { id: "stop", label: "Stop generating" } : undefined,
       status: setupRequired ? { kind: "empty", message: "Set up an LLM profile to start chatting" }

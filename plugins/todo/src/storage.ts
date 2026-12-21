@@ -1,4 +1,4 @@
-import type { CommandContext } from "@x21labs/beam-plugin-sdk";
+import { parseTags, type CommandContext } from "@x21labs/beam-plugin-sdk";
 import { DEFAULT_LISTS, newId, type TodoData, type TodoItem, type TodoList } from "./model.ts";
 
 const STORAGE_KEY = "todos:v2";
@@ -12,6 +12,7 @@ function readTasks(items: unknown, resolveList: (raw: Record<string, unknown>) =
     return {
       id: item.id,
       title: item.title,
+      tags: Array.isArray(item.tags) ? parseTags(item.tags.filter((tag: unknown) => typeof tag === "string").join(",")) : [],
       notes: typeof item.notes === "string" ? item.notes : "",
       priority: ["high", "medium", "low"].includes(item.priority) ? item.priority : "none",
       dueDate: typeof item.dueDate === "string" ? item.dueDate : "",

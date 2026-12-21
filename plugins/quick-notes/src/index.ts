@@ -83,7 +83,7 @@ function detail(d: Draft): DetailView {
     metadata: [
       { label: "Group", value: groupName(d.folder) },
       ...(d.modified ? [{ label: "Modified", value: new Date(d.modified).toLocaleDateString() }] : []),
-      { label: "Tags", value: tags.length ? tags.map(tag => "#" + tag).join("  ") : "None", color: tags.length ? "blue" : "muted" },
+      ...(tags.length ? [{ label: "Tags", value: tags.map(tag => "#" + tag).join("  "), color: "blue" as const }] : []),
     ],
     status: d.body ? undefined : { kind: "empty", message: "Empty note" },
   };
@@ -418,8 +418,7 @@ const command = defineCommand<State>({
             subtitle: groupName(folder(item.path)) + (item.problem || item.metadataError ? " · Read only" : ""),
             leading: { kind: "icon" as const, icon: pinned ? "star" : "file", color: pinned ? "amber" as const : "muted" as const },
             accessories: tags.length ? [
-              { text: "#" + tags[0], color: "blue" as const, tooltip: tags.join(", ") },
-              ...(tags.length > 1 ? [{ text: "+" + (tags.length - 1), tooltip: tags.slice(1).join(", ") }] : []),
+              { text: "#" + tags[0] + (tags.length > 1 ? " +" + (tags.length - 1) : ""), color: "muted" as const, tooltip: tags.join(", ") },
             ] : undefined,
             actions: actions(s, item, ctx.preferences.primary_action === "Preview Note"),
           };

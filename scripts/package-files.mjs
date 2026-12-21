@@ -13,6 +13,18 @@ export function packageFiles(manifest, showcase) {
 // The pinned SDK only understands static network domains. Validate the
 // user-supplied endpoint mode separately, leaving all other SDK checks intact.
 export function validateManifest(manifest, folder) {
+  // The pinned SDK predates open-only commands.
+  if (Array.isArray(manifest?.commands)) {
+    for (const command of manifest.commands) {
+      if (command?.acceptsArgument !== undefined && typeof command.acceptsArgument !== "boolean") {
+        throw new Error("Invalid command acceptsArgument in " + folder);
+      }
+      if (command?.acceptsArgument === false && manifest.searchExample?.commandId === command.id &&
+          manifest.searchExample.argument !== undefined) {
+        throw new Error("Invalid searchExample.argument in " + folder);
+      }
+    }
+  }
   const key = manifest?.networkEndpointPreference;
   if (key === undefined) return sdkValidateManifest(manifest, folder);
   const field = manifest.preferences?.find(item => item.key === key);

@@ -41,7 +41,7 @@ const open = defineCommand<State>({
     const numberOnly = { id: "number", label: "Copy Number Only" };
     return {
       kind: "list", title: "Units", badge: { label: "Units", icon: "calculator" },
-      searchValue: state.input, searchPlaceholder: "Enter an amount or conversion…",
+      searchValue: state.input, searchPlaceholder: "Enter an amount or try 180 cm to ft…",
       controls: controls(state),
       sections: conversion ? [{
         id: "results", title: conversion.category, subtitle: conversion.category === "Volume" ? "US liquid measures" : undefined,

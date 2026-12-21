@@ -12,24 +12,27 @@ import {
   formatShortDate,
   formatTodayLabel,
   greetingTitle,
+  hasTag,
+  taskTags,
   listColor,
   showsCompleted,
   PRIORITY_COLOR,
   PRIORITY_LABEL,
-  todayIso,
+  dateBoundaries,
   type DateBucket,
   type Priority,
   type TodoItem,
   type TodoState,
 } from "../model.ts";
 
-import { addTaskAction, completedVisibilityAction, manageListsAction, taskActions } from "../actions.ts";
+import { addTaskAction, completedVisibilityAction, manageListsAction, newListOption, taskActions } from "../actions.ts";
 
 const BUCKET_ORDER: DateBucket[] = [
   "overdue",
   "today",
   "tomorrow",
   "this_week",
+  "next_week",
   "upcoming",
   "no_date",
   "completed",
@@ -44,6 +47,8 @@ function bucketHeading(bucket: DateBucket): { title: string; subtitle?: string }
     case "tomorrow":
       return { title: "Tomorrow" };
     case "this_week":
+      return { title: "This Week" };
+    case "next_week":
       return { title: "Next Week" };
     case "upcoming":
       return { title: "Upcoming" };
@@ -55,7 +60,7 @@ function bucketHeading(bucket: DateBucket): { title: string; subtitle?: string }
 }
 
 function activeFilterLabel(state: TodoState): string {
-  if (state.filter === "all") return "All Tasks";
+  if (state.filter.startsWith("tag:")) return "#" + state.filter.slice(4);
   if (state.filter.startsWith("list:")) return state.lists.find(list => list.id === state.filter.slice(5))?.name ?? "All Tasks";
   if (state.filter.startsWith("priority:")) {
     const p = state.filter.slice(9) as Priority;
@@ -72,45 +77,40 @@ function matchesFilter(todo: TodoItem, state: TodoState, showCompleted: boolean,
   if (state.filter.startsWith("priority:") && todo.priority !== state.filter.slice(9)) {
     return false;
   }
-  const q = state.search.trim().toLowerCase();
-  if (!q) return true;
-  return (
-    todo.title.toLowerCase().includes(q) ||
-    todo.notes.toLowerCase().includes(q) ||
-    (names.get(todo.listId) ?? "").toLowerCase().includes(q)
-  );
+  if (state.filter.startsWith("tag:") && !hasTag(todo, state.filter.slice(4))) return false;
+  const query = state.search.trim().toLowerCase();
+  if (!query) return true;
+  if (query.startsWith("#") && hasTag(todo, query.slice(1))) return true;
+  const text = [todo.title, todo.notes, names.get(todo.listId), ...todo.tags].join(" ").toLowerCase();
+  return query.split(/\s+/).every(term =>
+    term.startsWith("#") && term.length > 1 ? hasTag(todo, term.slice(1)) : text.includes(term));
 }
 
 export function renderListView(state: TodoState, ctx: RenderContext): ListView {
   const toggleFirst = ctx.preferences.primary_action === "Toggle Complete";
   const names = new Map(state.lists.map(list => [list.id, list.name]));
   const showCompleted = showsCompleted(state, ctx);
-  const today = todayIso();
+  const dates = dateBoundaries();
+  const { today } = dates;
+  const tags = taskTags(state.todos);
 
   const openTodos = state.todos.filter((t) => !t.completed);
   const dueTodayCount = openTodos.filter((t) => t.dueDate === today).length;
   const overdueCount = openTodos.filter((t) => t.dueDate !== "" && t.dueDate < today).length;
 
-  let subtitle = "You have no tasks due today.";
-  if (overdueCount > 0 && dueTodayCount > 0) {
-    subtitle = `${overdueCount} overdue and ${dueTodayCount} due today.`;
-  } else if (overdueCount > 0) {
-    subtitle = `You have ${overdueCount} overdue ${overdueCount === 1 ? "task" : "tasks"}.`;
-  } else if (dueTodayCount > 0) {
-    subtitle = `You have ${dueTodayCount} ${dueTodayCount === 1 ? "task" : "tasks"} planned for today.`;
-  } else if (openTodos.length > 0) {
-    subtitle = `${openTodos.length} open ${openTodos.length === 1 ? "task" : "tasks"} in your lists.`;
-  }
+  const subtitle = overdueCount || dueTodayCount
+    ? [overdueCount && `${overdueCount} overdue`, dueTodayCount && `${dueTodayCount} due today`].filter(Boolean).join(" · ")
+    : openTodos.length ? `${openTodos.length} open` : "All done";
 
   const nextUp = [...openTodos].sort(compareTodos)[0];
   const secondarySubtitle = nextUp
     ? `${nextUp.title}${nextUp.dueDate ? ` · ${formatShortDate(nextUp.dueDate)}` : ""}`
-    : "Nothing left. You’re done for now.";
+    : undefined;
 
   const filtered = state.todos.filter((t) => matchesFilter(t, state, showCompleted, names)).sort(compareTodos);
   const grouped = new Map<DateBucket, TodoItem[]>();
   for (const todo of filtered) {
-    const bucket = bucketForTodo(todo);
+    const bucket = bucketForTodo(todo, dates);
     const list = grouped.get(bucket) ?? [];
     list.push(todo);
     grouped.set(bucket, list);
@@ -129,17 +129,27 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView {
       subtitle: heading.subtitle,
       items: items.map((todo): ListItem => {
         const accessories: ListAccessory[] = [];
-        if (todo.priority !== "none" && !todo.completed) {
+        if (todo.priority !== "none" && !todo.completed && !state.filter.startsWith("priority:")) {
           accessories.push({
             text: PRIORITY_LABEL[todo.priority],
             color: PRIORITY_COLOR[todo.priority],
           });
         }
         const name = names.get(todo.listId);
-        if (state.filter === "all" && name) {
+        if (!state.filter.startsWith("list:") && name) {
           accessories.push({
             text: name,
             color: listColor(name),
+          });
+        }
+
+        const visibleTags = todo.tags.filter(tag => state.filter.toLowerCase() !== "tag:" + tag.toLowerCase());
+        if (visibleTags.length) {
+          const extra = visibleTags.length - 1;
+          accessories.push({
+            text: "#" + visibleTags[0] + (extra ? " +" + extra : ""),
+            color: "muted",
+            tooltip: todo.tags.map(tag => "#" + tag).join("  "),
           });
         }
 
@@ -148,7 +158,7 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView {
           id: todo.id,
           title: todo.title,
           subtitle: todo.notes ? todo.notes.split("\n")[0] : undefined,
-          meta: todo.dueDate ? formatShortDate(todo.dueDate) : "Anytime",
+          meta: todo.dueDate && bucket !== "today" && bucket !== "tomorrow" ? formatShortDate(todo.dueDate) : undefined,
           metaColor:
             !todo.completed && todo.dueDate !== "" && todo.dueDate < today
               ? "red"
@@ -183,6 +193,8 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView {
           count: openTodos.length,
           checked: state.filter === "all",
         },
+        newListOption,
+        { value: manageListsAction.id, label: "Manage Lists…", icon: manageListsAction.icon },
       ],
     },
     {
@@ -195,6 +207,16 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView {
         checked: state.filter === `list:${id}`,
       })),
     },
+    ...(tags.length ? [{
+      title: "Tags",
+      options: tags.map(({ name: tag, count }) => ({
+        value: "tag:" + tag,
+        label: "#" + tag,
+        icon: "tag",
+        count,
+        checked: state.filter.toLowerCase() === "tag:" + tag.toLowerCase(),
+      })),
+    }] : []),
     {
       title: "Priority",
       options: (["high", "medium", "low"] as const).map((p) => ({
@@ -223,14 +245,14 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView {
     kind: "list",
     title: "Todos",
     badge: { icon: "check-square", label: "Todos" },
-    searchPlaceholder: "Filter by title…",
+    searchPlaceholder: "Search tasks, lists or #tags…",
     searchValue: state.search,
     header: !sections.length || state.search.trim()
       ? undefined
       : {
           title: greetingTitle(),
           subtitle,
-          secondaryTitle: "Next Up",
+          secondaryTitle: nextUp ? "Next up" : undefined,
           secondarySubtitle,
         },
     filter: {
@@ -239,7 +261,7 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView {
       value: state.filter,
       icon: "list-todo",
       searchable: true,
-      placeholder: "Search lists or priority…",
+      placeholder: "Find a list, tag or priority…",
       groups: filterGroups,
     },
     sections,

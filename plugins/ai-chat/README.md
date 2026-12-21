@@ -1,6 +1,6 @@
 # AI Chat
 
-Choose **Quick AI** to ask a question in Beam’s search bar and read the answer in the dropdown. You can also type `ai` followed by your question. Quick AI stays in the launcher even when the chat window is already open. To continue in a larger window, choose **Open in AI Chat** after the response finishes or you stop it. This keeps the conversation and your unsent follow-up.
+Choose **Quick AI** or type `ai` followed by your question. In the updated launcher, the search field moves to the bottom of the conversation for follow-ups. Press Esc to return to search. Quick AI stays in the launcher even when the chat window is already open. To continue in a larger window, choose **Open in AI Chat** after the response finishes or you stop it. This keeps the conversation and your unsent follow-up.
 
 Choose **AI Chat** to open or focus the resizable chat window directly. The window manages your tabs and history. Quick chats appear in history when the window is opened or brought forward from the launcher. Both modes stream responses from the configured OpenAI-compatible Chat Completions server.
 

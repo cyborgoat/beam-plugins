@@ -68,8 +68,8 @@ For a larger working example, open a screenshot or follow the source links below
 
 | Browse items | Collect input | Show a result |
 | --- | --- | --- |
-| ![Tasks grouped by date in a list](plugins/todo/previews/list.webp) | ![Form with title, notes and due date](plugins/todo/previews/add.webp) | ![Task details and metadata](plugins/todo/previews/detail.webp) |
-| [ListView](plugins/todo/src/views/list.ts) groups rows and exposes actions. | [FormView](plugins/todo/src/views/form.ts) validates fields and submits changes. | [DetailView](plugins/todo/src/views/detail.ts) displays text and metadata. |
+| ![Tasks grouped by date in a list](plugins/todo/previews/list.webp) | ![Form with title, notes and due date](plugins/todo/previews/add.webp) | ![Markdown note and metadata](plugins/quick-notes/previews/preview.webp) |
+| [ListView](plugins/todo/src/views/list.ts) groups rows and exposes actions. | [FormView](plugins/todo/src/views/form.ts) validates fields and submits changes. | [DetailView](plugins/quick-notes/src/index.ts) displays Markdown and metadata. |
 
 ## Build and install a plugin
 

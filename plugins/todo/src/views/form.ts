@@ -1,8 +1,10 @@
-import { shortcuts, type FormView, type ActionItem } from "@x21labs/beam-plugin-sdk";
+import { parseTags, shortcuts, type FormView, type ActionItem } from "@x21labs/beam-plugin-sdk";
+import { newListOption } from "../actions.ts";
 import {
   addDaysIso,
   listColor,
   PRIORITY_COLOR,
+  taskTags,
   todayIso,
   type TodoDraft,
   type TodoState,
@@ -25,15 +27,18 @@ export function formActions(submitLabel: string, dirty: boolean): ActionItem[] {
   ];
 }
 
-export function renderFormView(state: TodoState, draft: TodoDraft): FormView {
+export function renderFormView(state: TodoState, draft: TodoDraft, capabilities: readonly string[]): FormView {
   const isEditing = draft.editingId !== null;
   const submitLabel = isEditing ? "Save Changes" : "Add Todo";
   const initial = state.initialDraft;
-  const dirty = !!initial && (["title", "notes", "priority", "dueDate", "listId"] as const)
-    .some(key => initial[key] !== draft[key]);
+  const dirty = !!initial && (
+    (["title", "notes", "priority", "dueDate", "listId"] as const).some(key => initial[key] !== draft[key]) ||
+    parseTags(initial.tags).join(",") !== parseTags(draft.tags).join(",")
+  );
 
   return {
     kind: "form",
+    layout: capabilities.includes("composer") ? "composer" : undefined,
     dirty,
     title: isEditing ? "Edit Todo" : "Add Todo",
     badge: { icon: "check-square", label: isEditing ? "Edit Todo" : "Add Todo" },
@@ -56,7 +61,7 @@ export function renderFormView(state: TodoState, draft: TodoDraft): FormView {
         id: "notes",
         label: "Notes",
         value: draft.notes,
-        placeholder: "Add details, context, or checklist notes…",
+        placeholder: "Add notes…",
         rows: 2,
         maxLength: 4000,
       },
@@ -74,6 +79,21 @@ export function renderFormView(state: TodoState, draft: TodoDraft): FormView {
         ],
       },
       {
+        kind: "select",
+        id: "list",
+        label: "List",
+        value: draft.listId,
+        style: "dropdown",
+        options: [
+          ...state.lists.map(({ id, name }) => ({
+            value: id,
+            label: name,
+            color: listColor(name),
+          })),
+          newListOption,
+        ],
+      },
+      {
         kind: "date",
         id: "dueDate",
         label: "Due Date",
@@ -85,17 +105,11 @@ export function renderFormView(state: TodoState, draft: TodoDraft): FormView {
           { label: "No Date", value: "" },
         ],
       },
-      {
-        kind: "select",
-        id: "list",
-        label: "List",
-        value: draft.listId,
-        style: "dropdown",
-        options: state.lists.map(({ id, name }) => ({
-          value: id,
-          label: name,
-          color: listColor(name),
-        })),
+      capabilities.includes("tags") ? {
+        kind: "tags", id: "tags", label: "Tags", value: draft.tags,
+        placeholder: "Add a tag…", suggestions: taskTags(state.todos).map(tag => tag.name),
+      } : {
+        kind: "text", id: "tags", label: "Tags", value: draft.tags, placeholder: "Separate tags with commas",
       },
     ],
     actions: formActions(submitLabel, dirty),

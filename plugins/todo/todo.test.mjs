@@ -39,7 +39,7 @@ async function worker(t, tasks = legacy) {
   return {
     store,
     saved: () => JSON.parse(store.get("todos:v2")),
-    mount: (commandId = "list", preferences = {}) => render({ type: "mount", commandId, preferences }),
+    mount: (commandId = "list", preferences = {}) => render({ type: "mount", commandId, preferences, capabilities: ["tags", "composer"] }),
     action: (actionId, itemId, confirmed) => event({ type: "action", actionId, itemId, confirmed }),
     field: (fieldId, value) => event({ type: "form_change", fieldId, value }),
     submit: () => event({ type: "form_submit", actionId: "form.submit" }),
@@ -121,4 +121,109 @@ test("renames in place, preselects the filter and moves all tasks only on confir
   assert.deepEqual(saved.todos.map(task => task.listId), [defaultListId, defaultListId]);
   assert.equal(saved.todos[1].completedAt, 123);
   assert.equal(saved.todos[1].completed, true);
+});
+
+test("older v2 tasks accept tags, suggest them and combine #tags with search and filters", async t => {
+  const w = await worker(t);
+  await w.mount();
+  const data = w.saved();
+  for (const item of data.todos) delete item.tags;
+  w.store.set("todos:v2", JSON.stringify(data));
+  await w.mount();
+  const editor = await w.action("todo.edit", "a");
+  const tags = form => form.fields.find(f => f.id === "tags");
+  assert.equal(editor.layout, "composer");
+  assert.equal(tags(editor).kind, "tags");
+  assert.equal(tags(editor).value, "");
+  assert.equal((await w.field("tags", " #Train, ,train, #Plans")).dirty, true);
+  const updated = await w.submit();
+  assert.deepEqual(w.saved().todos[0].tags, ["Train", "Plans"]);
+  assert.equal(rows(updated)[0].accessories.at(-1).text, "#Train +1");
+  const filter = updated.filter.groups.find(g => g.title === "Tags");
+  assert.equal(filter.options.find(o => o.label === "#Train").count, 1);
+  await w.mount();
+  const search = value => w.event({ type: "search_change", value });
+  assert.deepEqual(rows(await search("keys #TRAIN #plans")).map(r => r.id), ["a"]);
+  assert.equal(rows(await search("#tra")).length, 0);
+  assert.equal(rows(await search("train")).length, 2);
+  await search("");
+  await w.event({ type: "filter_change", value: "tag:Train" });
+  const draft = tags(await w.action("todo.new"));
+  assert.equal(draft.value, "Train,");
+  assert.deepEqual(draft.suggestions, ["Plans", "Train"]);
+  await w.back();
+  await w.action("todo.edit", "a");
+  await w.field("tags", "");
+  assert.equal((await w.submit()).filter.value, "all");
+  assert.deepEqual(w.saved().todos[0].tags, []);
+});
+
+test("groups local dates by Monday–Sunday weeks and gives Tomorrow priority", async t => {
+  t.mock.timers.enable({ apis: ["Date"], now: new Date(2026, 11, 21, 12).getTime() });
+  const days = ["2026-12-22", "2026-12-24", "2026-12-27", "2026-12-28", "2027-01-03", "2027-01-04"];
+  const w = await worker(t, days.map(dueDate => ({ id: dueDate, title: dueDate, dueDate })));
+  const groups = async () => (await w.mount()).sections.map(s => [s.title, ...s.items.map(i => i.id)]);
+  assert.deepEqual(await groups(), [
+    ["Tomorrow", "2026-12-22"], ["This Week", "2026-12-24", "2026-12-27"],
+    ["Next Week", "2026-12-28", "2027-01-03"], ["Upcoming", "2027-01-04"],
+  ]);
+  t.mock.timers.setTime(new Date(2026, 11, 27, 12).getTime());
+  assert.deepEqual((await groups()).slice(-3), [
+    ["Tomorrow", "2026-12-28"], ["Next Week", "2027-01-03"], ["Upcoming", "2027-01-04"],
+  ]);
+});
+
+test("create a list from the editor without saving or losing the task draft", async t => {
+  const w = await worker(t);
+  await w.mount();
+  const original = w.saved();
+  const edit = await w.action("todo.edit", "a");
+  const create = listField(edit).options.find(option => option.label === "New List…");
+  const open = () => w.field("list", create.value);
+  const draft = await w.field("notes", "Unsaved notes");
+  assert.equal((await open()).title, "New List");
+  assert.equal((await w.field("name", "Trip")).dirty, true);
+  assert.deepEqual((await w.back()).fields, draft.fields);
+  await open();
+  await w.field("name", "  work  ");
+  assert.ok((await w.submit()).errors.name);
+  await w.field("name", "  Road trip  ");
+  const restored = await w.submit();
+  const created = w.saved().lists.find(list => list.name === "Road trip");
+  assert.equal(listField(restored).value, created.id);
+  assert.equal(restored.fields.find(field => field.id === "notes").value, "Unsaved notes");
+  assert.equal(restored.dirty, true);
+  assert.deepEqual(w.saved().todos, original.todos);
+  assert.equal(w.saved().defaultListId, original.defaultListId);
+  await w.submit();
+  await w.mount();
+  assert.equal(listField(await w.action("todo.edit", "a")).value, created.id);
+  await w.mount("add");
+  await open();
+  await w.field("name", "School");
+  const add = await w.submit();
+  assert.equal(add.title, "Add Todo");
+  assert.equal(add.dirty, true);
+  assert.equal(listField(add).value, w.saved().lists.find(list => list.name === "School").id);
+});
+
+test("All Tasks provides list creation and management without changing the default", async t => {
+  const w = await worker(t, []);
+  const list = await w.mount();
+  const options = list.filter.groups.flatMap(group => group.options);
+  const choose = label => w.event({ type: "filter_change", value: options.find(o => o.label === label).value });
+  const original = w.saved().defaultListId;
+  await w.event({ type: "search_change", value: "example" });
+  assert.equal((await choose("New List…")).title, "New List");
+  assert.equal((await w.back()).searchValue, "example");
+  await choose("New List…");
+  await w.field("name", "Reading");
+  const filtered = await w.submit();
+  assert.equal(filtered.filter.label, "Reading");
+  assert.equal(filtered.searchValue, "");
+  assert.equal(w.saved().defaultListId, original);
+  const manager = await choose("Manage Lists…");
+  const id = rows(manager).find(r => r.title === "Reading").id;
+  await w.back();
+  assert.equal(listField(await w.action("todo.new")).value, id);
 });

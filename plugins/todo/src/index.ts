@@ -22,7 +22,7 @@ const command = defineCommand<TodoState>({
   // Beam 0.1.8 duplicates keyed list and form views. Use its default view identity.
   render(state, ctx) {
     if (state.manager) return renderManager(state, state.manager);
-    if (state.draft) return renderFormView(state, state.draft);
+    if (state.draft) return renderFormView(state, state.draft, ctx.capabilities);
     return renderListView(state, ctx);
   },
   onEvent: handleTodoEvent,

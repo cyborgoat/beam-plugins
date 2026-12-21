@@ -17,6 +17,8 @@ export function completedVisibilityAction(showCompleted: boolean): ActionItem {
   };
 }
 
+export const newListOption = { value: "lists.new", label: "New List…", icon: "plus-circle" };
+
 export const manageListsAction: ActionItem = {
   id: "lists.manage",
   label: "Manage Lists",

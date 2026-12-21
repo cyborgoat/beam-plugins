@@ -18,11 +18,21 @@ Use **Settings → Plugins → Todos → Commands** to change the main alias or 
 
 ## Manage lists
 
-Open **Todos → Actions → Manage Lists**. Start with Inbox, Work and Personal, or choose **New List** (⌘N / Ctrl+N) to create your own. Press Enter on a list to rename it. The number beside each list includes completed tasks.
+In **Add Todo** or **Edit Todo**, open **List → New List…**. Enter a name and choose **Create List**. The new list is saved and selected in your draft. Save the task to apply the assignment.
+
+From the task list, **All Tasks → New List…** creates a list and filters to it. Choose **All Tasks → Manage Lists…** or **Actions → Manage Lists** to manage Inbox, Work, Personal and your own lists. In Manage Lists, use **New List** (⌘N / Ctrl+N) to create another list. Press Enter on a list to rename it. The number beside each list includes completed tasks.
 
 Choose **Actions → Set as Default** to set the list for new tasks. If you add a task while filtering by a specific list, that list is preselected instead. On first launch, Todos imports the **Initial default list** setting and any lists used by existing tasks. After that, change the default in **Manage Lists**.
 
 **Delete List** asks for confirmation and moves all tasks, including completed ones, to the default list. To delete the default list, set another list as the default first.
+
+## Dates and tags
+
+**Today** and **Tomorrow** take priority. **This Week** includes the remaining days through Sunday. **Next Week** runs from the following Monday through Sunday. Later dates appear under **Upcoming**.
+
+In **Add Todo** or **Edit Todo**, type a tag and press Enter or comma, or pick an existing tag. Tags ignore capitalization. A row shows the first tag and a count of any others. Hover over it to see them all.
+
+Search with `td list #release` or combine terms like `review #release #design`. Choose a tag in **All Tasks** to filter by it. New tasks inherit the active tag filter.
 
 ## Working with tasks
 

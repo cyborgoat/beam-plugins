@@ -23,7 +23,7 @@
     {
       "label": "Browse notes",
       "file": "list.webp",
-      "alt": "A pinned release plan and recent notes with group names and tag chips beside a Markdown preview"
+      "alt": "A pinned release plan and recent notes with group names and compact tag counts beside a Markdown preview"
     },
     {
       "label": "New note",

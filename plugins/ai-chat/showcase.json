@@ -1,0 +1,10 @@
+{
+  "about": "Set up a connection profile in Settings. Ask a question in Quick AI, then type follow-ups below the conversation. Choose Open in AI Chat to continue in the existing tabbed window.",
+  "examples": [
+    { "input": "ai How can I remove duplicate values from a JavaScript array?", "description": "Ask for a code example in the launcher." },
+    { "input": "ai", "description": "Open Quick AI and type a question." }
+  ],
+  "previews": [
+    { "label": "Quick AI", "file": "quick.webp", "alt": "A JavaScript answer above the follow-up field in the launcher" }
+  ]
+}

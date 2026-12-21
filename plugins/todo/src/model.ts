@@ -6,6 +6,7 @@ export interface TodoItem {
   id: string;
   title: string;
   notes: string;
+  tags: string[];
   priority: Priority;
   dueDate: string; // YYYY-MM-DD or ""
   listId: string;
@@ -17,6 +18,7 @@ export interface TodoItem {
 
 export interface TodoDraft {
   editingId: string | null;
+  tags: string;
   title: string;
   notes: string;
   priority: Priority;
@@ -38,17 +40,34 @@ export interface TodoData {
 
 export interface ListManager {
   search: string;
-  draft?: { id?: string; name: string; error?: string };
+  draft?: { id?: string; name: string; error?: string; returnTo?: "tasks" | "editor" };
 }
 
 export interface TodoState extends TodoData {
   manager?: ListManager;
   startedInForm: boolean;
   search: string;
-  filter: string; // "all" | "list:<id>" | "priority:<p>"
+  filter: string; // "all" | "list:<id>" | "priority:<p>" | "tag:<name>"
   showCompleted: boolean | null;
   draft: TodoDraft | null;
   initialDraft?: TodoDraft | null;
+}
+
+export function taskTags(todos: TodoItem[]) {
+  const tags = new Map<string, { name: string; count: number }>();
+  for (const todo of todos) {
+    for (const name of todo.tags) {
+      const key = name.toLowerCase();
+      const tag = tags.get(key) ?? { name, count: 0 };
+      if (!todo.completed) tag.count++;
+      tags.set(key, tag);
+    }
+  }
+  return [...tags.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export function hasTag(todo: TodoItem, name: string): boolean {
+  return todo.tags.some(tag => tag.toLowerCase() === name.toLowerCase());
 }
 
 export function showsCompleted(state: TodoState, ctx: RenderContext): boolean {
@@ -167,18 +186,26 @@ export type DateBucket =
   | "today"
   | "tomorrow"
   | "this_week"
+  | "next_week"
   | "upcoming"
   | "no_date"
   | "completed";
 
-export function bucketForTodo(todo: TodoItem): DateBucket {
+// Use local calendar days, including when a week crosses a DST or year boundary.
+export function dateBoundaries(now = new Date()) {
+  const date = (offset: number) => toIsoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset));
+  const sunday = (7 - now.getDay()) % 7;
+  return { today: date(0), tomorrow: date(1), thisSunday: date(sunday), nextSunday: date(sunday + 7) };
+}
+
+export function bucketForTodo(todo: TodoItem, dates: ReturnType<typeof dateBoundaries>): DateBucket {
   if (todo.completed) return "completed";
   if (!todo.dueDate) return "no_date";
-  const today = todayIso();
-  if (todo.dueDate < today) return "overdue";
-  if (todo.dueDate === today) return "today";
-  if (todo.dueDate === addDaysIso(1)) return "tomorrow";
-  if (todo.dueDate <= addDaysIso(7)) return "this_week";
+  if (todo.dueDate < dates.today) return "overdue";
+  if (todo.dueDate === dates.today) return "today";
+  if (todo.dueDate === dates.tomorrow) return "tomorrow";
+  if (todo.dueDate <= dates.thisSunday) return "this_week";
+  if (todo.dueDate <= dates.nextSunday) return "next_week";
   return "upcoming";
 }
 
@@ -201,10 +228,12 @@ export function createDraft(
   preferences: Record<string, string>,
   listId: string,
   initialTitle = "",
+  tag = "",
 ): TodoDraft {
   return {
     editingId: null,
     title: initialTitle,
+    tags: tag ? tag + "," : "",
     notes: "",
     priority: normalizePriority(preferences.default_priority),
     dueDate: preferences.default_due === "Today" ? todayIso()
@@ -215,6 +244,6 @@ export function createDraft(
   };
 }
 
-export function editDraft({ id, title, notes, priority, dueDate, listId }: TodoItem): TodoDraft {
-  return { editingId: id, title, notes, priority, dueDate, listId, errors: {} };
+export function editDraft({ id, title, notes, tags, priority, dueDate, listId }: TodoItem): TodoDraft {
+  return { editingId: id, title, notes, tags: tags.length ? tags.join(",") + "," : "", priority, dueDate, listId, errors: {} };
 }
