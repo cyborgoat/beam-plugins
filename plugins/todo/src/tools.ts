@@ -1,0 +1,179 @@
+import { parseTags } from "@x21labs/beam-plugin-sdk";
+import type { ToolDefinition, ToolField } from "../../../shared/tools.ts";
+import { createDraft, newId, parseIsoDate, toIsoDate, type TodoItem } from "./model.ts";
+import { STORAGE_KEY, readTodoSnapshot } from "./storage.ts";
+
+const text = { type: "string" } as const;
+const list = { ...text, description: "Exact list name" };
+const fields = {
+  title: text,
+  notes: text,
+  list,
+  tags: { type: "array", items: text },
+  dueDate: { ...text, description: "YYYY-MM-DD in local time, or empty to clear" },
+  priority: { ...text, enum: ["none", "low", "medium", "high"] },
+  completed: { type: "boolean" },
+} satisfies Record<string, ToolField>;
+
+function tool(
+  op: string,
+  description: string,
+  properties: Record<string, ToolField>,
+  required: string[],
+  access: ToolDefinition["access"] = "write",
+): ToolDefinition {
+  return {
+    description,
+    properties,
+    required,
+    access,
+    async execute(args, ctx) {
+      const { before, data } = await readTodoSnapshot(ctx, ctx.preferences.default_list ?? "");
+      const str = (key: string) => String(args[key] ?? "").trim();
+      const lookup = (name: string) => data.lists.find((l) => l.name.toLowerCase() === name.toLowerCase());
+      const current = data.lists.find((l) => l.id === data.defaultListId)!;
+      const target = str("list") ? lookup(str("list")) : current;
+      if (!target || (required.includes("list") && !str("list")))
+        throw Error("Choose an existing list by name.");
+      const task = data.todos.find((t) => t.id === args.id);
+      const change = (label: string, detail: string, result: object) => ({
+        data: result,
+        change: {
+          label,
+          detail,
+          effect: { kind: "storage", key: STORAGE_KEY, before, after: JSON.stringify(data) },
+        },
+      });
+      if (op === "search") {
+        const tasks = data.todos.filter(
+          (t) =>
+            (!str("list") || t.listId === target.id) &&
+            (args.completed === undefined || t.completed === args.completed) &&
+            (!str("priority") || t.priority === args.priority) &&
+            (!str("dueDate") || t.dueDate === args.dueDate) &&
+            [t.title, ...t.tags].join(" ").toLowerCase().includes(str("query").toLowerCase()),
+        );
+        return {
+          data: {
+            lists: data.lists.map((l) => l.name),
+            defaultList: current.name,
+            total: tasks.length,
+            tasks: tasks.slice(0, 30).map(({ id, title, dueDate, priority, tags, listId, completed }) => ({
+              id,
+              title,
+              dueDate,
+              priority,
+              tags,
+              completed,
+              list: data.lists.find((l) => l.id === listId)?.name,
+            })),
+          },
+        };
+      }
+      if (op === "read") {
+        if (!task) throw Error("Task no longer available.");
+        return { data: task };
+      }
+      if (op === "newList" || op === "renameList") {
+        const name = str("name");
+        if (!name || name.length > 80 || lookup(name)) throw Error("Choose a unique, nonempty list name.");
+        const old = target.name;
+        if (op === "newList") data.lists.push({ id: newId(), name });
+        else target.name = name;
+        return change(op === "newList" ? "Create list · " + name : "Rename list · " + old, name, {
+          list: name,
+        });
+      }
+      if (op === "default") {
+        data.defaultListId = target.id;
+        return change("Set default list", current.name + " → " + target.name, { list: target.name });
+      }
+      if (op === "removeList") {
+        if (target.id === current.id) throw Error("Set a different default before deleting this list.");
+        const moved = data.todos.filter((t) => t.listId === target.id);
+        for (const t of moved) t.listId = current.id;
+        data.lists = data.lists.filter((l) => l.id !== target.id);
+        return change(
+          "Delete list · " + target.name,
+          "Move " + moved.length + " tasks to " + current.name + "\n" + moved.map((t) => t.title).join("\n"),
+          { moved: moved.length },
+        );
+      }
+      if (op !== "create" && !task) throw Error("Choose a task ID from search.");
+      if (op === "delete" && task) {
+        data.todos = data.todos.filter((t) => t !== task);
+        return change("Delete task · " + task.title, "Permanently remove this task.", { deleted: task.id });
+      }
+      const now = Date.now();
+      const draft = createDraft(ctx.preferences, target.id);
+      const item: TodoItem = task ?? {
+        id: newId(),
+        title: "",
+        listId: target.id,
+        tags: [],
+        notes: "",
+        dueDate: draft.dueDate,
+        priority: draft.priority,
+        completed: false,
+        completedAt: null,
+        createdAt: now,
+        updatedAt: now,
+      };
+      const prev = task && JSON.stringify(task, null, 2);
+      if (args.title !== undefined) item.title = str("title");
+      if (args.notes !== undefined) item.notes = str("notes");
+      if (!item.title || item.title.length > 200 || item.notes.length > 4000)
+        throw Error("Invalid title or notes length.");
+      if (args.list !== undefined) item.listId = target.id;
+      if (Array.isArray(args.tags)) item.tags = parseTags(args.tags.join(","));
+      if (args.priority !== undefined) item.priority = args.priority as TodoItem["priority"];
+      if (args.dueDate !== undefined) {
+        const date = str("dueDate"),
+          parsed = parseIsoDate(date);
+        if (date && (!parsed || toIsoDate(parsed) !== date)) throw Error("Invalid local due date.");
+        item.dueDate = date;
+      }
+      if (typeof args.completed === "boolean" && args.completed !== item.completed) {
+        item.completed = args.completed;
+        item.completedAt = item.completed ? now : null;
+      }
+      item.updatedAt = now;
+      if (!task) data.todos.unshift(item);
+      const name = data.lists.find((l) => l.id === item.listId)!.name;
+      return change(
+        (task ? "Edit" : "Create") + " task · " + item.title,
+        (prev ? "Before\n" + prev + "\nAfter\n" : "") + JSON.stringify({ ...item, list: name }, null, 2),
+        { id: item.id, title: item.title, list: name },
+      );
+    },
+  };
+}
+
+export const tools = {
+  search_tasks: tool(
+    "search",
+    "Show available lists and find tasks by title, tag or filters. Returns up to 30 tasks with IDs.",
+    { query: text, list, completed: fields.completed, dueDate: text, priority: fields.priority },
+    [],
+    "search",
+  ),
+  read_task: tool("read", "Read a task including private notes.", { id: text }, ["id"], "private"),
+  create_task: tool("create", "Create a task. Use a list name or omit for default.", fields, ["title"]),
+  update_task: tool(
+    "edit",
+    "Edit fields, move, complete or reopen a task. Omitted fields stay unchanged.",
+    { id: text, ...fields },
+    ["id"],
+  ),
+  delete_task: tool("delete", "Permanently delete a task.", { id: text }, ["id"], "destructive"),
+  create_list: tool("newList", "Create a named list.", { name: text }, ["name"]),
+  rename_list: tool("renameList", "Rename an existing list.", { list, name: text }, ["list", "name"]),
+  set_default_list: tool("default", "Change the default list.", { list }, ["list"]),
+  delete_list: tool(
+    "removeList",
+    "Move tasks to the default list and remove a non-default list.",
+    { list },
+    ["list"],
+    "destructive",
+  ),
+};

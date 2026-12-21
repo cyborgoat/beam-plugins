@@ -13,6 +13,7 @@ export function packageFiles(manifest, showcase) {
 // The pinned SDK only understands static network domains. Validate the
 // user-supplied endpoint mode separately, leaving all other SDK checks intact.
 export function validateManifest(manifest, folder) {
+  if (manifest?.tools !== undefined && typeof manifest.tools !== "boolean") throw new Error("Invalid tools in " + folder);
   // The pinned SDK predates open-only commands.
   if (Array.isArray(manifest?.commands)) {
     for (const command of manifest.commands) {

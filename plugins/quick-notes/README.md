@@ -59,3 +59,9 @@ Drafts stay in memory. Save before updating the plugin or quitting Beam. Older B
 Drag the footer grip to resize the panel. Double-click to restore automatic sizing.
 
 Beam edits UTF-8 notes up to 256 KiB including metadata. Open larger files, other encodings, and unsupported YAML in your default editor. Disconnecting revokes access and leaves your files in place. Beam can still find Markdown files by name or path when their folder and file type are included in Search Scope.
+
+## Using Quick Notes with AI Chat
+
+Connect your Markdown folder in Quick Notes. In a Beam build with built-in AI Chat, enable **Allow agent tool calls** under **Settings → AI → Tools**. Approve Quick Notes on first use. You can ask the assistant to search, read, create, edit, move, duplicate, tag, pin or trash notes. For example, try “Find my project kickoff note and append a section for open questions.”
+
+Beam asks before sharing a note body with your model. You choose which edits to apply. Folder operations include creating, renaming, moving and sending folders to Trash. Review every affected note before confirming a folder removal. Mixed folders and symbolic links block moves and removals. Reconnect the folder if Beam asks after a plugin update.

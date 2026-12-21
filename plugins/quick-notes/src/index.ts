@@ -1,3 +1,5 @@
+import { registerTools } from "../../../shared/tools.ts";
+import { tools } from "./tools.ts";
 import {
   defineCommand, definePlugin, parseTags, shortcuts,
   type ActionItem, type CommandContext, type DetailView, type FormView,
@@ -535,3 +537,5 @@ const command = defineCommand<State>({
   },
 });
 definePlugin({ preferredHeight: 620, commands: { list: command, new: command } });
+
+registerTools(tools);

@@ -1,3 +1,5 @@
+import { registerTools } from "../../../shared/tools.ts";
+import { tools } from "./tools.ts";
 import { defineCommand, definePlugin } from "@x21labs/beam-plugin-sdk";
 import { handleTodoEvent } from "./events.ts";
 import { createDraft, type TodoState } from "./model.ts";
@@ -32,3 +34,5 @@ definePlugin({
   preferredHeight: 700,
   commands: { list: command, add: command },
 });
+
+registerTools(tools);

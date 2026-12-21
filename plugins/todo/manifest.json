@@ -1,8 +1,9 @@
 {
   "apiVersion": 1,
+  "tools": true,
   "id": "todo",
   "name": "Todos",
-  "version": "0.0.7",
+  "version": "0.0.8",
   "description": "Manage tasks with priorities, due dates, lists, tags and notes.",
   "icon": "check-square",
   "entry": "dist/index.js",

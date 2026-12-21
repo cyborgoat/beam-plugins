@@ -1,7 +1,7 @@
 import { parseTags, type CommandContext } from "@x21labs/beam-plugin-sdk";
 import { DEFAULT_LISTS, newId, type TodoData, type TodoItem, type TodoList } from "./model.ts";
 
-const STORAGE_KEY = "todos:v2";
+export const STORAGE_KEY = "todos:v2";
 
 function readTasks(items: unknown, resolveList: (raw: Record<string, unknown>) => string): TodoItem[] {
   if (!Array.isArray(items)) throw new Error("Saved tasks could not be read.");
@@ -41,15 +41,22 @@ function migrate(items: unknown, defaultName: string): TodoData {
   return { lists, defaultListId, todos };
 }
 
-export async function loadTodos(ctx: CommandContext): Promise<TodoData> {
-  const raw = await ctx.storage.get(STORAGE_KEY);
-  if (raw === null) {
-    const legacy = await ctx.storage.get("todos:v1");
-    const data = migrate(legacy === null ? [] : JSON.parse(legacy), ctx.preferences.default_list ?? "");
-    await saveTodos(ctx, data);
-    return data;
-  }
+// Tool previews can read legacy tasks without writing a migration before approval.
+export async function readTodoSnapshot(storage: Pick<CommandContext["storage"], "get">, defaultList: string) {
+  const before = await storage.get(STORAGE_KEY);
+  const data = before === null
+    ? migrate(JSON.parse((await storage.get("todos:v1")) ?? "[]"), defaultList)
+    : decodeTodos(before);
+  return { before, data };
+}
 
+export async function loadTodos(ctx: CommandContext): Promise<TodoData> {
+  const { before, data } = await readTodoSnapshot(ctx.storage, ctx.preferences.default_list ?? "");
+  if (before === null) await saveTodos(ctx, data);
+  return data;
+}
+
+function decodeTodos(raw: string): TodoData {
   // Never fall back to a stale v1 snapshot if the current record is damaged.
   const saved = JSON.parse(raw);
   if (!Array.isArray(saved?.lists) || saved.lists.some((list: TodoList) =>

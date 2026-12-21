@@ -1,0 +1,32 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { tools } from "./src/tools.ts";
+
+const ctx = {
+  notes: async (req) => {
+    if (req.kind === "search")
+      return {
+        notebook: "book",
+        folders: ["", "Work"],
+        items: [{ id: "a", path: "Work/N.md", modified: 0 }],
+      };
+    if (req.kind === "read_document") return { body: "private", revision: "r1", tags: ["a"] };
+    if (req.kind === "inspect_folder") return { items: ["Work/N.md"], revision: "r2" };
+    assert.fail("Unexpected request " + req.kind);
+  },
+};
+
+test("notes offer revision-bound changes and disclose content only on read", async () => {
+  assert.doesNotMatch(JSON.stringify(await tools.search_notes.execute({}, ctx)), /private/);
+  const { data } = await tools.read_note.execute({ id: "a" }, ctx);
+  assert.equal(data.body, "private");
+  const { change } = await tools.update_note.execute({ id: "a", append: "next", folder: "" }, ctx);
+  assert.equal(change.effect.revision, "r1");
+  assert.equal(change.effect.body, "private\n\nnext");
+  assert.deepEqual(change.effect.tags, ["a"]);
+  const trash = await tools.trash_folder.execute({ folder: "Work" }, ctx);
+  assert.match(trash.change.detail, /Work\/N.md/);
+  assert.equal(trash.change.effect.revision, "r2");
+  await assert.rejects(tools.trash_folder.execute({ folder: "" }, ctx));
+  await assert.rejects(tools.create_note.execute({ title: "../bad", body: "" }, ctx));
+});

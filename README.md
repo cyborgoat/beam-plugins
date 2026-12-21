@@ -163,3 +163,11 @@ A successful request starts [Deploy Beam website](https://github.com/x21labs/bea
 ### Maintainer setup for automatic publishing
 
 Create a fine-grained GitHub token owned by `x21labs` with access only to `x21labs/beam` and **Actions → Read and write**. Store it as the [Actions repository secret](https://github.com/x21labs/beam-plugins/settings/secrets/actions) `BEAM_WEBSITE_DISPATCH_TOKEN` in `x21labs/beam-plugins`. Replace it before it expires. The Beam website workflow handles Cloudflare credentials.
+
+## AI Chat integrations
+
+Beam builds AI Chat into the desktop app. The [downloadable chat worker](plugins/ai-chat) remains here for older installations. Website staging retires the download when the first desktop release with built-in AI Chat ships.
+
+[Todos](plugins/todo) and [Quick Notes](plugins/quick-notes) provide optional tools. Enable them in **Settings → AI** on a compatible Beam build. Both plugins continue to work independently when tools are off.
+
+For development, `shared/tools.ts` mirrors Beam’s `packages/plugin-sdk/src/tools.ts` while this repository pins a published SDK that predates tool registration. After upgrading to an SDK that exports tools, pass the map to `definePlugin`, remove the separate registration and delete the mirror.
