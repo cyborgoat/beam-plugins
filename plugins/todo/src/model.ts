@@ -8,7 +8,7 @@ export interface TodoItem {
   notes: string;
   priority: Priority;
   dueDate: string; // YYYY-MM-DD or ""
-  list: string;
+  listId: string;
   completed: boolean;
   completedAt: number | null;
   createdAt: number;
@@ -21,18 +21,32 @@ export interface TodoDraft {
   notes: string;
   priority: Priority;
   dueDate: string;
-  list: string;
+  listId: string;
   errors: Record<string, string>;
 }
 
-export interface TodoState {
+export interface TodoList {
+  id: string;
+  name: string;
+}
+
+export interface TodoData {
   todos: TodoItem[];
-  screen: "list" | "form" | "detail";
+  lists: TodoList[];
+  defaultListId: string;
+}
+
+export interface ListManager {
+  search: string;
+  draft?: { id?: string; name: string; error?: string };
+}
+
+export interface TodoState extends TodoData {
+  manager?: ListManager;
   startedInForm: boolean;
   search: string;
-  filter: string; // "all" | "list:<name>" | "priority:<p>"
+  filter: string; // "all" | "list:<id>" | "priority:<p>"
   showCompleted: boolean | null;
-  detailId: string | null;
   draft: TodoDraft | null;
   initialDraft?: TodoDraft | null;
 }
@@ -183,32 +197,11 @@ export function compareTodos(a: TodoItem, b: TodoItem): number {
   return b.createdAt - a.createdAt;
 }
 
-export function availableLists(todos: TodoItem[], defaultList: string): string[] {
-  const set = new Set<string>(DEFAULT_LISTS);
-  const trimmed = defaultList.trim();
-  if (trimmed) set.add(trimmed);
-  for (const todo of todos) {
-    if (todo.list.trim()) set.add(todo.list.trim());
-  }
-  return Array.from(set);
-}
-
 export function createDraft(
   preferences: Record<string, string>,
+  listId: string,
   initialTitle = "",
-  existing?: TodoItem,
 ): TodoDraft {
-  if (existing) {
-    return {
-      editingId: existing.id,
-      title: existing.title,
-      notes: existing.notes,
-      priority: existing.priority,
-      dueDate: existing.dueDate,
-      list: existing.list,
-      errors: {},
-    };
-  }
   return {
     editingId: null,
     title: initialTitle,
@@ -217,7 +210,11 @@ export function createDraft(
     dueDate: preferences.default_due === "Today" ? todayIso()
       : preferences.default_due === "Tomorrow" ? addDaysIso(1)
       : preferences.default_due === "In a week" ? addDaysIso(7) : "",
-    list: preferences.default_list?.trim() || "Inbox",
+    listId,
     errors: {},
   };
+}
+
+export function editDraft({ id, title, notes, priority, dueDate, listId }: TodoItem): TodoDraft {
+  return { editingId: id, title, notes, priority, dueDate, listId, errors: {} };
 }

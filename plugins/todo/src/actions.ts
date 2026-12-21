@@ -1,5 +1,5 @@
 import { shortcuts, type ActionItem } from "@x21labs/beam-plugin-sdk";
-import { addDaysIso, todayIso, type TodoItem } from "./model";
+import { addDaysIso, todayIso, type TodoItem } from "./model.ts";
 
 export const addTaskAction: ActionItem = {
   id: "todo.new",
@@ -17,14 +17,14 @@ export function completedVisibilityAction(showCompleted: boolean): ActionItem {
   };
 }
 
-export function taskActions(todo: TodoItem, primary: "open" | "toggle" | "edit") {
-  const openAction: ActionItem = {
-    id: "todo.detail",
-    label: "Open Details",
-    icon: "file",
-    shortcut: primary === "open" ? ["↵"] : undefined,
-    payload: { id: todo.id },
-  };
+export const manageListsAction: ActionItem = {
+  id: "lists.manage",
+  label: "Manage Lists",
+  icon: "folder",
+  group: 1,
+};
+
+export function taskActions(todo: TodoItem, toggleFirst: boolean) {
   const toggle: ActionItem = {
     id: "todo.toggle",
     label: todo.completed ? "Mark as Incomplete" : "Mark as Completed",
@@ -34,14 +34,12 @@ export function taskActions(todo: TodoItem, primary: "open" | "toggle" | "edit")
   };
   const edit: ActionItem = {
     id: "todo.edit",
-    label: "Edit Task",
+    label: "Edit Todo",
     icon: "tag",
     keybinding: shortcuts.edit,
     payload: { id: todo.id },
   };
-  const primaryAction = primary === "open" ? openAction : primary === "toggle" ? toggle : edit;
-  const visible = primary === "edit" ? [edit, toggle] : [openAction, edit, toggle];
-  const actions = [primaryAction, ...visible.filter((action) => action !== primaryAction)];
+  const actions = toggleFirst ? [toggle, edit] : [edit, toggle];
   actions.push({
     id: "todo.delete",
     label: "Delete Task",
@@ -114,5 +112,5 @@ export function taskActions(todo: TodoItem, primary: "open" | "toggle" | "edit")
     group: 4,
     payload: { id: todo.id },
   });
-  return { actions, openAction, primaryAction, toggle };
+  return { actions, openAction: edit, primaryAction: actions[0], toggle };
 }

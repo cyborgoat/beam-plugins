@@ -7,7 +7,6 @@ import type {
   RenderContext,
 } from "@x21labs/beam-plugin-sdk";
 import {
-  availableLists,
   bucketForTodo,
   compareTodos,
   formatShortDate,
@@ -22,9 +21,9 @@ import {
   type Priority,
   type TodoItem,
   type TodoState,
-} from "../model";
+} from "../model.ts";
 
-import { addTaskAction, completedVisibilityAction, taskActions } from "../actions";
+import { addTaskAction, completedVisibilityAction, manageListsAction, taskActions } from "../actions.ts";
 
 const BUCKET_ORDER: DateBucket[] = [
   "overdue",
@@ -57,7 +56,7 @@ function bucketHeading(bucket: DateBucket): { title: string; subtitle?: string }
 
 function activeFilterLabel(state: TodoState): string {
   if (state.filter === "all") return "All Tasks";
-  if (state.filter.startsWith("list:")) return state.filter.slice(5);
+  if (state.filter.startsWith("list:")) return state.lists.find(list => list.id === state.filter.slice(5))?.name ?? "All Tasks";
   if (state.filter.startsWith("priority:")) {
     const p = state.filter.slice(9) as Priority;
     return `${PRIORITY_LABEL[p] ?? "Priority"} Priority`;
@@ -65,9 +64,9 @@ function activeFilterLabel(state: TodoState): string {
   return "All Tasks";
 }
 
-function matchesFilter(todo: TodoItem, state: TodoState, showCompleted: boolean): boolean {
+function matchesFilter(todo: TodoItem, state: TodoState, showCompleted: boolean, names: Map<string, string>): boolean {
   if (!showCompleted && todo.completed) return false;
-  if (state.filter.startsWith("list:") && todo.list !== state.filter.slice(5)) {
+  if (state.filter.startsWith("list:") && todo.listId !== state.filter.slice(5)) {
     return false;
   }
   if (state.filter.startsWith("priority:") && todo.priority !== state.filter.slice(9)) {
@@ -78,12 +77,13 @@ function matchesFilter(todo: TodoItem, state: TodoState, showCompleted: boolean)
   return (
     todo.title.toLowerCase().includes(q) ||
     todo.notes.toLowerCase().includes(q) ||
-    todo.list.toLowerCase().includes(q)
+    (names.get(todo.listId) ?? "").toLowerCase().includes(q)
   );
 }
 
 export function renderListView(state: TodoState, ctx: RenderContext): ListView {
-  const primary = ctx.preferences.primary_action === "Toggle Complete" ? "toggle" : "open";
+  const toggleFirst = ctx.preferences.primary_action === "Toggle Complete";
+  const names = new Map(state.lists.map(list => [list.id, list.name]));
   const showCompleted = showsCompleted(state, ctx);
   const today = todayIso();
 
@@ -107,7 +107,7 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView {
     ? `${nextUp.title}${nextUp.dueDate ? ` · ${formatShortDate(nextUp.dueDate)}` : ""}`
     : "Nothing left. You’re done for now.";
 
-  const filtered = state.todos.filter((t) => matchesFilter(t, state, showCompleted)).sort(compareTodos);
+  const filtered = state.todos.filter((t) => matchesFilter(t, state, showCompleted, names)).sort(compareTodos);
   const grouped = new Map<DateBucket, TodoItem[]>();
   for (const todo of filtered) {
     const bucket = bucketForTodo(todo);
@@ -135,14 +135,15 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView {
             color: PRIORITY_COLOR[todo.priority],
           });
         }
-        if (state.filter === "all" && todo.list) {
+        const name = names.get(todo.listId);
+        if (state.filter === "all" && name) {
           accessories.push({
-            text: todo.list,
-            color: listColor(todo.list),
+            text: name,
+            color: listColor(name),
           });
         }
 
-        const { actions, openAction, primaryAction, toggle } = taskActions(todo, primary);
+        const { actions, openAction, primaryAction, toggle } = taskActions(todo, toggleFirst);
         return {
           id: todo.id,
           title: todo.title,
@@ -172,7 +173,6 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView {
     });
   }
 
-  const lists = availableLists(state.todos, ctx.preferences.default_list ?? "Inbox");
   const filterGroups: FilterGroup[] = [
     {
       options: [
@@ -187,12 +187,12 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView {
     },
     {
       title: "Lists",
-      options: lists.map((name) => ({
-        value: `list:${name}`,
+      options: state.lists.map(({ id, name }) => ({
+        value: `list:${id}`,
         label: name,
         color: listColor(name),
-        count: openTodos.filter((t) => t.list === name).length,
-        checked: state.filter === `list:${name}`,
+        count: openTodos.filter((t) => t.listId === id).length,
+        checked: state.filter === `list:${id}`,
       })),
     },
     {
@@ -251,6 +251,6 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView {
       action: addTaskAction,
     },
     primaryAction: addTaskAction,
-    actions: [addTaskAction, completedVisibilityAction(showCompleted)],
+    actions: [addTaskAction, manageListsAction, completedVisibilityAction(showCompleted)],
   };
 }

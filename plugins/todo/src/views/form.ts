@@ -1,22 +1,35 @@
-import { shortcuts, type FormView, type RenderContext } from "@x21labs/beam-plugin-sdk";
+import { shortcuts, type FormView, type ActionItem } from "@x21labs/beam-plugin-sdk";
 import {
   addDaysIso,
-  availableLists,
-  createDraft,
   listColor,
   PRIORITY_COLOR,
   todayIso,
   type TodoDraft,
   type TodoState,
-} from "../model";
+} from "../model.ts";
 
-export function renderFormView(state: TodoState, ctx: RenderContext): FormView {
-  const draft: TodoDraft = state.draft ?? createDraft(ctx.preferences);
-  const lists = availableLists(state.todos, ctx.preferences.default_list ?? "Inbox");
+export function formActions(submitLabel: string, dirty: boolean): ActionItem[] {
+  return [
+    { id: "form.submit", label: submitLabel, keybinding: shortcuts.save },
+    {
+      id: "form.cancel",
+      label: "Cancel",
+      group: 2,
+      shortcut: ["Esc"],
+      confirmation: dirty ? {
+        title: "Discard changes?",
+        description: "Your unsaved edits will be lost.",
+        confirmLabel: "Discard",
+      } : undefined,
+    },
+  ];
+}
+
+export function renderFormView(state: TodoState, draft: TodoDraft): FormView {
   const isEditing = draft.editingId !== null;
   const submitLabel = isEditing ? "Save Changes" : "Add Todo";
   const initial = state.initialDraft;
-  const dirty = !!initial && (["title", "notes", "priority", "dueDate", "list"] as const)
+  const dirty = !!initial && (["title", "notes", "priority", "dueDate", "listId"] as const)
     .some(key => initial[key] !== draft[key]);
 
   return {
@@ -76,28 +89,15 @@ export function renderFormView(state: TodoState, ctx: RenderContext): FormView {
         kind: "select",
         id: "list",
         label: "List",
-        value: draft.list,
+        value: draft.listId,
         style: "dropdown",
-        options: lists.map((name) => ({
-          value: name,
+        options: state.lists.map(({ id, name }) => ({
+          value: id,
           label: name,
           color: listColor(name),
         })),
       },
     ],
-    actions: [
-      { id: "form.submit", label: submitLabel, keybinding: shortcuts.save },
-      {
-        id: "form.cancel",
-        label: "Cancel",
-        group: 2,
-        shortcut: ["Esc"],
-        confirmation: dirty ? {
-          title: "Discard changes?",
-          description: "Your unsaved edits will be lost.",
-          confirmLabel: "Discard",
-        } : undefined,
-      },
-    ],
+    actions: formActions(submitLabel, dirty),
   };
 }

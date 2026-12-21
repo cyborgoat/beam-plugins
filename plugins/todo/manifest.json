@@ -2,7 +2,7 @@
   "apiVersion": 1,
   "id": "todo",
   "name": "Todos",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "description": "Manage tasks with priority, due dates, lists, and notes.",
   "icon": "check-square",
   "entry": "dist/index.js",
@@ -45,7 +45,7 @@
     {
       "group": "Defaults",
       "key": "default_list",
-      "label": "Default list",
+      "label": "Initial default list (first launch only)",
       "type": "text",
       "default": "Inbox"
     },
@@ -61,8 +61,8 @@
       "key": "primary_action",
       "label": "Primary Enter action",
       "type": "select",
-      "default": "Open Details",
-      "options": ["Open Details", "Toggle Complete"]
+      "default": "Edit Todo",
+      "options": ["Edit Todo", "Toggle Complete"]
     }
   ],
   "aliasGroup": {

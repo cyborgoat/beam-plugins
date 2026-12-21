@@ -1,18 +1,17 @@
 import type { CommandContext, PluginEvent } from "@x21labs/beam-plugin-sdk";
-import { createDraft, newId, normalizePriority, showsCompleted, type TodoDraft, type TodoItem, type TodoState } from "./model";
-import { saveTodos } from "./storage";
+import { createDraft, editDraft, newId, normalizePriority, showsCompleted, type ListManager, type TodoDraft, type TodoItem, type TodoState } from "./model.ts";
+import { saveTodos } from "./storage.ts";
 
-async function saveChange(ctx: CommandContext, state: TodoState, todos: TodoItem[], message: string): Promise<TodoState> {
-  await saveTodos(ctx, todos);
+async function saveChange(ctx: CommandContext, state: TodoState, message: string): Promise<TodoState> {
+  await saveTodos(ctx, state);
   await ctx.showToast(message);
-  return { ...state, todos };
+  return state;
 }
 
 async function closeScreen(ctx: CommandContext, state: TodoState): Promise<TodoState> {
-  if (state.screen === "form" && !state.startedInForm) {
-    return { ...state, screen: state.detailId ? "detail" : "list", draft: null, initialDraft: null };
+  if (state.draft && !state.startedInForm) {
+    return { ...state, draft: null, initialDraft: null };
   }
-  if (state.screen === "detail") return { ...state, screen: "list", detailId: null };
   await ctx.popToRoot();
   return state;
 }
@@ -24,8 +23,9 @@ function changeDraft(draft: TodoDraft, fieldId: string, value: string): TodoDraf
     case "title":
     case "notes":
     case "dueDate":
-    case "list":
       return { ...draft, [fieldId]: value, errors };
+    case "list":
+      return { ...draft, listId: value, errors };
     case "priority":
       return { ...draft, priority: normalizePriority(value), errors };
     default:
@@ -41,13 +41,14 @@ async function submitDraft(ctx: CommandContext, state: TodoState): Promise<TodoS
     return { ...state, draft: { ...draft, errors: { ...draft.errors, title: "Enter a task title." } } };
   }
 
+  if (!state.lists.some(list => list.id === draft.listId)) return state;
   const now = Date.now();
   const changes = {
     title,
     notes: draft.notes.trim(),
     priority: draft.priority,
     dueDate: draft.dueDate,
-    list: draft.list.trim() || "Inbox",
+    listId: draft.listId,
     updatedAt: now,
   };
   const editing = draft.editingId !== null;
@@ -55,16 +56,52 @@ async function submitDraft(ctx: CommandContext, state: TodoState): Promise<TodoS
   const todos = editing
     ? state.todos.map((todo) => todo.id === draft.editingId ? { ...todo, ...changes } : todo)
     : [{ ...changes, id: newId(), completed: false, completedAt: null, createdAt: now }, ...state.todos];
-  const next = await saveChange(ctx, state, todos, editing ? "Task updated" : "Task added");
-  const returnToDetail = editing && state.detailId === draft.editingId;
-  return {
-    ...next,
-    screen: returnToDetail ? "detail" : "list",
-    detailId: returnToDetail ? state.detailId : null,
-    startedInForm: false,
-    draft: null,
-    initialDraft: null,
-  };
+  return saveChange(ctx, {
+    ...state, todos, startedInForm: false, draft: null, initialDraft: null,
+  }, editing ? "Task updated" : "Task added");
+}
+
+async function handleManagerEvent(
+  event: PluginEvent, state: TodoState, manager: ListManager, ctx: CommandContext,
+): Promise<TodoState> {
+  const { draft, search } = manager;
+  const action = event.type === "action" ? event.actionId : undefined;
+  if (event.type === "pop" || action === "form.cancel") {
+    return { ...state, manager: draft ? { search } : undefined };
+  }
+  if (draft) {
+    if (event.type === "form_change" && event.fieldId === "name") {
+      return { ...state, manager: { search, draft: { id: draft.id, name: event.value } } };
+    }
+    if (event.type !== "form_submit" && action !== "form.submit") return state;
+    const name = draft.name.trim();
+    const duplicate = state.lists.some(list => list.id !== draft.id && list.name.toLowerCase() === name.toLowerCase());
+    if (!name || duplicate) {
+      const error = duplicate ? "A list with this name already exists." : "Enter a list name.";
+      return { ...state, manager: { search, draft: { ...draft, error } } };
+    }
+    const lists = draft.id
+      ? state.lists.map(list => list.id === draft.id ? { ...list, name } : list)
+      : [...state.lists, { id: newId(), name }];
+    return saveChange(ctx, { ...state, lists, manager: { search: "" } }, draft.id ? "List renamed" : "List created");
+  }
+  if (event.type === "search_change") return { ...state, manager: { search: event.value } };
+  if (event.type !== "action") return state;
+  if (action === "lists.new") return { ...state, manager: { search, draft: { name: "" } } };
+  const list = state.lists.find(item => item.id === event.itemId);
+  if (!list) return state;
+  if (action === "lists.rename") return { ...state, manager: { search, draft: { ...list } } };
+  if (list.id === state.defaultListId) return state;
+  if (action === "lists.default") {
+    return saveChange(ctx, { ...state, defaultListId: list.id }, "Default list updated");
+  }
+  if (action === "lists.delete" && event.confirmed) {
+    const todos = state.todos.map(todo => todo.listId === list.id ? { ...todo, listId: state.defaultListId } : todo);
+    const lists = state.lists.filter(item => item.id !== list.id);
+    const filter = state.filter === `list:${list.id}` ? "all" : state.filter;
+    return saveChange(ctx, { ...state, todos, lists, filter }, "List deleted");
+  }
+  return state;
 }
 
 function toggleCompleted(state: TodoState, ctx: CommandContext): TodoState {
@@ -72,6 +109,7 @@ function toggleCompleted(state: TodoState, ctx: CommandContext): TodoState {
 }
 
 export async function handleTodoEvent(event: PluginEvent, state: TodoState, ctx: CommandContext): Promise<TodoState> {
+  if (state.manager) return handleManagerEvent(event, state, state.manager, ctx);
   switch (event.type) {
     case "search_change":
       return { ...state, search: event.value };
@@ -95,8 +133,12 @@ export async function handleTodoEvent(event: PluginEvent, state: TodoState, ctx:
   }
 
   switch (event.actionId) {
-    case "todo.new":
-      return { ...state, screen: "form", draft: createDraft(ctx.preferences, state.search.trim()) };
+    case "lists.manage":
+      return { ...state, manager: { search: "" } };
+    case "todo.new": {
+      const listId = state.filter.startsWith("list:") ? state.filter.slice(5) : state.defaultListId;
+      return { ...state, draft: createDraft(ctx.preferences, listId, state.search.trim()) };
+    }
     case "todo.toggle_show_completed":
       return toggleCompleted(state, ctx);
     case "form.submit":
@@ -106,20 +148,18 @@ export async function handleTodoEvent(event: PluginEvent, state: TodoState, ctx:
   }
 
   const payload = event.payload as { id?: string; priority?: string; dueDate?: string } | undefined;
-  const targetId = payload?.id ?? event.itemId ?? state.detailId;
+  const targetId = payload?.id ?? event.itemId;
   const todo = state.todos.find((item) => item.id === targetId);
   if (!todo) return state;
 
   const updateTodo = (changes: Partial<Pick<TodoItem, "completed" | "completedAt" | "priority" | "dueDate">>, message: string) => {
     const todos = state.todos.map((item) => item.id === todo.id ? { ...item, ...changes, updatedAt: Date.now() } : item);
-    return saveChange(ctx, state, todos, message);
+    return saveChange(ctx, { ...state, todos }, message);
   };
 
   switch (event.actionId) {
-    case "todo.detail":
-      return { ...state, screen: "detail", detailId: todo.id };
     case "todo.edit":
-      return { ...state, screen: "form", draft: createDraft(ctx.preferences, "", todo) };
+      return { ...state, draft: editDraft(todo) };
     case "todo.toggle": {
       const completed = !todo.completed;
       return updateTodo({ completed, completedAt: completed ? Date.now() : null },
@@ -140,8 +180,7 @@ export async function handleTodoEvent(event: PluginEvent, state: TodoState, ctx:
     case "todo.delete": {
       if (!event.confirmed) return state;
       const todos = state.todos.filter((item) => item.id !== todo.id);
-      const next = await saveChange(ctx, state, todos, "Task deleted");
-      return state.detailId === todo.id ? { ...next, screen: "list", detailId: null } : next;
+      return saveChange(ctx, { ...state, todos }, "Task deleted");
     }
     default:
       return state;

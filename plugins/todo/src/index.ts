@@ -1,67 +1,34 @@
-import {
-  defineCommand,
-  definePlugin,
-  type PluginView,
-  type RenderContext,
-} from "@x21labs/beam-plugin-sdk";
-import { handleTodoEvent } from "./events";
-import { createDraft, type TodoState } from "./model";
-import { loadTodos } from "./storage";
-import { renderDetailView } from "./views/detail";
-import { renderFormView } from "./views/form";
-import { renderListView } from "./views/list";
+import { defineCommand, definePlugin } from "@x21labs/beam-plugin-sdk";
+import { handleTodoEvent } from "./events.ts";
+import { createDraft, type TodoState } from "./model.ts";
+import { loadTodos } from "./storage.ts";
+import { renderFormView } from "./views/form.ts";
+import { renderListView } from "./views/list.ts";
+import { renderManager } from "./views/manager.ts";
 
-function renderScreen(state: TodoState, ctx: RenderContext): PluginView {
-  if (state.screen === "form") {
-    return renderFormView(state, ctx);
-  }
-  if (state.screen === "detail" && state.detailId) {
-    const todo = state.todos.find((t) => t.id === state.detailId);
-    if (todo) return renderDetailView(todo);
-  }
-  return renderListView(state, ctx);
-}
-
-const listCommand = defineCommand<TodoState>({
+const command = defineCommand<TodoState>({
   async init(ctx) {
-    const todos = await loadTodos(ctx);
+    const data = await loadTodos(ctx);
+    const adding = ctx.commandId === "add";
     return {
-      todos,
-      screen: "list",
-      startedInForm: false,
-      search: ctx.argument ?? "",
+      ...data,
+      startedInForm: adding,
+      search: adding ? "" : ctx.argument ?? "",
       filter: "all",
       showCompleted: null,
-      detailId: null,
-      draft: null,
+      draft: adding ? createDraft(ctx.preferences, data.defaultListId, ctx.argument ?? "") : null,
     };
   },
-  render: renderScreen,
-  onEvent: handleTodoEvent,
-});
-
-const addCommand = defineCommand<TodoState>({
-  async init(ctx) {
-    const todos = await loadTodos(ctx);
-    return {
-      todos,
-      screen: "form",
-      startedInForm: true,
-      search: "",
-      filter: "all",
-      showCompleted: null,
-      detailId: null,
-      draft: createDraft(ctx.preferences, ctx.argument ?? ""),
-    };
+  // Beam 0.1.8 duplicates keyed list and form views. Use its default view identity.
+  render(state, ctx) {
+    if (state.manager) return renderManager(state, state.manager);
+    if (state.draft) return renderFormView(state, state.draft);
+    return renderListView(state, ctx);
   },
-  render: renderScreen,
   onEvent: handleTodoEvent,
 });
 
 definePlugin({
-  preferredHeight: 580,
-  commands: {
-    list: listCommand,
-    add: addCommand,
-  },
+  preferredHeight: 700,
+  commands: { list: command, add: command },
 });
