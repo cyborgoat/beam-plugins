@@ -14,6 +14,17 @@ export function packageFiles(manifest, showcase) {
 // user-supplied endpoint mode separately, leaving all other SDK checks intact.
 export function validateManifest(manifest, folder) {
   if (manifest?.tools !== undefined && typeof manifest.tools !== "boolean") throw new Error("Invalid tools in " + folder);
+  // Settings-only commands must stay out of launcher search.
+  const action = manifest?.settingsAction;
+  if (action !== undefined) {
+    const line = (s, max) => typeof s === "string" && s.trim() && [...s].length <= max && !/[\x00-\x1f\x7f-\x9f]/.test(s);
+    if (typeof action?.commandId !== "string" || !/^[a-z][a-z0-9_-]{0,39}$/.test(action.commandId) ||
+        !Array.isArray(manifest.commands) || manifest.commands.some(c => c?.id === action.commandId) ||
+        !line(action.label, 48) || !line(action.description, 160) ||
+        Object.keys(action).some(k => !["commandId", "label", "description"].includes(k))) {
+      throw new Error("Invalid settingsAction in " + folder);
+    }
+  }
   // The pinned SDK predates open-only commands.
   if (Array.isArray(manifest?.commands)) {
     for (const command of manifest.commands) {

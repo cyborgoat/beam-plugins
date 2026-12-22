@@ -1,0 +1,71 @@
+# Passwords
+
+**Requires Beam 0.1.13 or later.** Install [Passwords](https://beam.x21labs.com/plugins/passwords) from the plugin catalog, then open **Passwords** or type `pw` in Beam. Each local vault has its own ID, name, Mastercode, encryption key and recovery token. Existing single vaults appear as **Personal** with their items and credentials unchanged.
+
+Choose **Create New Vault**, enter a unique name and confirm a Mastercode of at least **8 characters**. Use a different passphrase for each vault. Vault names are visible while locked. Keep private details out of names.
+
+**Lost both credentials?** Create a new vault. Your old vault stays encrypted and available in the selector if you find its Mastercode or token later.
+
+## Save your recovery token
+
+The **Save Your Recovery Token** screen shows the full token during setup, Mastercode recovery and a full vault reset. Keep your screen private. Choose **Copy Recovery Token** to finish, wait for confirmation, then paste the token somewhere safe outside Beam within 30 seconds. Switching apps locks the vault. Save the vault name with its token. Anyone with the token and access to the vault can reset its Mastercode or delete it.
+
+**You can copy the token only once.** Passwords cannot show it later or issue a replacement on demand. If copying fails, retry. If saving fails after copying, discard that new token and reopen Passwords.
+
+On the unlock screen, select the vault, choose **Forgot Mastercode?** and paste your saved token. Enter and confirm a new Mastercode, then copy the replacement token to finish. Your items stay intact. The previous token and Mastercode stop working when the reset is saved. Canceling before copying leaves them unchanged.
+
+Changing your Mastercode from the unlocked vault keeps the same recovery token. Losing both credentials makes the vault inaccessible. A token cannot restore a deleted vault. There is no sync or backup feature.
+
+![A fictional Atlas Studio login with its password masked](previews/list.webp)
+
+## Manage vaults
+
+Open **Beam Settings → Plugins → Passwords → Settings → Manage Vaults** or choose **Actions → Manage Vaults** on the unlock screen.
+
+- **Switch Vault** locks the current vault. Select another name and enter its Mastercode. The previous search, selection and visible secrets are cleared.
+- **Create New Vault** starts an independent empty vault. No credentials for the other vaults are required.
+- **Change Mastercode** keeps the selected vault’s items and recovery token.
+- **Reset Vault** permanently removes the selected vault’s items and replaces its Mastercode and token. Unlock the vault, open the gear beside **New Item** and choose **Reset**. Check the name and item count, enter the current Mastercode, then enter and confirm a new one. Copy the new token and confirm the reset. Canceling before copying leaves the original vault unchanged.
+- **Delete Vault** permanently removes the selected vault. Enter its Mastercode **or** recovery token and confirm the vault name in the dialog. Deletion cannot be undone. Other vaults stay intact. After deleting the last vault, you can create another one.
+
+Beam’s **Reset to Defaults** only resets plugin settings and aliases. Removing all plugin data through Beam or deleting it outside the app can erase every vault. Vault credentials do not protect against removal of the underlying storage.
+
+## Use the vault
+
+Choose **New Item** and select Login, API Key, Secure Note, Bank Card, Bank Account, Server, Wi-Fi or Database. Enter a title and fill in the fields you need. Expand existing notes and private keys to edit them. Save before switching apps. Pressing Esc with unsaved edits asks for confirmation in the grouped editor.
+
+Search inside the unlocked vault by title, category or descriptive fields such as username and website. Keep secrets in the protected fields. The category filter includes Favorites.
+
+Use the star or pencil in the preview to favorite or edit the selected item. Each field has a copy button. The eye reveals a protected value for up to 15 seconds. Changing selection or opening full details hides it again. Open **Actions** to change the Mastercode or delete an item after confirmation.
+
+| Shortcut | Action |
+| --- | --- |
+| Enter | Unlock, open an item or submit a single-line field |
+| Cmd/Ctrl + Enter | Submit a form from any field |
+| Cmd/Ctrl + K | Open Actions |
+| Cmd/Ctrl + N | Create an item |
+| Cmd/Ctrl + S | Save the item |
+| Cmd/Ctrl + E | Edit the selected item |
+| Cmd/Ctrl + C | Copy the primary secret from a list or detail view |
+| Cmd/Ctrl + L | Lock the vault |
+| Esc | Go back or leave the command |
+
+Beam locks the vault on exit, focus loss, launcher hide or five minutes of inactivity. Locking discards unsaved changes. Use the current Mastercode to change it from the vault list.
+
+## Storage and permissions
+
+- **Storage** saves each vault in its own local storage record. Names and IDs are stored in the record keys so you can select a vault before unlocking. The original vault keeps its `vault.v1` key. Each encrypted record has a 2 MiB limit including Base64 overhead. A failed save leaves the editor open. Removing plugin data permanently deletes the vault.
+- **Clipboard** lets you copy a field without revealing it. Beam attempts to clear these copies after 30 seconds if the clipboard is unchanged. Clipboard managers, other apps or system history may retain copies. Quitting Beam can interrupt cleanup.
+- Passwords requests no network access and exposes no AI tools. Use the launcher only to open the command. Enter secrets in the vault itself.
+
+Vault format 2 encrypts titles, categories and field values together with a random AES-256-GCM data key. Two independently encrypted copies of the key allow access with either credential. The Mastercode uses PBKDF2-HMAC-SHA256 with 600,000 iterations and a random 16-byte salt. The 32-byte random recovery token uses HKDF-SHA256. Every encryption uses a fresh random 12-byte IV. Passwords never saves the Mastercode, plaintext token or unencrypted keys.
+
+If you used an early build without recovery tokens, unlock with your original Mastercode to set up recovery. The existing record is replaced only after the token copy and save succeed.
+
+Passwords has not been independently audited. Encryption protects stored data. An unlocked vault depends on the integrity of Beam, its plugin bundle and your device. JavaScript cannot guarantee immediate erasure of memory. Use fictional data for evaluation.
+
+## Build and install
+
+From the repository root, run `pnpm build passwords`. In a compatible Beam build, open **Settings → Plugins → Install from File…** and select `plugins/passwords/passwords.beam-plugin`.
+
+For development, run `node --test plugins/passwords/passwords.test.mjs`. The worker requires Web Crypto and checks for Beam’s `maskedFields`, `sensitiveSession` and `temporaryClipboard` capabilities before collecting credentials.

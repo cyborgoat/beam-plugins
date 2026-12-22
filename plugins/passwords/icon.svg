@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="case" x2="0" y2="1">
+      <stop stop-color="#45464a"/><stop offset="1" stop-color="#19191b"/>
+    </linearGradient>
+    <linearGradient id="dial" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#cdced2"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="122" height="122" rx="30" fill="url(#case)" stroke="#636367" stroke-width="2"/>
+  <rect x="16" y="16" width="96" height="96" rx="19" fill="none" stroke="#a4a5a8" stroke-width="3"/>
+  <path d="M16 38v12m0 28v12" stroke="#e6e6e9" stroke-width="9" stroke-linecap="round"/>
+  <g transform="translate(67 64)" fill="none" stroke="url(#dial)" stroke-width="8">
+    <circle r="30"/>
+    <path d="M0-29V0l25 14M0 0l-25 14"/>
+    <circle r="7" fill="#272729" stroke-width="5"/>
+  </g>
+</svg>

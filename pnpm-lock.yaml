@@ -216,6 +216,8 @@ importers:
 
   plugins/color-picker: {}
 
+  plugins/passwords: {}
+
   plugins/quick-notes: {}
 
   plugins/snippets: {}

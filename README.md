@@ -79,11 +79,11 @@ For a larger working example, open a screenshot or follow the source links below
 
 ## Build and install a plugin
 
-The five catalog packages restarted at 0.0.1 with Beam 0.1.10. To replace a higher development version, install the downloaded file directly over it. Reconnect your notes folder if requested.
+[Passwords](plugins/passwords) requires **Beam 0.1.13 or later**. If you have a higher local development version, use **Install from File…** to replace it with the first public release. Keep the plugin’s saved data.
 
-| [![Color Picker](plugins/color-picker/icon.webp)](plugins/color-picker) | [![Quick Notes](plugins/quick-notes/icon.webp)](plugins/quick-notes) | [![Snippets](plugins/snippets/icon.webp)](plugins/snippets) | [![Todos](plugins/todo/icon.webp)](plugins/todo) | [![Units](plugins/unit-converter/icon.webp)](plugins/unit-converter) |
-| :---: | :---: | :---: | :---: | :---: |
-| [Color Picker](plugins/color-picker) | [Quick Notes](plugins/quick-notes) | [Snippets](plugins/snippets) | [Todos](plugins/todo) | [Units](plugins/unit-converter) |
+| [![Color Picker](plugins/color-picker/icon.webp)](plugins/color-picker) | [![Passwords](plugins/passwords/icon.webp)](plugins/passwords) | [![Quick Notes](plugins/quick-notes/icon.webp)](plugins/quick-notes) | [![Snippets](plugins/snippets/icon.webp)](plugins/snippets) | [![Todos](plugins/todo/icon.webp)](plugins/todo) | [![Units](plugins/unit-converter/icon.webp)](plugins/unit-converter) |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| [Color Picker](plugins/color-picker) | [Passwords](plugins/passwords) | [Quick Notes](plugins/quick-notes) | [Snippets](plugins/snippets) | [Todos](plugins/todo) | [Units](plugins/unit-converter) |
 
 ```sh
 git clone https://github.com/x21labs/beam-plugins.git

@@ -1,0 +1,26 @@
+{
+  "apiVersion": 1,
+  "id": "passwords",
+  "name": "Passwords",
+  "version": "0.0.1",
+  "description": "Manage logins, API keys, cards and notes in encrypted local vaults. Requires Beam 0.1.13 or later.",
+  "entry": "dist/index.js",
+  "icon": "database",
+  "iconFile": "icon.webp",
+  "showcase": "showcase.json",
+  "permissions": ["storage", "clipboard"],
+  "settingsAction": {
+    "commandId": "manage-vaults",
+    "label": "Manage Vaults",
+    "description": "Create, switch or delete a vault. Unlock a vault to reset it or change its Mastercode."
+  },
+  "commands": [{
+    "id": "open",
+    "name": "Passwords",
+    "alias": "pw",
+    "acceptsArgument": false,
+    "subtitle": "Unlock your private vault",
+    "label": "Open Vault",
+    "keywords": ["password", "vault", "login", "secret", "credentials", "wifi", "api key", "bank card"]
+  }]
+}
