@@ -55,6 +55,8 @@ With text in the search field, deletion edits the query. Use Actions to delete a
 
 ## Using Todos with AI Chat
 
+Type `@` in chat and choose **Todos** for a general request or **List todos**, **Add todo** or **Update todo** for a specific step. For example, select **Add todo** and type “Review the launch checklist on Friday.” Beam still shows you the proposed change before saving.
+
 Enable **Allow agent tool calls** and **Todos** under **Settings → AI → Tools**. Choose **Ask AI** or press ⌘J / Ctrl+J in Todos. Esc collapses the panel and keeps your chat available in this session. Try “Create a Launch list and add two tasks for Friday, draft release notes and test the installer.”
 
 Search, read, create, edit, move, complete, reopen or delete tasks. You can also create, rename and delete lists or change the default. The model can receive saved task details, including private notes. If an approved edit changes a task you’re editing, use **Save a Copy** to keep your draft. Expand proposed edits to review them and uncheck any you want to skip. Deletions require separate confirmation. Removing a list moves its tasks to the default list. Set a different default before deleting the current one.
