@@ -12,7 +12,7 @@ type Legacy = Sealed & { version: 1; salt: string };
 type Header = { version: 2; salt: string; master: Sealed; recovery: Sealed };
 type Envelope = Header & Sealed;
 export type Vault = { key: CryptoKey; items: Item[]; stored: string };
-export type Pending = { vault: Vault; token: Uint8Array; previous: string | null };
+export type Pending = { vault: Vault; token: Uint8Array; previous: string | null; copied: boolean };
 
 export class VaultFull extends Error {}
 export class VaultChanged extends Error {}
@@ -139,7 +139,7 @@ export async function prepare(master: string, previous: string | null = null, it
       recovery: await seal(await recoveryKey(token), raw, recoveryContext),
     };
     const vault = await build(await dataKey(raw), header, items);
-    return { vault, token, previous };
+    return { vault, token, previous, copied: false };
   } catch (error) {
     token.fill(0);
     throw error;
@@ -210,19 +210,21 @@ async function commit(storage: VaultSlot, previous: string | null, next: Vault) 
   return next;
 }
 
-export async function finish(storage: VaultSlot, pending: Pending, copy: (text: string) => Promise<void>) {
-  // Claim the only copy before yielding. Only a failed copy may be retried.
-  const token = pending.token;
-  if (!token.length) throw Error("Already copied");
+export async function copyToken(pending: Pending, copy: (text: string) => Promise<void>) {
+  if (!pending.token.length) throw Error("Recovery setup has ended");
+  await copy(tokenText(pending.token));
+  pending.copied = true;
+}
+
+export function discardToken(pending: Pending) {
+  pending.token.fill(0);
   pending.token = new Uint8Array();
-  try {
-    await checkStored(storage, pending.previous);
-    await copy(tokenText(token));
-  } catch (error) {
-    pending.token = token;
-    throw error;
-  }
-  token.fill(0);
+}
+
+export async function finish(storage: VaultSlot, pending: Pending) {
+  if (!pending.copied || !pending.token.length) throw Error("Recovery setup is not ready");
+  // Consume the pending setup before yielding so it cannot be committed twice.
+  discardToken(pending);
   return commit(storage, pending.previous, pending.vault);
 }
 

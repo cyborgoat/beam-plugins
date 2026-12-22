@@ -4,7 +4,7 @@ import { validMessage } from "@x21labs/beam-plugin-sdk";
 import { command } from "./src/command.ts";
 import { slot, personal } from "./src/directory.ts";
 import { fields, kinds } from "./src/items.ts";
-import { finish, prepare, recover, save, unlock, VaultFull, VaultChanged } from "./src/vault.ts";
+import { copyToken, finish, prepare, recover, save, unlock, VaultFull, VaultChanged } from "./src/vault.ts";
 
 const master = "fictional passphrase for tests";
 const capabilities = ["maskedFields", "temporaryClipboard", "sensitiveSession", "compactViews"];
@@ -55,6 +55,17 @@ function fixture() {
   };
 }
 
+async function copyAndContinue(f, confirmed) {
+  await f.action("copy-token");
+  return f.action("finish-token", undefined, confirmed);
+}
+
+async function seedVault(f, items = []) {
+  const pending = await prepare(master, null, items);
+  await copyToken(pending, f.ctx.copyText);
+  return finish(f.legacy, pending);
+}
+
 test("unsupported hosts and unreadable storage fail closed", async () => {
   const f = fixture();
   f.ctx.capabilities = [];
@@ -77,7 +88,7 @@ test("setup, manual lock, failed unlock and changing Mastercode", async () => {
   assert.ok((await f.submit("create", { master, confirm: "different" })).errors);
   assert.equal(f.data.writes, 0);
   await f.submit("create", { master, confirm: master });
-  await f.action("copy-token");
+  await copyAndContinue(f);
   const stored = f.data.raw;
   assert.equal((await f.action("lock")).submitActionId, "unlock");
   assert.ok((await f.submit("unlock", { master: "incorrect" })).errors);
@@ -96,14 +107,14 @@ test("setup, manual lock, failed unlock and changing Mastercode", async () => {
   assert.equal(JSON.parse(stored).recovery.ciphertext, JSON.parse(f.data.raw).recovery.ciphertext);
   await f.action("lock");
   await f.action("forgot");
-  assert.equal((await f.submit("reset", { token: f.data.copies[0], master, confirm: master })).primaryAction.id, "copy-token");
+  assert.equal((await f.submit("reset", { token: f.data.copies[0], master, confirm: master })).primaryAction.id, "finish-token");
 });
 
 test("all item types, protected fields, favorites, search, editing and confirmed deletion", async t => {
   const f = fixture();
   await f.start();
   await f.submit("create", { master, confirm: master });
-  await f.action("copy-token");
+  await copyAndContinue(f);
   t.mock.timers.enable({ apis: ["setTimeout"] });
   for (const kind of kinds) {
     await f.action("new");
@@ -156,7 +167,7 @@ test("all item types, protected fields, favorites, search, editing and confirmed
 
 test("tamper detection, fresh IVs, storage limit, stale vault and failed writes", async () => {
   const f = fixture();
-  const first = await finish(f.legacy, await prepare(master), f.ctx.copyText);
+  const first = await seedVault(f);
   const second = await save(f.legacy, first, []);
   assert.equal(second.key.extractable, false);
   const envelope = JSON.parse(second.stored);
@@ -187,14 +198,14 @@ test("tamper detection, fresh IVs, storage limit, stale vault and failed writes"
   assert.equal((await unlock(f.data.raw, master)).items[0].values.body, "Unsaved");
 });
 
-test("eight characters, one successful copy, no later access or regeneration", async () => {
+test("eight characters, repeatable copies until Next, no later access or regeneration", async () => {
   const f = fixture();
   await f.start();
   const seven = "1234567";
   assert.ok((await f.submit("create", { master: seven, confirm: seven })).errors);
   const eight = "1234567🌱";
   const prompt = await f.submit("create", { master: eight, confirm: eight });
-  assert.equal(prompt.primaryAction.id, "copy-token");
+  assert.equal(prompt.primaryAction.id, "finish-token");
   assert.equal(f.data.writes, 0);
   const bytes = f.state().pending.token;
   f.data.copyFail = true;
@@ -203,7 +214,14 @@ test("eight characters, one successful copy, no later access or regeneration", a
   assert.deepEqual(retry.metadata, prompt.metadata);
   assert.equal(f.data.raw, null);
   f.data.copyFail = false;
-  const list = await f.action("copy-token");
+  assert.match((await f.action("finish-token")).body, /Copy the recovery token/);
+  const copied = await f.action("copy-token");
+  assert.equal(copied.primaryAction.label, "Next");
+  assert.equal(copied.actions.find(a => a.id === "copy-token").keybinding, "mod+KeyC");
+  assert.deepEqual((await f.action("copy-token")).metadata, prompt.metadata);
+  assert.deepEqual(f.data.copies, [prompt.metadata[0].value, prompt.metadata[0].value]);
+  assert.equal(f.data.writes, 0);
+  const list = await f.action("finish-token");
   assert.equal(list.kind, "list");
   assert.ok(bytes.every(byte => byte === 0));
   const token = f.data.copies[0];
@@ -213,7 +231,7 @@ test("eight characters, one successful copy, no later access or regeneration", a
   await f.action("copy-token");
   const reopened = await f.submit("unlock", { master: eight });
   assert.equal(reopened.kind, "list");
-  assert.equal(f.data.copies.length, 1);
+  assert.equal(f.data.copies.length, 2);
   assert.equal(f.data.writes, 1);
   assert.equal(prompt.metadata[0].label, "Recovery token");
   assert.equal(prompt.metadata[0].value, token);
@@ -224,11 +242,14 @@ test("eight characters, one successful copy, no later access or regeneration", a
   assert.ok(!JSON.stringify([list, locked, reopened]).includes("copy-token"));
 });
 
-test("overlapping copy requests can only issue one token", async () => {
+test("only a copied token can be committed, and only once", async () => {
   const f = fixture();
   const pending = await prepare(master);
-  const copy = () => finish(f.legacy, pending, f.ctx.copyText);
-  const results = await Promise.allSettled([copy(), copy()]);
+  const commit = () => finish(f.legacy, pending);
+  await assert.rejects(commit());
+  await copyToken(pending, f.ctx.copyText);
+  const results = await Promise.allSettled([commit(), commit()]);
+  await assert.rejects(copyToken(pending, f.ctx.copyText));
   assert.deepEqual(results.map(result => result.status), ["fulfilled", "rejected"]);
   assert.equal(f.data.copies.length, 1);
   assert.equal(f.data.writes, 1);
@@ -238,7 +259,7 @@ test("reset preserves items, rejects invalid credentials, rotates both credentia
   const f = fixture();
   await f.start();
   await f.submit("create", { master, confirm: master });
-  await f.action("copy-token");
+  await copyAndContinue(f);
   await f.action("new");
   await f.action("choose", "note");
   await f.change("title", "Note");
@@ -259,7 +280,7 @@ test("reset preserves items, rejects invalid credentials, rotates both credentia
     assert.ok(!JSON.stringify(result).includes(token));
   }
   const pending = await f.submit("reset", values);
-  assert.equal(pending.primaryAction.id, "copy-token");
+  assert.equal(pending.primaryAction.id, "finish-token");
   assert.ok(!JSON.stringify(pending).includes("Preserve this"));
   const bytes = f.state().pending.token;
   assert.equal((await f.send({ type: "pop" })).submitActionId, "unlock");
@@ -268,7 +289,7 @@ test("reset preserves items, rejects invalid credentials, rotates both credentia
   assert.equal(f.data.copies.length, 1);
   await f.action("forgot");
   const newToken = await f.submit("reset", values);
-  const afterReset = await f.action("copy-token");
+  const afterReset = await copyAndContinue(f);
   assert.equal(afterReset.kind, "list");
   const replacement = f.data.copies[1];
   assert.equal(newToken.metadata[0].value, replacement);
@@ -279,19 +300,19 @@ test("reset preserves items, rejects invalid credentials, rotates both credentia
   await assert.rejects(recover(f.data.raw, token, master));
   await f.start();
   await f.action("forgot");
-  assert.equal((await f.submit("reset", { token: replacement, master, confirm: master })).primaryAction.id, "copy-token");
+  assert.equal((await f.submit("reset", { token: replacement, master, confirm: master })).primaryAction.id, "finish-token");
   assert.ok(!JSON.stringify([f.data.raw, f.data.messages, f.view()]).includes(replacement));
 });
 
 test("a failed reset write discards the copied token and leaves both old credentials valid", async () => {
   const f = fixture();
-  const vault = await finish(f.legacy, await prepare(master), f.ctx.copyText);
+  const vault = await seedVault(f);
   await f.start();
   await f.action("forgot");
   const reset = { token: f.data.copies[0], master: "new-code", confirm: "new-code" };
   await f.submit("reset", reset);
   f.data.fail = true;
-  assert.match((await f.action("copy-token")).body, /Discard/);
+  assert.match((await copyAndContinue(f)).body, /Discard/);
   await f.action("copy-token");
   assert.equal(f.data.copies.length, 2);
   assert.equal(f.data.raw, vault.stored);
@@ -301,12 +322,12 @@ test("a failed reset write discards the copied token and leaves both old credent
   await f.start();
   await f.action("forgot");
   await f.submit("reset", reset);
-  await f.action("copy-token");
+  await copyAndContinue(f);
   assert.notEqual(f.data.copies[2], f.data.copies[1]);
   await assert.rejects(recover(f.data.raw, f.data.copies[1], master));
 });
 
-test("version 1 migrates in place only after unlock and copy", async () => {
+test("version 1 migrates in place only after unlock, copy and Next", async () => {
   const f = fixture();
   // Fictional fixture encrypted independently using the original pre-release vault format.
   const legacy = JSON.stringify({ version: 1, salt: "9zvz+Zbna1+YTr4INlhNDw==", iv: "OrXgyELoSt/M0zc5",
@@ -314,11 +335,11 @@ test("version 1 migrates in place only after unlock and copy", async () => {
   f.data.raw = legacy;
   assert.ok(!(await f.start()).toolbar.some(a => a.id === "forgot"));
   assert.ok((await f.submit("unlock", { master: "wrong" })).errors);
-  assert.equal((await f.submit("unlock", { master })).primaryAction.id, "copy-token");
+  assert.equal((await f.submit("unlock", { master })).primaryAction.id, "finish-token");
   await f.action("cancel");
   assert.equal(f.data.raw, legacy);
   const migration = await f.submit("unlock", { master });
-  await f.action("copy-token");
+  await copyAndContinue(f);
   assert.equal(migration.metadata[0].value, f.data.copies[0]);
   assert.equal(JSON.parse(f.data.raw).version, 2);
   assert.deepEqual((await unlock(f.data.raw, master)).items, [
@@ -335,7 +356,7 @@ test("hosts with protected forms can use the standard layouts without compactVie
   assert.equal((await f.start()).composition, undefined);
   const token = await f.submit("create", { master, confirm: master });
   assert.ok(token.metadata[0].value);
-  await f.action("copy-token");
+  await copyAndContinue(f);
   assert.equal((await f.action("new")).kind, "list");
   assert.equal((await f.action("choose", "login")).composition, undefined);
   await f.change("title", "Test");
@@ -348,7 +369,7 @@ async function vaultWithNote() {
   const f = fixture();
   const note = { kind: "note", id: "n", title: "Original note", favorite: true, createdAt: 1, updatedAt: 1,
     values: { body: "Original content" } };
-  await finish(f.legacy, await prepare(master, null, [note]), f.ctx.copyText);
+  await seedVault(f, [note]);
   await f.start();
   return f;
 }
@@ -375,25 +396,29 @@ test("vault settings require reauthentication, confirmation and one successful t
   assert.ok((await f.submit("wipe", { ...values, current: "wrong" })).errors.current);
   const pending = await f.submit("wipe", values);
   const token = pending.metadata[0].value;
-  assert.ok(pending.primaryAction.confirmation);
-  assert.deepEqual(pending.metadata[0].actions[0], pending.primaryAction);
+  assert.equal(pending.metadata[0].actions[0].confirmation, undefined);
   assert.notEqual(token, oldToken);
   assert.doesNotMatch(JSON.stringify(pending), /Original|next code/);
-  await f.action("copy-token");
+  await f.action("finish-token", undefined, true);
   assert.equal(f.data.copies.length, 1);
   f.data.copyFail = true;
-  const retry = await f.action("copy-token", undefined, true);
+  const retry = await f.action("copy-token");
   assert.equal(retry.metadata[0].value, token);
   assert.equal(f.data.raw, original);
   f.data.copyFail = false;
   const bytes = f.state().pending.token;
-  const empty = await f.action("copy-token", undefined, true);
+  const copied = await f.action("copy-token");
+  assert.ok(copied.primaryAction.confirmation);
+  await f.action("copy-token");
+  await f.action("finish-token");
+  assert.equal(f.data.raw, original);
+  const empty = await f.action("finish-token", undefined, true);
   assert.equal(empty.sections.length, 0);
   assert.equal(empty.searchValue, "");
   assert.ok(bytes.every(byte => byte === 0));
   assert.ok(!JSON.stringify(empty).includes(token));
   await f.action("copy-token", undefined, true);
-  assert.deepEqual(f.data.copies, [oldToken, token]);
+  assert.deepEqual(f.data.copies, [oldToken, token, token]);
   assert.equal(f.data.writes, 2);
   assert.deepEqual((await unlock(f.data.raw, values.master)).items, []);
   assert.deepEqual((await recover(f.data.raw, token, master)).vault.items, []);
@@ -412,12 +437,13 @@ test("canceling a wipe or failing to store it preserves the original vault and c
     const pending = await f.submit("wipe", values);
     const bytes = f.state().pending.token;
     if (cancel) {
+      await f.action("copy-token");
       const locked = await f.action("cancel");
       assert.equal(locked.toolbar[0].id, "forgot");
-      assert.equal(f.data.copies.length, 1);
+      assert.equal(f.data.copies.length, 2);
     } else {
       f.data.fail = true;
-      assert.match((await f.action("copy-token", undefined, true)).body, /Discard/);
+      assert.match((await copyAndContinue(f, true)).body, /Discard/);
     }
     assert.ok(bytes.every(byte => byte === 0));
     assert.equal(f.data.raw, original);
@@ -449,7 +475,7 @@ test("existing Personal stays intact while creating, editing, switching, recover
   await f.change("name", "Work");
   const prompt = await f.submit("create", values);
   assert.equal(prompt.subtitle, "Work");
-  const empty = await f.action("copy-token");
+  const empty = await copyAndContinue(f);
   assert.equal(empty.sections.length, 0);
   assert.equal(f.data.records.size, 2);
   const token = f.data.copies[1];
@@ -478,12 +504,12 @@ test("existing Personal stays intact while creating, editing, switching, recover
   const replacement = { master: "replacement", confirm: "replacement" };
   assert.ok((await f.submit("reset", { ...replacement, token: personalToken })).errors.token);
   await f.submit("reset", { ...replacement, token });
-  const recovered = await f.action("copy-token");
+  const recovered = await copyAndContinue(f);
   assert.equal(recovered.sections[0].items[0].title, "Work note");
   await f.action("settings");
   await f.action("wipe");
   await f.submit("wipe", { current: replacement.master, ...values });
-  assert.equal((await f.action("copy-token", undefined, true)).sections.length, 0);
+  assert.equal((await copyAndContinue(f, true)).sections.length, 0);
   assert.equal(f.data.records.get(personal.key), original);
   assert.equal((await recover(original, personalToken, master)).vault.items[0].title, "Original note");
 });
@@ -494,7 +520,7 @@ test("deletion needs confirmation and a valid credential for exactly the selecte
   await f.action("create-vault");
   await f.change("name", "Office");
   await f.submit("create", { master: "office code", confirm: "office code" });
-  await f.action("copy-token");
+  await copyAndContinue(f);
   f.ctx.commandId = "manage-vaults";
   const manager = await f.start();
   assert.ok(manager.toolbar.some(a => a.id === "delete-vault"));

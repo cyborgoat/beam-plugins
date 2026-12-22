@@ -138,31 +138,35 @@ export function gate(mode: Gate, compact: boolean, error?: FormError, options: {
 }
 
 export type TokenMode = "create" | "migrate" | "reset" | "wipe";
-export function tokenPrompt(mode: TokenMode, name: string, token: string, compact: boolean, error?: string): Detail {
+export function tokenPrompt(mode: TokenMode, name: string, token: string, compact: boolean, copied: boolean, error?: string): Detail {
   const intro = {
     create: "Keep this token to reset a forgotten Mastercode.",
     migrate: "Set up recovery for your existing vault. Your items will stay intact.",
-    reset: "Saving this token replaces your old token and Mastercode.",
-    wipe: "Confirming the copy permanently deletes all items and replaces your old token.",
+    reset: "Continuing replaces your old token and Mastercode.",
+    wipe: "Confirming the reset deletes every item and replaces your old token.",
   }[mode];
   const copy: ActionItem = { id: "copy-token", label: "Copy Recovery Token", icon: "copy", keybinding: shortcuts.copy };
-  if (mode === "wipe") {
-    copy.label = "Copy Token and Reset Vault";
-    copy.style = "destructive";
-    copy.confirmation = {
+  const next: ActionItem = { id: "finish-token", label: "Next" };
+  if (mode === "wipe" && copied) {
+    next.label = "Reset Vault…";
+    next.style = "destructive";
+    next.confirmation = {
       title: `Permanently reset “${name}”?`,
-      description: "This copies the new token, deletes every item and invalidates the old token. You can’t undo this.",
-      confirmLabel: "Copy and Reset Vault",
+      description: "This deletes every item and invalidates the old token. You can’t undo this.",
+      confirmLabel: "Reset Vault",
     };
   }
+  const instruction = copied
+    ? "Token copied. Paste it somewhere safe within 30 seconds. You can copy it again until you leave this screen."
+    : (compact ? "Copy the token" : "Choose Actions → Copy Recovery Token") +
+      " and save it outside Beam. You won’t see it again after this step.";
   const field = { label: "Recovery token", value: token, monospace: true, actions: compact ? [copy] : undefined };
   return {
     kind: "detail", subtitle: name, title: mode === "wipe" ? "Save Your New Recovery Token" : "Save Your Recovery Token", navigationKey: "token",
     composition: compact ? { kind: "centered", icon: "key" } : undefined,
     metadata: [field], metadataStyle: "inline", bodyFormat: "text",
-    body: (error ? error + "\n\n" : "") + intro +
-      " You can copy it only once. Paste it somewhere safe outside Beam within 30 seconds.",
-    primaryAction: copy, actions: [{ id: "cancel", label: "Cancel" }, lock],
+    body: (error ? error + "\n\n" : "") + intro + " " + instruction,
+    primaryAction: next, actions: [copy, { id: "cancel", label: "Cancel" }, lock],
   };
 }
 

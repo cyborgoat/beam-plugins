@@ -1,7 +1,7 @@
 import { defineCommand, type CommandContext, type PluginEvent, type PluginView } from "@x21labs/beam-plugin-sdk";
 import { fields, isKind, kinds, valueOf, type Item } from "./items.ts";
 import { directory, nameError, newVault, slot, type VaultRef } from "./directory.ts";
-import { changeMaster, deleteVault, finish, InvalidMaster, load, prepare, prepareWipe, recover, save, tokenText, unlock,
+import { changeMaster, copyToken, deleteVault, discardToken, finish, InvalidMaster, load, prepare, prepareWipe, recover, save, tokenText, unlock,
   VaultChanged, VaultFull, type Pending, type Vault } from "./vault.ts";
 import { chooser, detail, editor, deletionForm, gate, list, minimumLength, tokenPrompt, vaultSettings, wipeForm,
   type Feedback, type FormError, type TokenMode } from "./views.ts";
@@ -78,7 +78,7 @@ function navigate(state: Open, screen: Screen) {
 
 function view(state: State, compact: boolean): PluginView {
   if ("blocked" in state) return { kind: "detail", title: "Passwords", metadata: [], body: state.blocked };
-  if ("pending" in state) return tokenPrompt(state.mode, state.ref.name, tokenText(state.pending.token), compact, state.error);
+  if ("pending" in state) return tokenPrompt(state.mode, state.ref.name, tokenText(state.pending.token), compact, state.pending.copied, state.error);
   if ("stored" in state) {
     const mode = gateMode(state);
     const form = mode === "delete" ? deletionForm(state.ref!, state.recoverable, compact, state.error)
@@ -161,27 +161,38 @@ async function enter(state: Locked, event: Submit, ctx: CommandContext): Promise
 async function issue(state: Issuing, event: PluginEvent, ctx: CommandContext): Promise<State | void> {
   const { pending, mode } = state;
   if (event.type === "pop" || (event.type === "action" && ["cancel", "lock"].includes(event.actionId))) {
-    pending.token.fill(0);
+    discardToken(pending);
     return locked(ctx, mode === "create" ? state.backId : state.ref.id, state.manage);
   }
-  if (event.type !== "action" || event.actionId !== "copy-token") return;
+  if (event.type !== "action") return;
+  if (event.actionId === "copy-token") {
+    try {
+      await copyToken(pending, text => ctx.copyText(text));
+      state.error = undefined;
+      void ctx.showToast("Token copied · Paste within 30s").catch(() => {});
+    } catch {
+      state.error = "Could not copy the token. Try again or cancel.";
+    }
+    return;
+  }
+  if (event.actionId !== "finish-token") return;
+  if (!pending.copied) {
+    state.error = "Copy the recovery token before continuing.";
+    return;
+  }
   if (mode === "wipe" && event.confirmed !== true) return;
   let vault: Vault;
   try {
     if (mode === "create" && nameError(state.ref.name, await directory(ctx.storage))) {
-      pending.token.fill(0);
+      discardToken(pending);
       return { blocked: "This name is already in use. Reopen Passwords and choose another name." };
     }
-    vault = await finish(slot(ctx.storage, state.ref), pending, text => ctx.copyText(text));
-  } catch (reason) {
-    if (pending.token.length && !(reason instanceof VaultChanged)) {
-      state.error = "Could not complete the copy. Try again or cancel.";
-      return;
-    }
-    pending.token.fill(0);
+    vault = await finish(slot(ctx.storage, state.ref), pending);
+  } catch {
+    discardToken(pending);
     return { blocked: "Could not finish saving. Discard any newly copied token and reopen Passwords to try again." };
   }
-  void ctx.showToast(mode === "wipe" ? "Vault reset · Paste token within 30s" : "Token copied · Paste within 30s").catch(() => {});
+  if (mode === "wipe") void ctx.showToast("Vault reset").catch(() => {});
   return opened(vault, state.ref, state.manage && mode !== "create");
 }
 

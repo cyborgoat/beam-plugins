@@ -7,6 +7,6 @@
     { "label": "Browse the vault", "file": "list.webp", "alt": "A split vault with favorites on the left and copy, reveal, favorite and edit controls on the right" },
     { "label": "Edit a login", "file": "editor.webp", "alt": "Login editor with a masked password, a favorite star and collapsed notes" },
     { "label": "Unlock Passwords", "file": "unlock.webp", "alt": "Vault selector and Mastercode field with separate actions for recovery and creating another vault" },
-    { "label": "Set up recovery", "file": "token.webp", "alt": "A fictional recovery token displayed above the one-time copy instructions" }
+    { "label": "Set up recovery", "file": "token.webp", "alt": "A fictional recovery token with a copy button and a separate Next step" }
   ]
 }

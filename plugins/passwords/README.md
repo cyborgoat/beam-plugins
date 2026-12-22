@@ -8,11 +8,11 @@ Choose **Create New Vault**, enter a unique name and confirm a Mastercode of at 
 
 ## Save your recovery token
 
-The **Save Your Recovery Token** screen shows the full token during setup, Mastercode recovery and a full vault reset. Keep your screen private. Choose **Copy Recovery Token** to finish, wait for confirmation, then paste the token somewhere safe outside Beam within 30 seconds. Save the vault name with its token. Anyone with the token and access to the vault can reset its Mastercode or delete it.
+The **Save Your Recovery Token** screen shows the full token during setup, Mastercode recovery and a full vault reset. Keep your screen private. Use the copy icon or **Cmd/Ctrl + C** and paste the token somewhere safe outside Beam within 30 seconds. Save the vault name with its token. Anyone with the token and access to the vault can reset its Mastercode or delete it.
 
-**You can copy the token only once.** Passwords cannot show it later or issue a replacement on demand. If copying fails, retry. If saving fails after copying, discard that new token and reopen Passwords.
+**You can copy the same token as often as you need on this screen.** After at least one successful copy, choose **Next** to finish setup or recovery. Passwords cannot show the token later or issue a replacement on demand. If you cancel or saving fails, discard the new token.
 
-On the unlock screen, select the vault, choose **Forgot Mastercode?** and paste your saved token. Enter and confirm a new Mastercode, then copy the replacement token to finish. Your items stay intact. The previous token and Mastercode stop working when the reset is saved. Canceling before copying leaves them unchanged.
+On the unlock screen, select the vault, choose **Forgot Mastercode?** and paste your saved token. Enter and confirm a new Mastercode, copy the replacement token and choose **Next**. Your items stay intact. The previous token and Mastercode stop working when the reset is saved. Canceling before **Next** leaves them unchanged.
 
 Changing your Mastercode from the unlocked vault keeps the same recovery token. Losing both credentials makes the vault inaccessible. A token cannot restore a deleted vault. There is no sync or backup feature.
 
@@ -25,7 +25,7 @@ Open **Beam Settings → Plugins → Passwords → Settings → Manage Vaults** 
 - **Switch Vault** locks the current vault. Select another name and enter its Mastercode. The previous search, selection and visible secrets are cleared.
 - **Create New Vault** starts an independent empty vault. No credentials for the other vaults are required.
 - **Change Mastercode** keeps the selected vault’s items and recovery token.
-- **Reset Vault** permanently removes the selected vault’s items and replaces its Mastercode and token. Unlock the vault, open the gear beside **New Item** and choose **Reset**. Check the name and item count, enter the current Mastercode, then enter and confirm a new one. Copy the new token and confirm the reset. Canceling before copying leaves the original vault unchanged.
+- **Reset Vault** permanently removes the selected vault’s items and replaces its Mastercode and token. Unlock the vault, open the gear beside **New Item** and choose **Reset**. Check the name and item count, enter the current Mastercode, then enter and confirm a new one. Copy the new token, choose **Reset Vault…** and confirm the reset. Canceling before confirmation leaves the original vault unchanged, even after copying.
 - **Delete Vault** permanently removes the selected vault. Enter its Mastercode **or** recovery token and confirm the vault name in the dialog. Deletion cannot be undone. Other vaults stay intact. After deleting the last vault, you can create another one.
 
 Beam’s **Reset to Defaults** only resets plugin settings and aliases. Removing all plugin data through Beam or deleting it outside the app can erase every vault. Vault credentials do not protect against removal of the underlying storage.
@@ -62,7 +62,7 @@ Hiding Beam, leaving Passwords or going five minutes without interacting with Be
 
 Vault format 2 encrypts titles, categories and field values together with a random AES-256-GCM data key. Two independently encrypted copies of the key allow access with either credential. The Mastercode uses PBKDF2-HMAC-SHA256 with 600,000 iterations and a random 16-byte salt. The 32-byte random recovery token uses HKDF-SHA256. Every encryption uses a fresh random 12-byte IV. Passwords never saves the Mastercode, plaintext token or unencrypted keys.
 
-If you used an early build without recovery tokens, unlock with your original Mastercode to set up recovery. The existing record is replaced only after the token copy and save succeed.
+If you used an early build without recovery tokens, unlock with your original Mastercode to set up recovery. The existing record is replaced only after you copy the token and choose **Next**.
 
 Passwords has not been independently audited. Encryption protects stored data. An unlocked vault depends on the integrity of Beam, its plugin bundle and your device. JavaScript cannot guarantee immediate erasure of memory. Use fictional data for evaluation.
 
