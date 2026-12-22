@@ -50,9 +50,9 @@ Use the star or pencil in the preview to favorite or edit the selected item. Eac
 | Cmd/Ctrl + L | Lock the vault |
 | Esc | Go back or leave the command |
 
-Keep Beam visible while you copy a username, switch apps to paste it, then return for the password. The same item stays selected. Anyone who can see your screen can still see the displayed fields.
+If you see a padlock beside **Actions**, click it to **Keep on screen**. Copy a username, switch apps to paste it, then return for the password. The same item stays selected, and displayed fields remain visible to anyone who can see your screen. Click the padlock again for **Hide when unfocused**. Beam remembers your choice for Passwords.
 
-Hiding Beam, leaving Passwords or going five minutes without interacting with Beam locks the vault and discards unsaved changes. Use **Cmd/Ctrl + L** to lock immediately.
+The padlock controls window visibility. Press **Cmd/Ctrl + L** to lock the vault immediately. Hiding Beam, leaving Passwords or going five minutes without interacting with Beam locks the vault and discards unsaved changes. On builds with the padlock, reopening Beam after hiding Passwords brings you back to the unlock screen.
 
 ## Storage and permissions
 
