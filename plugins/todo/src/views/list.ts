@@ -81,7 +81,7 @@ function matchesFilter(todo: TodoItem, state: TodoState, showCompleted: boolean,
   const query = state.search.trim().toLowerCase();
   if (!query) return true;
   if (query.startsWith("#") && hasTag(todo, query.slice(1))) return true;
-  const text = [todo.title, todo.notes, names.get(todo.listId), ...todo.tags].join(" ").toLowerCase();
+  const text = [todo.title, todo.notes, ...todo.subtasks.map(step => step.title), names.get(todo.listId), ...todo.tags].join(" ").toLowerCase();
   return query.split(/\s+/).every(term =>
     term.startsWith("#") && term.length > 1 ? hasTag(todo, term.slice(1)) : text.includes(term));
 }
@@ -129,6 +129,14 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView {
       subtitle: heading.subtitle,
       items: items.map((todo): ListItem => {
         const accessories: ListAccessory[] = [];
+        if (todo.subtasks.length) accessories.push({
+          icon: "check-square", text: todo.subtasks.filter(s => s.completed).length + "/" + todo.subtasks.length,
+          tooltip: "Subtasks", color: "muted",
+        });
+        if (!todo.completed && todo.repeat !== "never")
+          accessories.push({ icon: "repeat", tooltip: "Repeats " + todo.repeat, color: "muted" });
+        if (!todo.completed && todo.reminder)
+          accessories.push({ icon: "bell", tooltip: todo.reminder.replace("T", " "), color: "muted" });
         if (todo.priority !== "none" && !todo.completed && !state.filter.startsWith("priority:")) {
           accessories.push({
             text: PRIORITY_LABEL[todo.priority],

@@ -1,8 +1,19 @@
-import { parseTags, type RenderContext, type SemanticColor } from "@x21labs/beam-plugin-sdk";
+import { parseTags, type ChecklistItem, type RenderContext, type SemanticColor } from "@x21labs/beam-plugin-sdk";
 
 export type Priority = "none" | "low" | "medium" | "high";
 
-export interface TodoItem {
+export const repeats = ["never", "daily", "weekdays", "weekly", "monthly", "yearly"] as const;
+export type Repeat = typeof repeats[number];
+
+interface TaskDetails {
+  repeat: Repeat;
+  reminder: string;
+  subtasks: ChecklistItem[];
+}
+
+export interface TodoItem extends TaskDetails {
+  // Keep the original day across short months and non-leap years.
+  anchorDate?: string;
   id: string;
   title: string;
   notes: string;
@@ -16,7 +27,7 @@ export interface TodoItem {
   updatedAt: number;
 }
 
-export interface TodoDraft {
+export interface TodoDraft extends TaskDetails {
   editingId: string | null;
   conflict?: boolean;
   tags: string;
@@ -31,7 +42,8 @@ export interface TodoDraft {
 export function isDraftDirty(state: TodoState, draft: TodoDraft) {
   const initial = state.initialDraft;
   return !!draft.conflict || (!!initial && (
-    (["title", "notes", "priority", "dueDate", "listId"] as const).some(key => initial[key] !== draft[key]) ||
+    (["title", "notes", "priority", "dueDate", "listId", "repeat", "reminder"] as const).some(key => initial[key] !== draft[key]) ||
+    JSON.stringify(initial.subtasks) !== JSON.stringify(draft.subtasks) ||
     parseTags(initial.tags).join(",") !== parseTags(draft.tags).join(",")
   ));
 }
@@ -241,6 +253,7 @@ export function createDraft(
 ): TodoDraft {
   return {
     editingId: null,
+    repeat: "never", reminder: "", subtasks: [],
     title: initialTitle,
     tags: tag ? tag + "," : "",
     notes: "",
@@ -253,6 +266,6 @@ export function createDraft(
   };
 }
 
-export function editDraft({ id, title, notes, tags, priority, dueDate, listId }: TodoItem): TodoDraft {
-  return { editingId: id, title, notes, tags: tags.length ? tags.join(",") + "," : "", priority, dueDate, listId, errors: {} };
+export function editDraft({ id, title, notes, tags, priority, dueDate, listId, repeat, reminder, subtasks }: TodoItem): TodoDraft {
+  return { editingId: id, title, notes, tags: tags.length ? tags.join(",") + "," : "", priority, dueDate, listId, repeat, reminder, subtasks, errors: {} };
 }

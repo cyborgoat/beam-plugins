@@ -27,7 +27,13 @@ export const manageListsAction: ActionItem = {
 };
 
 export function taskActions(todo: TodoItem, toggleFirst: boolean) {
+  const remaining = todo.subtasks.filter(step => !step.completed).length;
   const toggle: ActionItem = {
+    confirmation: !todo.completed && remaining ? {
+      title: "Complete “" + todo.title + "”?",
+      description: "This also completes " + remaining + " unfinished subtask" + (remaining === 1 ? "." : "s."),
+      confirmLabel: "Complete All",
+    } : undefined,
     id: "todo.toggle",
     label: todo.completed ? "Mark as Incomplete" : "Mark as Completed",
     icon: "check-square",
@@ -50,7 +56,7 @@ export function taskActions(todo: TodoItem, toggleFirst: boolean) {
     keybinding: shortcuts.delete,
     confirmation: {
       title: `Delete “${todo.title}”?`,
-      description: "This permanently removes the task from your lists.",
+      description: todo.repeat !== "never" ? "This deletes the task and stops future occurrences. Completed tasks stay in history." : "This permanently removes the task from your lists.",
       confirmLabel: "Delete Task",
     },
     payload: { id: todo.id },
@@ -96,7 +102,7 @@ export function taskActions(todo: TodoItem, toggleFirst: boolean) {
       payload: { id: todo.id, dueDate: addDaysIso(7) },
     },
   );
-  if (todo.dueDate) {
+  if (todo.dueDate && todo.repeat === "never") {
     actions.push({
       id: "todo.set_due",
       label: "Clear Due Date",

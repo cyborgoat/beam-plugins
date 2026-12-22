@@ -1,4 +1,5 @@
-import { parseTags, type CommandContext } from "@x21labs/beam-plugin-sdk";
+import { parseChecklist, withReminders, parseTags, type CommandContext } from "@x21labs/beam-plugin-sdk";
+import { scheduleErrors, validDate } from "./schedule.ts";
 import { DEFAULT_LISTS, newId, type TodoData, type TodoItem, type TodoList } from "./model.ts";
 
 export const STORAGE_KEY = "todos:v2";
@@ -9,13 +10,22 @@ function readTasks(items: unknown, resolveList: (raw: Record<string, unknown>) =
     if (!item || typeof item.id !== "string" || typeof item.title !== "string") {
       throw new Error("One or more saved tasks could not be read.");
     }
+    const schedule = {
+      dueDate: typeof item.dueDate === "string" && validDate(item.dueDate) ? item.dueDate : "",
+      repeat: item.repeat ?? "never",
+      reminder: item.reminder ?? "",
+    };
+    if (typeof schedule.reminder !== "string" || Object.keys(scheduleErrors(schedule)).length)
+      throw Error("A saved task has an invalid schedule.");
     return {
       id: item.id,
+      ...schedule,
+      anchorDate: item.anchorDate && validDate(item.anchorDate) ? item.anchorDate : undefined,
+      subtasks: parseChecklist(JSON.stringify(item.subtasks ?? [])),
       title: item.title,
       tags: Array.isArray(item.tags) ? parseTags(item.tags.filter((tag: unknown) => typeof tag === "string").join(",")) : [],
       notes: typeof item.notes === "string" ? item.notes : "",
       priority: ["high", "medium", "low"].includes(item.priority) ? item.priority : "none",
-      dueDate: typeof item.dueDate === "string" ? item.dueDate : "",
       listId: resolveList(item),
       completed: Boolean(item.completed),
       completedAt: typeof item.completedAt === "number" ? item.completedAt : null,
@@ -73,6 +83,16 @@ function decodeTodos(raw: string): TodoData {
   return { lists, defaultListId: saved.defaultListId, todos };
 }
 
-export async function saveTodos(ctx: CommandContext, { todos, lists, defaultListId }: TodoData): Promise<void> {
-  await ctx.storage.setJson(STORAGE_KEY, { todos, lists, defaultListId });
+export function snapshot({ todos, lists, defaultListId }: TodoData) {
+  const names = new Map(lists.map(list => [list.id, list.name]));
+  return withReminders({ todos, lists, defaultListId }, todos
+    .filter(task => !task.completed && task.reminder)
+    .map(task => ({
+      id: task.id, commandId: "list", title: task.title, at: task.reminder,
+      subtitle: [names.get(task.listId), task.dueDate && "Due " + task.dueDate].filter(Boolean).join(" · "),
+    })));
+}
+
+export async function saveTodos(ctx: CommandContext, data: TodoData): Promise<void> {
+  await ctx.storage.setJson(STORAGE_KEY, snapshot(data));
 }

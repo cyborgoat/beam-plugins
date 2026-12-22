@@ -5,6 +5,7 @@ import {
   isDraftDirty,
   listColor,
   PRIORITY_COLOR,
+  repeats,
   taskTags,
   todayIso,
   type TodoDraft,
@@ -44,7 +45,7 @@ export function renderFormView(state: TodoState, draft: TodoDraft, capabilities:
     badge: { icon: "check-square", label: isEditing ? "Edit Todo" : "Add Todo" },
     submitLabel,
     submitActionId: "form.submit",
-    errors: draft.errors,
+    errors: draft.errors.save ? { title: draft.errors.save } : draft.errors,
     fields: [
       {
         kind: "text",
@@ -56,21 +57,18 @@ export function renderFormView(state: TodoState, draft: TodoDraft, capabilities:
         maxLength: 200,
         autoFocus: true,
       },
-      {
-        kind: "textarea",
-        id: "notes",
-        label: "Notes",
-        value: draft.notes,
-        placeholder: "Add notes…",
-        rows: 2,
-        maxLength: 4000,
+      capabilities.includes("tags") ? {
+        kind: "tags", id: "tags", label: "Tags", value: draft.tags,
+        placeholder: "Add a tag…", suggestions: taskTags(state.todos).map(tag => tag.name),
+      } : {
+        kind: "text", id: "tags", label: "Tags", value: draft.tags, placeholder: "Separate tags with commas",
       },
       {
         kind: "select",
         id: "priority",
         label: "Priority",
         value: draft.priority,
-        style: "segmented",
+        style: "dropdown",
         options: [
           { value: "none", label: "None", color: PRIORITY_COLOR.none },
           { value: "low", label: "Low", color: PRIORITY_COLOR.low },
@@ -105,11 +103,26 @@ export function renderFormView(state: TodoState, draft: TodoDraft, capabilities:
           { label: "No Date", value: "" },
         ],
       },
-      capabilities.includes("tags") ? {
-        kind: "tags", id: "tags", label: "Tags", value: draft.tags,
-        placeholder: "Add a tag…", suggestions: taskTags(state.todos).map(tag => tag.name),
-      } : {
-        kind: "text", id: "tags", label: "Tags", value: draft.tags, placeholder: "Separate tags with commas",
+      ...(!saved || !saved.completed ? [
+        {
+          kind: "select" as const, id: "repeat", label: "Repeat", style: "dropdown" as const,
+          value: draft.repeat,
+          options: repeats.map(value => ({ value, label: value[0].toUpperCase() + value.slice(1) })),
+        },
+        { kind: "datetime" as const, id: "reminder", label: "Reminder", value: draft.reminder },
+      ] : []),
+      {
+        kind: "checklist", id: "subtasks", label: "Subtasks", placeholder: "Add subtask",
+        value: JSON.stringify(draft.subtasks),
+      },
+      {
+        kind: "textarea",
+        id: "notes",
+        label: "Notes",
+        value: draft.notes,
+        placeholder: "Add notes…",
+        rows: 5,
+        maxLength: 4000,
       },
     ],
     actions: formActions(submitLabel, dirty),

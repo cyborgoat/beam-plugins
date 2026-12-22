@@ -1,5 +1,7 @@
 # Todos
 
+**Todos 0.0.5 requires Beam 0.1.15 or later.** Update Beam before installing. Existing tasks start with no repeat schedule, reminder or subtasks.
+
 In **Settings**, set the default priority and due date for new tasks. Choose how to order tasks within each date group by due date, title or newest first. Existing deadlines stay unchanged.
 
 The panel fits its content up to 820 px or the available screen height, then scrolls. Drag the grip in the center of the footer to choose a height. Double-click it to restore automatic sizing.
@@ -34,6 +36,26 @@ In **Add Todo** or **Edit Todo**, type a tag and press Enter or comma, or pick a
 
 Search with `td list #release` or combine terms like `review #release #design`. Choose a tag in **All Tasks** to filter by it. New tasks inherit the active tag filter.
 
+## Subtasks
+
+Choose **Add subtask** in a task. Enter creates the next step and Backspace removes an empty one. Use the arrows on a row or Option/Alt with ↑ or ↓ to move it. Save the task to keep your changes. Search includes subtask titles.
+
+The list shows completed steps next to the task, such as **2/4**. Checking every step leaves the parent open. If you complete the parent first, choose **Complete All** to finish its remaining steps too.
+
+## Repeat a task
+
+Choose a due date and set **Repeat** to Daily, Weekdays, Weekly, Monthly or Yearly. Leave it at Never for a one-time task. A monthly task due on January 31 moves to the last day of February, then back to March 31.
+
+Missed dates leave just one overdue task. Completing it keeps it in Completed and creates the next future occurrence with an unchecked copy of the checklist. Reopening an older occurrence creates no additional series. Choose **Never** on the active task to stop repeating, or delete it to stop future occurrences and keep the history.
+
+## Desktop reminders
+
+Click the empty **Reminder** field to start one hour from now. Adjust the date or time in either order, then save. Tabbing past the field leaves it empty. You can set a reminder without a due date. Each task has one reminder. Repeating tasks keep the same time and number of calendar days before or after the due date. For example, a Friday task with a Thursday 9 AM reminder repeats with the same Thursday alert each week.
+
+Leave Beam running in the tray. While you work, up to three reminders stay in the top-right corner, oldest first. Choose **Open task** to edit, **Snooze 10 min** to postpone just that alert, or **×** to dismiss it without completing the task. After sleep or quitting Beam, missed reminders appear when Beam runs again.
+
+The reminders permission lets Beam show the task title, list and due date on screen. Avoid private details in those fields. Clear the reminder in the editor and save, complete the task or delete it to cancel the alert.
+
 ## Working with tasks
 
 Beam asks before discarding changes when you use Back, Esc or Cancel. Restoring the original values clears that prompt.
@@ -58,5 +80,7 @@ With text in the search field, deletion edits the query. Use Actions to delete a
 Type `@` in chat and choose **Todos** for a general request or **List todos**, **Add todo** or **Update todo** for a specific step. For example, select **Add todo** and type “Review the launch checklist on Friday.” Beam still shows you the proposed change before saving.
 
 Enable **Allow agent tool calls** and **Todos** under **Settings → AI → Tools**. Choose **Ask AI** or press ⌘J / Ctrl+J in Todos. Esc collapses the panel and keeps your chat available in this session. Try “Create a Launch list and add two tasks for Friday, draft release notes and test the installer.”
+
+Try “Create a weekly Friday task with a Thursday reminder at 9 AM and subtasks for drafting and reviewing.” Review the proposed schedule and checklist before applying it. Undoing a supported change also restores the previous schedule.
 
 Search, read, create, edit, move, complete, reopen or delete tasks. You can also create, rename and delete lists or change the default. The model can receive saved task details, including private notes. If an approved edit changes a task you’re editing, use **Save a Copy** to keep your draft. Expand proposed edits to review them and uncheck any you want to skip. Deletions require separate confirmation. Removing a list moves its tasks to the default list. Set a different default before deleting the current one.

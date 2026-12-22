@@ -3,12 +3,12 @@
   "tools": true,
   "id": "todo",
   "name": "Todos",
-  "version": "0.0.4",
-  "description": "Plan your day with custom lists, due dates, priorities and tags.",
+  "version": "0.0.5",
+  "description": "Plan recurring tasks, set desktop reminders and track subtasks. Requires Beam 0.1.15 or later.",
   "icon": "check-square",
   "entry": "dist/index.js",
   "showcase": "showcase.json",
-  "permissions": ["storage", "clipboard"],
+  "permissions": ["storage", "clipboard", "reminders"],
   "preferences": [
     {
       "group": "Defaults",
@@ -85,12 +85,12 @@
       "name": "List Todo Items",
       "subtitle": "View, filter, and manage your tasks",
       "label": "Open Command",
-      "keywords": ["todo", "todos", "tasks", "checklist", "schedule"]
+      "keywords": ["todo", "todos", "tasks", "checklist", "schedule", "reminder", "repeat", "subtasks"]
     },
     {
       "id": "add",
       "name": "Add Todo",
-      "subtitle": "Create a task with priority, due date, tags and notes",
+      "subtitle": "Create a task with reminders, repeat schedules and subtasks",
       "label": "Open Command",
       "keywords": ["todo", "add", "new", "task", "create"]
     }

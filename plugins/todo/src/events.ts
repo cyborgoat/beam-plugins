@@ -1,6 +1,7 @@
-import { parseTags, type CommandContext, type PluginEvent } from "@x21labs/beam-plugin-sdk";
+import { parseChecklist, parseTags, type CommandContext, type PluginEvent } from "@x21labs/beam-plugin-sdk";
 import { manageListsAction, newListOption } from "./actions.ts";
-import { createDraft, editDraft, hasTag, isDraftDirty, newId, normalizePriority, showsCompleted, type ListManager, type TodoDraft, type TodoItem, type TodoState } from "./model.ts";
+import { repeats, type Repeat, createDraft, editDraft, hasTag, isDraftDirty, newId, normalizePriority, showsCompleted, type ListManager, type TodoDraft, type TodoItem, type TodoState } from "./model.ts";
+import { anchor, scheduleErrors, toggleTask } from "./schedule.ts";
 import { loadTodos, saveTodos } from "./storage.ts";
 
 async function refreshAfterAgent(state: TodoState, ctx: CommandContext): Promise<TodoState> {
@@ -46,8 +47,14 @@ async function refreshAfterAgent(state: TodoState, ctx: CommandContext): Promise
   return next;
 }
 
-async function saveChange(ctx: CommandContext, state: TodoState, message: string): Promise<TodoState> {
-  await saveTodos(ctx, state);
+async function saveChange(ctx: CommandContext, state: TodoState, message: string, editor?: TodoState): Promise<TodoState> {
+  try {
+    await saveTodos(ctx, state);
+  } catch (error) {
+    if (!editor?.draft) throw error;
+    const reason = error instanceof Error ? error.message : String(error);
+    return { ...editor, draft: { ...editor.draft, errors: { save: "Couldn’t save this task. " + reason } } };
+  }
   await ctx.showToast(message);
   if (state.filter.startsWith("tag:") && !state.todos.some(todo => hasTag(todo, state.filter.slice(4)))) {
     return { ...state, filter: "all" };
@@ -66,12 +73,21 @@ async function closeScreen(ctx: CommandContext, state: TodoState): Promise<TodoS
 function changeDraft(draft: TodoDraft, fieldId: string, value: string): TodoDraft {
   const errors = { ...draft.errors };
   delete errors[fieldId];
+  delete errors.save;
   switch (fieldId) {
     case "title":
     case "notes":
     case "tags":
     case "dueDate":
       return { ...draft, [fieldId]: value, errors };
+    case "reminder":
+      // Some native date-time inputs include seconds even with a minute step.
+      return { ...draft, reminder: value.replace(/^(\d{4}-\d\d-\d\dT\d\d:\d\d):\d\d(?:\.\d+)?$/, "$1"), errors };
+    case "repeat":
+      delete errors.dueDate;
+      return repeats.includes(value as Repeat) ? { ...draft, repeat: value as Repeat, errors } : draft;
+    case "subtasks":
+      return { ...draft, subtasks: parseChecklist(value), errors };
     case "list":
       return { ...draft, listId: value, errors };
     case "priority":
@@ -84,12 +100,15 @@ function changeDraft(draft: TodoDraft, fieldId: string, value: string): TodoDraf
 async function submitDraft(ctx: CommandContext, state: TodoState): Promise<TodoState> {
   const { draft } = state;
   if (!draft) return state;
+  const errors = scheduleErrors(draft);
   const title = draft.title.trim();
-  if (!title) {
-    return { ...state, draft: { ...draft, errors: { ...draft.errors, title: "Enter a task title." } } };
-  }
+  if (!title) errors.title = "Enter a task title.";
+  if (Object.keys(errors).length) return { ...state, draft: { ...draft, errors } };
 
   if (!state.lists.some(list => list.id === draft.listId)) return state;
+  const editing = draft.editingId !== null;
+  const previous = state.todos.find(todo => todo.id === draft.editingId);
+  if (editing && !previous) return state;
   const now = Date.now();
   const changes = {
     title,
@@ -97,17 +116,19 @@ async function submitDraft(ctx: CommandContext, state: TodoState): Promise<TodoS
     tags: parseTags(draft.tags),
     priority: draft.priority,
     dueDate: draft.dueDate,
+    repeat: draft.repeat,
+    reminder: draft.reminder,
+    anchorDate: anchor(previous, draft.dueDate, draft.repeat),
+    subtasks: draft.subtasks.map(step => ({ ...step, title: step.title.trim() })).filter(step => step.title),
     listId: draft.listId,
     updatedAt: now,
   };
-  const editing = draft.editingId !== null;
-  if (editing && !state.todos.some((todo) => todo.id === draft.editingId)) return state;
   const todos = editing
     ? state.todos.map((todo) => todo.id === draft.editingId ? { ...todo, ...changes } : todo)
     : [{ ...changes, id: newId(), completed: false, completedAt: null, createdAt: now }, ...state.todos];
   return saveChange(ctx, {
     ...state, todos, startedInForm: false, draft: null, initialDraft: null,
-  }, editing ? "Task updated" : "Task added");
+  }, editing ? "Task updated" : "Task added", state);
 }
 
 async function handleManagerEvent(
@@ -223,7 +244,7 @@ export async function handleTodoEvent(event: PluginEvent | { type: "agent_data_c
   const todo = state.todos.find((item) => item.id === targetId);
   if (!todo) return state;
 
-  const updateTodo = (changes: Partial<Pick<TodoItem, "completed" | "completedAt" | "priority" | "dueDate">>, message: string) => {
+  const updateTodo = (changes: Partial<Pick<TodoItem, "anchorDate" | "priority" | "dueDate">>, message: string) => {
     const todos = state.todos.map((item) => item.id === todo.id ? { ...item, ...changes, updatedAt: Date.now() } : item);
     return saveChange(ctx, { ...state, todos }, message);
   };
@@ -232,9 +253,12 @@ export async function handleTodoEvent(event: PluginEvent | { type: "agent_data_c
     case "todo.edit":
       return { ...state, draft: editDraft(todo) };
     case "todo.toggle": {
-      const completed = !todo.completed;
-      return updateTodo({ completed, completedAt: completed ? Date.now() : null },
-        completed ? "Task completed" : "Task reopened");
+      if (!todo.completed && todo.subtasks.some(step => !step.completed) && !event.confirmed) return state;
+      const { item, next } = toggleTask(todo, Date.now());
+      const todos = state.todos.map(t => t.id === todo.id ? item : t);
+      if (next) todos.unshift(next);
+      return saveChange(ctx, { ...state, todos },
+        next ? "Next occurrence · " + next.dueDate : item.completed ? "Task completed" : "Task reopened");
     }
     case "todo.set_priority": {
       const priority = normalizePriority(payload?.priority);
@@ -242,7 +266,8 @@ export async function handleTodoEvent(event: PluginEvent | { type: "agent_data_c
     }
     case "todo.set_due": {
       const dueDate = payload?.dueDate ?? "";
-      return updateTodo({ dueDate }, dueDate ? "Due date updated" : "Due date cleared");
+      if (!dueDate && todo.repeat !== "never") return state;
+      return updateTodo({ dueDate, anchorDate: anchor(todo, dueDate, todo.repeat) }, dueDate ? "Due date updated" : "Due date cleared");
     }
     case "todo.copy":
       await ctx.copyText(todo.title);

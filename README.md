@@ -79,6 +79,8 @@ For a larger working example, open a screenshot or follow the source links below
 
 ## Build and install a plugin
 
+[Todos](plugins/todo) requires **Beam 0.1.15 or later** for checklists and scheduled desktop reminders. It pins that SDK in its own package to keep unrelated catalog archives unchanged. The next workspace SDK upgrade absorbs the pin.
+
 [Passwords](plugins/passwords) requires **Beam 0.1.13 or later**. If you have a higher local development version, use **Install from File…** to replace it with the first public release. Keep the plugin’s saved data.
 
 | [![Color Picker](plugins/color-picker/icon.webp)](plugins/color-picker) | [![Passwords](plugins/passwords/icon.webp)](plugins/passwords) | [![Quick Notes](plugins/quick-notes/icon.webp)](plugins/quick-notes) | [![Snippets](plugins/snippets/icon.webp)](plugins/snippets) | [![Todos](plugins/todo/icon.webp)](plugins/todo) | [![Units](plugins/unit-converter/icon.webp)](plugins/unit-converter) |

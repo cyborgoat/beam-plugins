@@ -10,7 +10,7 @@ const legacy = [
 async function worker(t, tasks = legacy) {
   const store = new Map([["todos:v1", JSON.stringify(tasks)]]);
   const send = data => globalThis.onmessage({ data });
-  let last;
+  let last, saveError;
   globalThis.postMessage = message => {
     if (message.type !== "rpc") {
       last = message;
@@ -19,7 +19,10 @@ async function worker(t, tasks = legacy) {
     const { id, method, params } = message;
     let value = null;
     if (method === "storage.get") value = store.get(params.key) ?? null;
-    else if (method === "storage.set") store.set(params.key, params.value);
+    else if (method === "storage.set") {
+      if (saveError) return send({ type: "rpc_result", id, ok: false, error: saveError });
+      store.set(params.key, params.value);
+    }
     else assert.equal(method, "toast.show");
     send({ type: "rpc_result", id, ok: true, value });
   };
@@ -38,8 +41,9 @@ async function worker(t, tasks = legacy) {
   const event = event => render({ type: "event", event });
   return {
     store,
+    failSave: reason => { saveError = reason; },
     saved: () => JSON.parse(store.get("todos:v2")),
-    mount: (commandId = "list", preferences = {}) => render({ type: "mount", commandId, preferences, capabilities: ["tags", "composer"] }),
+    mount: (commandId = "list", preferences = {}, argument = null) => render({ type: "mount", commandId, preferences, argument, capabilities: ["tags", "composer", "reminders", "checklist"] }),
     action: (actionId, itemId, confirmed) => event({ type: "action", actionId, itemId, confirmed }),
     field: (fieldId, value) => event({ type: "form_change", fieldId, value }),
     submit: () => event({ type: "form_submit", actionId: "form.submit" }),
@@ -253,4 +257,79 @@ test("All Tasks provides list creation and management without changing the defau
   const id = rows(manager).find(r => r.title === "Reading").id;
   await w.back();
   assert.equal(listField(await w.action("todo.new")).value, id);
+});
+
+test("schedule, checklists, reminder navigation and repeating task history", async t => {
+  const w = await worker(t, []);
+  const editor = await w.mount("add");
+  assert.deepEqual(editor.fields.map(f => f.id), [
+    "title", "tags", "priority", "list", "dueDate", "repeat", "reminder", "subtasks", "notes",
+  ]);
+  assert.equal(editor.fields.at(-1).rows, 5);
+  assert.equal(editor.fields.find(f => f.id === "repeat").value, "never");
+  assert.equal(editor.fields.find(f => f.id === "reminder").kind, "datetime");
+  await w.field("title", "Check supplies");
+  await w.field("repeat", "monthly");
+  assert.match((await w.submit()).errors.dueDate, /due date/);
+  await w.field("dueDate", "2096-01-31");
+  await w.field("reminder", "2096-01-30T09:30");
+  await w.field("subtasks", JSON.stringify([
+    { id: "one", title: "Inventory", completed: true },
+    { id: "two", title: "Reorder", completed: false },
+  ]));
+  const [row] = rows(await w.submit());
+  assert.equal(row.accessories[0].text, "1/2");
+  assert.ok(row.actions.find(a => a.id === "todo.toggle").confirmation);
+  assert.equal(w.saved().$beamReminders[0].id, row.id);
+  const opened = await w.mount("list", {}, "beam:reminder:" + row.id);
+  assert.equal(opened.fields[0].value, row.title);
+  assert.equal(opened.fields.find(f => f.kind === "checklist").id, "subtasks");
+  await w.back();
+  await w.action("todo.toggle", row.id);
+  assert.equal(w.saved().todos.length, 1);
+  await w.action("todo.toggle", row.id, true);
+  const [next, done] = w.saved().todos;
+  assert.equal(done.completed, true);
+  assert.ok(done.subtasks.every(s => s.completed));
+  assert.equal(next.dueDate, "2096-02-29");
+  assert.ok(next.subtasks.every(s => !s.completed));
+  assert.deepEqual(w.saved().$beamReminders.map(r => [r.id, r.at]), [[next.id, "2096-02-28T09:30"]]);
+  await w.action("todo.toggle", done.id);
+  assert.equal(w.saved().todos.filter(t => t.repeat !== "never").length, 1);
+  await w.action("todo.delete", next.id, true);
+  assert.deepEqual(w.saved().$beamReminders, []);
+  assert.equal(w.saved().todos[0].repeat, "never");
+});
+
+test("minute precision survives a save failure, retry and reopen", async t => {
+  const w = await worker(t, []);
+  await w.mount("add");
+  await w.field("title", "Send invoice");
+  await w.field("reminder", "2030-01-28T00:07:00");
+  w.failSave("Storage unavailable.");
+  const unsaved = await w.submit();
+  assert.match(unsaved.errors.title, /Storage unavailable/);
+  assert.equal(unsaved.fields.find(f => f.id === "reminder").value, "2030-01-28T00:07");
+  assert.equal(w.saved().todos.length, 0);
+  w.failSave(null);
+  const [row] = rows(await w.submit());
+  const edit = await w.action("todo.edit", row.id);
+  assert.equal(edit.fields.find(f => f.id === "reminder").value, "2030-01-28T00:07");
+  assert.equal(w.saved().$beamReminders[0].at, "2030-01-28T00:07");
+});
+
+test("an independent reminder works without a due date and the last step never completes its parent", async t => {
+  const w = await worker(t, []);
+  await w.mount("add");
+  await w.field("title", "Errands");
+  await w.field("reminder", "2030-01-01T14:30");
+  await w.field("subtasks", JSON.stringify([{ id: "one", title: "Pharmacy", completed: true }]));
+  const [row] = rows(await w.submit());
+  assert.equal(row.completed, false);
+  assert.equal(row.actions.find(a => a.id === "todo.toggle").confirmation, undefined);
+  assert.equal(w.saved().$beamReminders.length, 1);
+  await w.action("todo.edit", row.id);
+  assert.equal((await w.field("reminder", "")).dirty, true);
+  await w.submit();
+  assert.deepEqual(w.saved().$beamReminders, []);
 });

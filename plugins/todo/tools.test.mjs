@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { tools } from "./src/tools.ts";
-import { checkArguments } from "../../shared/tools.ts";
+import { checkArguments } from "@x21labs/beam-plugin-sdk";
 
 test("search reads legacy tasks without saving or exposing notes", async () => {
   const legacy = [{ id: "one", title: "Report", list: "Reports", notes: "private" }];
@@ -46,4 +46,26 @@ test("each proposed task change depends on its reviewed snapshot", async () => {
   const moved = await plan("delete_list", { list: "Launch" });
   assert.equal(moved.todos[0].listId, moved.defaultListId);
   assert.equal((await plan("delete_task", { id })).todos.length, 0);
+});
+
+test("reviewed completion proposes one atomic change including the next occurrence and reminder", async () => {
+  let saved = null;
+  const ctx = { preferences: {}, get: async key => key === "todos:v2" ? saved : null };
+  const create = args => tools.create_task.execute({ title: "Prepare", ...args }, ctx);
+  await assert.rejects(create({ repeat: "weekly" }), /due date/);
+  await assert.rejects(create({ reminder: "2030-02-30T10:00" }), /local date/);
+  const { change, data } = await create({
+    dueDate: "2096-01-31", reminder: "2096-01-30T15:00", repeat: "monthly", subtasks: ["[x] Pack", "Send"],
+  });
+  saved = change.effect.after;
+  const { change: proposal } = await tools.update_task.execute({ id: data.id, completed: true }, ctx);
+  assert.match(proposal.detail, /unfinished subtask/);
+  assert.match(proposal.detail, /2096-02-29/);
+  assert.equal(proposal.effect.undoable, true);
+  assert.equal(proposal.effect.before, saved);
+  const after = JSON.parse(proposal.effect.after);
+  assert.equal(after.todos.length, 2);
+  assert.equal(after.$beamReminders[0].at, "2096-02-28T15:00");
+  assert.equal(after.$beamReminders[0].id, after.todos[0].id);
+  assert.equal(JSON.parse(saved).todos[0].completed, false);
 });

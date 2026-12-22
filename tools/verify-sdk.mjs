@@ -13,6 +13,12 @@ const run = (program, args, cwd = root) => execFileSync(program, args, { cwd, st
 const node = (...args) => run(process.execPath, args);
 node("tools/sync-sdk.mjs", "--check");
 assert.equal(read(join(installed, "package.json")).version, version);
+for (const entry of readdirSync(join(root, "plugins"), { withFileTypes: true })) {
+  if (!entry.isDirectory()) continue;
+  const dir = join(root, "plugins", entry.name);
+  const pin = read(join(dir, "package.json")).devDependencies?.[sdk];
+  if (pin) assert.equal(read(join(dir, "node_modules", sdk, "package.json")).version, pin, entry.name);
+}
 if (process.argv[2]) {
   const dist = resolve(process.argv[2]);
   // Compare the actual runtime, types and manifest helpers with the tagged host.

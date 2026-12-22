@@ -1,3 +1,5 @@
+import { createRequire } from "node:module";
+import workspace from "../package.json" with { type: "json" };
 import { packageFiles as sdkPackageFiles, validateManifest as sdkValidateManifest } from "@x21labs/beam-plugin-sdk/manifest";
 
 // The pinned SDK predates optional packaged artwork.
@@ -10,9 +12,18 @@ export function packageFiles(manifest, showcase) {
   return files;
 }
 
-// The pinned SDK only understands static network domains. Validate the
-// user-supplied endpoint mode separately, leaving all other SDK checks intact.
 export function validateManifest(manifest, folder) {
+  // A plugin may adopt a newer SDK ahead of the next catalog-wide upgrade.
+  // Use its own installed validator, including its supported permissions.
+  const fromPlugin = createRequire(new URL("../plugins/" + folder + "/package.json", import.meta.url));
+  if (fromPlugin("./package.json").devDependencies?.["@x21labs/beam-plugin-sdk"]) {
+    return fromPlugin("./node_modules/@x21labs/beam-plugin-sdk/manifest.mjs").validateManifest(manifest, folder);
+  }
+  // Only 0.1.4 needs the compatibility checks below. Newer validators must
+  // see the complete permissions for plugins with configurable endpoints.
+  if (workspace.devDependencies["@x21labs/beam-plugin-sdk"] !== "0.1.4") {
+    return sdkValidateManifest(manifest, folder);
+  }
   if (manifest?.tools !== undefined && typeof manifest.tools !== "boolean") throw new Error("Invalid tools in " + folder);
   // Settings-only commands must stay out of launcher search.
   const action = manifest?.settingsAction;

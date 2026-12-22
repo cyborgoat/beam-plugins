@@ -1,7 +1,7 @@
-import { parseTags } from "@x21labs/beam-plugin-sdk";
-import type { ToolDefinition, ToolField } from "../../../shared/tools.ts";
-import { createDraft, newId, parseIsoDate, toIsoDate, type TodoItem } from "./model.ts";
-import { STORAGE_KEY, readTodoSnapshot } from "./storage.ts";
+import { parseTags, type ToolDefinition, type ToolField } from "@x21labs/beam-plugin-sdk";
+import { createDraft, newId, repeats, type Repeat, type TodoItem } from "./model.ts";
+import { anchor, scheduleErrors, toggleTask } from "./schedule.ts";
+import { STORAGE_KEY, readTodoSnapshot, snapshot } from "./storage.ts";
 
 const text = { type: "string" } as const;
 const list = { ...text, description: "Exact list name" };
@@ -12,7 +12,10 @@ const fields = {
   tags: { type: "array", items: text },
   dueDate: { ...text, description: "YYYY-MM-DD in local time, or empty to clear" },
   priority: { ...text, enum: ["none", "low", "medium", "high"] },
-  completed: { type: "boolean" },
+  repeat: { ...text, enum: [...repeats], description: "Repeats require a due date." },
+  reminder: { ...text, description: "Local YYYY-MM-DDTHH:mm or empty to clear." },
+  subtasks: { type: "array", items: text, description: "Entire ordered checklist. Prefix finished steps with [x] and open steps with [ ]. Omit to keep." },
+  completed: { type: "boolean", description: "Completes all unfinished steps and creates the next occurrence when repeating." },
 } satisfies Record<string, ToolField>;
 
 function tool(
@@ -48,10 +51,10 @@ function tool(
         change: {
           label,
           detail,
-          effect: { kind: "storage", key: STORAGE_KEY, before, after: JSON.stringify(data),
+          effect: { kind: "storage", key: STORAGE_KEY, before, after: JSON.stringify(snapshot(data)),
             undoable: access === "write",
             changeType: access === "destructive" ? "delete" : ["create", "newList"].includes(op) ? "create" : "update",
-            affectedIds: result.id ? [result.id] : result.deleted ? [result.deleted] : [],
+            affectedIds: result.id ? [result.id, result.nextId].filter(Boolean) : result.deleted ? [result.deleted] : [],
           },
         },
       });
@@ -62,20 +65,21 @@ function tool(
             (args.completed === undefined || t.completed === args.completed) &&
             (!str("priority") || t.priority === args.priority) &&
             (!str("dueDate") || t.dueDate === args.dueDate) &&
-            [t.title, ...t.tags].join(" ").toLowerCase().includes(str("query").toLowerCase()),
+            [t.title, ...t.tags, ...t.subtasks.map(s => s.title)].join(" ").toLowerCase().includes(str("query").toLowerCase()),
         );
         return {
           data: {
             lists: data.lists.map((l) => l.name),
             defaultList: current.name,
             total: tasks.length,
-            tasks: tasks.slice(0, 30).map(({ id, title, dueDate, priority, tags, listId, completed }) => ({
+            tasks: tasks.slice(0, 30).map(({ id, title, dueDate, priority, tags, listId, completed, repeat, reminder, subtasks }) => ({
               id,
               title,
               dueDate,
               priority,
               tags,
-              completed,
+              completed, repeat, reminder,
+              progress: [subtasks.filter(s => s.completed).length, subtasks.length],
               list: data.lists.find((l) => l.id === listId)?.name,
             })),
           },
@@ -113,11 +117,12 @@ function tool(
       if (op !== "create" && !task) throw Error("Choose a task ID from search.");
       if (op === "delete" && task) {
         data.todos = data.todos.filter((t) => t !== task);
-        return change("Delete task · " + task.title, "Permanently remove this task.", { deleted: task.id });
+        return change("Delete task · " + task.title, task.repeat === "never" ? "Permanently remove this task." : "Delete this task and stop future occurrences.", { deleted: task.id });
       }
       const now = Date.now();
       const draft = createDraft(ctx.preferences, target.id);
-      const item: TodoItem = task ?? {
+      let item: TodoItem = task ? { ...task } : {
+        repeat: "never", reminder: "", subtasks: [],
         id: newId(),
         title: "",
         listId: target.id,
@@ -138,23 +143,42 @@ function tool(
       if (args.list !== undefined) item.listId = target.id;
       if (Array.isArray(args.tags)) item.tags = parseTags(args.tags.join(","));
       if (args.priority !== undefined) item.priority = args.priority as TodoItem["priority"];
-      if (args.dueDate !== undefined) {
-        const date = str("dueDate"),
-          parsed = parseIsoDate(date);
-        if (date && (!parsed || toIsoDate(parsed) !== date)) throw Error("Invalid local due date.");
-        item.dueDate = date;
-      }
-      if (typeof args.completed === "boolean" && args.completed !== item.completed) {
-        item.completed = args.completed;
-        item.completedAt = item.completed ? now : null;
+      if (args.dueDate !== undefined) item.dueDate = str("dueDate");
+      if (args.repeat !== undefined) item.repeat = str("repeat") as Repeat;
+      if (args.reminder !== undefined) item.reminder = str("reminder");
+      const error = Object.values(scheduleErrors(item))[0];
+      if (error) throw Error(error);
+      if (task?.completed && (item.repeat !== "never" || item.reminder))
+        throw Error("Reopen this task before scheduling it.");
+      item.anchorDate = anchor(task, item.dueDate, item.repeat);
+      if (Array.isArray(args.subtasks)) {
+        const available = [...item.subtasks];
+        item.subtasks = args.subtasks.map(value => {
+          const raw = String(value).trim();
+          const title = raw.replace(/^\[[x ]\]\s*/i, "").trim();
+          if (!title || title.length > 200) throw Error("Subtasks need a title of 1–200 characters.");
+          const index = available.findIndex(s => s.title === title);
+          const existing = index < 0 ? undefined : available.splice(index, 1)[0];
+          const completed = /^\[x\]/i.test(raw) || (!raw.startsWith("[ ]") && !!existing?.completed);
+          return { id: existing?.id ?? newId(), title, completed };
+        });
       }
       item.updatedAt = now;
+      let next: TodoItem | undefined;
+      const finishing = args.completed === true && !item.completed;
+      const remaining = finishing ? item.subtasks.filter(s => !s.completed).length : 0;
+      if (typeof args.completed === "boolean" && args.completed !== item.completed)
+        ({ item, next } = toggleTask(item, now));
       if (!task) data.todos.unshift(item);
+      else data.todos[data.todos.indexOf(task)] = item;
+      if (next) data.todos.unshift(next);
       const name = data.lists.find((l) => l.id === item.listId)!.name;
       return change(
         (task ? "Edit" : "Create") + " task · " + item.title,
-        (prev ? "Before\n" + prev + "\nAfter\n" : "") + JSON.stringify({ ...item, list: name }, null, 2),
-        { id: item.id, title: item.title, list: name },
+        (remaining ? "Also complete " + remaining + " unfinished subtasks.\n" : "") +
+          (next ? "Create next occurrence on " + next.dueDate + (next.reminder ? " with reminder " + next.reminder : "") + ".\n" : "") +
+          (prev ? "Before\n" + prev + "\nAfter\n" : "") + JSON.stringify({ ...item, list: name }, null, 2),
+        { id: item.id, title: item.title, list: name, nextId: next?.id },
       );
     },
   };
