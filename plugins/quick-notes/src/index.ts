@@ -1,3 +1,4 @@
+import { readListPreference, saveListPreference } from "../../../shared/listPreference.ts";
 import { registerTools } from "../../../shared/tools.ts";
 import { tools } from "./tools.ts";
 import {
@@ -337,7 +338,7 @@ async function readPins(ctx: CommandContext) {
 async function initialize(ctx: CommandContext): Promise<State> {
   const s: State = {
     query: ctx.commandId === "list" ? (ctx.argument ?? "") : "",
-    filter: "all",
+    filter: ctx.presentation === "picker" ? "all" : (await readListPreference(ctx.storage)).filter,
     pins: await readPins(ctx),
     data: null,
   };
@@ -390,8 +391,11 @@ const command = defineCommand<State>({
       ],
     };
     if (s.draft) {
-      if (s.reading) return { ...detail(s.draft), tab: ctx.presentation === "tab" ? tab : undefined, primaryAction: { id: "back", label: "Keep Editing" } };
-      return { ...editor(s, s.draft), tab };
+      const context = !s.conflict && s.original?.id ? {
+        aiCurrent: { id: s.original.id, title: s.original.title }, aiPlaceholder: "Ask about this note…",
+      } : {};
+      if (s.reading) return { ...detail(s.draft), ...context, tab: ctx.presentation === "tab" ? tab : undefined, primaryAction: { id: "back", label: "Keep Editing" } };
+      return { ...editor(s, s.draft), ...context, tab };
     }
     if (ctx.presentation === "picker") {
       const candidates = data.items.filter(item => !item.problem && !item.metadataError);
@@ -410,7 +414,8 @@ const command = defineCommand<State>({
       };
     }
     if (s.full && s.preview) return {
-      ...s.preview.detail, primaryAction: edit, actions: [edit, open, reveal],
+      ...s.preview.detail, aiCurrent: { id: s.preview.itemId, title: s.preview.detail.title },
+      primaryAction: edit, actions: [edit, open, reveal],
     };
     const filter = filterFor(data, s.filter);
     const matches = data.items.filter(item => {
@@ -426,6 +431,7 @@ const command = defineCommand<State>({
     const filtered = s.query || filter.value !== "all";
     return {
       kind: "list", title: "Quick Notes", searchValue: s.query,
+      aiPlaceholder: "Ask about your notes…",
       searchPlaceholder: "Search notes, groups, or #tags…", filter,
       split: sidePreview, trackSelection: !sidePreview, preview: sidePreview ? s.preview : undefined,
       header: warning ? { title: warning } : undefined,
@@ -441,6 +447,7 @@ const command = defineCommand<State>({
           const tags = item.tags ?? [];
           return {
             id: item.id, title: stem(item.path),
+            aiCurrent: { id: item.id, title: stem(item.path) },
             subtitle: groupName(folder(item.path)) + (item.problem || item.metadataError ? " · Read only" : ""),
             leading: { kind: "icon" as const, icon: pinned ? "star" : "file", color: pinned ? "amber" as const : "muted" as const },
             accessories: tags.length ? [
@@ -489,7 +496,7 @@ const command = defineCommand<State>({
       await load(s, ctx, false);
       return;
     }
-    if (e.type === "filter_change") { s.filter = e.value; return; }
+    if (e.type === "filter_change") { s.filter = e.value; await saveListPreference(ctx.storage, { filter: s.filter }); return; }
     if (e.type === "form_change") {
       if (s.group) {
         s.group = { ...s.group, [e.fieldId]: e.value, error: undefined };

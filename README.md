@@ -21,6 +21,12 @@ In Beam, open **Settings → Plugins → Install from File…** and choose **`my
 
 Follow the [developer guide](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#write-your-first-command) to learn how commands run, add permissions and troubleshoot issues.
 
+## List preferences and Ask AI
+
+Todos, Quick Notes and Snippets remember the last filter you chose. Change the sort order in each plugin’s settings. Todos also remembers **Show Completed**. Search terms last only for the current session.
+
+In compatible versions of Beam, type `@current` in the Ask AI sidebar to reference a saved task or note. Beam shares its ID and saved title when you send. Review proposed changes before applying them. The chat can undo its latest reversible changes while the session stays open.
+
 ## Try the examples
 
 Start with **Views**. Try **View Lab** for the newer views, **Tally** for storage or **Reader** for navigation.

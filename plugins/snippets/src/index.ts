@@ -1,3 +1,4 @@
+import { readListPreference, saveListPreference } from "../../../shared/listPreference.ts";
 import {
   defineCommand,
   definePlugin,
@@ -104,7 +105,7 @@ const command = defineCommand<State>({
         keys.filter((k) => k.startsWith("snippet-")).map((k) => ctx.storage.getJson<Snippet>(k)),
       )
     ).filter((x): x is Snippet => x?.version === 1);
-    const s: State = { items, query: ctx.commandId === "list" ? (ctx.argument ?? "") : "", filter: "all" };
+    const s: State = { items, query: ctx.commandId === "list" ? (ctx.argument ?? "") : "", filter: (await readListPreference(ctx.storage)).filter };
     if (!keys.includes("started-v1")) {
       if (!items.length) {
         await save(
@@ -206,6 +207,7 @@ const command = defineCommand<State>({
           (filter.value === "pinned" ? x.pinned : filter.value === "group:" + x.category)) &&
         matchesQuery(s.query, x.title, x.category, x.body, x.language),
     );
+    if (ctx.preferences.sort_order === "Title") matches.sort((a, b) => a.title.localeCompare(b.title));
     const selected = matches.find((x) => x.id === s.selected) ?? matches.find(x => x.pinned) ?? matches[0];
     return {
       kind: "list",
@@ -219,6 +221,7 @@ const command = defineCommand<State>({
       primaryAction: create,
       emptyState: {
         title: s.items.length ? "No matching snippets" : "Save your first snippet",
+        description: s.items.length ? "Try a different filter or create a snippet." : "Keep text, code and templates ready to copy.",
         action: create,
       },
       sections: [true, false]
@@ -264,7 +267,10 @@ const command = defineCommand<State>({
       else if (s.draft && ctx.commandId !== "new") s.draft = undefined;
       else await ctx.popToRoot();
     } else if (e.type === "selection_change") s.selected = e.itemId;
-    else if (e.type === "filter_change") s.filter = e.value;
+    else if (e.type === "filter_change") {
+      s.filter = e.value;
+      await saveListPreference(ctx.storage, { filter: s.filter });
+    }
     else if (e.type === "search_change") s.query = e.value;
     else if (e.type === "form_change") {
       if (s.prompt) s.prompt.values[e.fieldId] = e.value;

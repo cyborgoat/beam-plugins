@@ -23,6 +23,9 @@ function tool(
   return {
     title,
     aliases,
+    progress: ({ search: "Searching notes", read: "Reading notes", create: "Creating {count} notes",
+      update: "Updating {count} notes", duplicate: "Duplicating notes", pin: "Updating pins", trash: "Trashing notes",
+      createFolder: "Creating folders", moveFolder: "Moving folders", trashFolder: "Trashing folders" } as Record<string,string>)[op],
     description,
     properties,
     required,
@@ -38,7 +41,10 @@ function tool(
       const { notebook, folders, items } = book;
       const change = (label: string, detail: string, effect: Record<string, unknown>) => ({
         data: { action: label },
-        change: { label, detail, effect },
+        change: { label, detail, effect: { ...effect,
+          undoable: ["create", "update", "duplicate", "pin"].includes(op),
+          ...(op === "pin" && { affectedIds: [args.id], changeType: "update" }),
+        } },
       });
       if (op === "search")
         return {

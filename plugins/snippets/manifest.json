@@ -2,7 +2,7 @@
   "apiVersion": 1,
   "id": "snippets",
   "name": "Snippets",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Save text and code, fill in templates and copy the result.",
   "icon": "code",
   "entry": "dist/index.js",
@@ -19,6 +19,14 @@
         "Code",
         "Template"
       ]
+    },
+    {
+      "group": "Display",
+      "key": "sort_order",
+      "label": "Sort snippets by",
+      "type": "select",
+      "default": "Default order",
+      "options": ["Default order", "Title"]
     },
     {
       "group": "Display",

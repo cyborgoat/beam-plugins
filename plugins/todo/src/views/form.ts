@@ -29,12 +29,14 @@ export function formActions(submitLabel: string, dirty: boolean): ActionItem[] {
 }
 
 export function renderFormView(state: TodoState, draft: TodoDraft, capabilities: readonly string[]): FormView {
+  const saved = !draft.conflict && state.todos.find(item => item.id === draft.editingId);
   const isEditing = draft.editingId !== null;
   const submitLabel = draft.conflict ? "Save a Copy" : isEditing ? "Save Changes" : "Add Todo";
   const dirty = isDraftDirty(state, draft);
 
   return {
     kind: "form",
+    ...(saved && { aiCurrent: { id: saved.id, title: saved.title }, aiPlaceholder: "Ask about this task…" }),
     layout: capabilities.includes("composer") ? "composer" : undefined,
     dirty,
     notice: draft.conflict ? "This task changed or was removed. Save your edits as a copy or cancel to discard them." : undefined,

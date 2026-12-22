@@ -27,6 +27,9 @@ function tool(
   return {
     title,
     aliases,
+    progress: ({ search: "Searching tasks", read: "Reading tasks", create: "Creating {count} tasks",
+      edit: "Updating {count} tasks", delete: "Deleting {count} tasks", default: "Changing default list",
+      newList: "Creating lists", renameList: "Renaming lists", removeList: "Deleting lists" } as Record<string,string>)[op],
     description,
     properties,
     required,
@@ -40,12 +43,16 @@ function tool(
       if (!target || (required.includes("list") && !str("list")))
         throw Error("Choose an existing list by name.");
       const task = data.todos.find((t) => t.id === args.id);
-      const change = (label: string, detail: string, result: object) => ({
+      const change = (label: string, detail: string, result: Record<string, unknown>) => ({
         data: result,
         change: {
           label,
           detail,
-          effect: { kind: "storage", key: STORAGE_KEY, before, after: JSON.stringify(data) },
+          effect: { kind: "storage", key: STORAGE_KEY, before, after: JSON.stringify(data),
+            undoable: access === "write",
+            changeType: access === "destructive" ? "delete" : ["create", "newList"].includes(op) ? "create" : "update",
+            affectedIds: result.id ? [result.id] : result.deleted ? [result.deleted] : [],
+          },
         },
       });
       if (op === "search") {

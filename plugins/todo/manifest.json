@@ -3,7 +3,7 @@
   "tools": true,
   "id": "todo",
   "name": "Todos",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "Plan your day with custom lists, due dates, priorities and tags.",
   "icon": "check-square",
   "entry": "dist/index.js",

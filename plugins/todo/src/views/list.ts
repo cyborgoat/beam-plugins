@@ -156,6 +156,7 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView {
         const { actions, openAction, primaryAction, toggle } = taskActions(todo, toggleFirst);
         return {
           id: todo.id,
+          ...{ aiCurrent: { id: todo.id, title: todo.title } },
           title: todo.title,
           subtitle: todo.notes ? todo.notes.split("\n")[0] : undefined,
           meta: todo.dueDate && bucket !== "today" && bucket !== "tomorrow" ? formatShortDate(todo.dueDate) : undefined,
@@ -243,6 +244,7 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView {
 
   return {
     kind: "list",
+    ...{ aiPlaceholder: "Ask about your tasks…" },
     title: "Todos",
     badge: { icon: "check-square", label: "Todos" },
     searchPlaceholder: "Search tasks, lists or #tags…",
