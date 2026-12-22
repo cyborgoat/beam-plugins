@@ -8,7 +8,7 @@ Choose **Create New Vault**, enter a unique name and confirm a Mastercode of at 
 
 ## Save your recovery token
 
-The **Save Your Recovery Token** screen shows the full token during setup, Mastercode recovery and a full vault reset. Keep your screen private. Choose **Copy Recovery Token** to finish, wait for confirmation, then paste the token somewhere safe outside Beam within 30 seconds. Switching apps locks the vault. Save the vault name with its token. Anyone with the token and access to the vault can reset its Mastercode or delete it.
+The **Save Your Recovery Token** screen shows the full token during setup, Mastercode recovery and a full vault reset. Keep your screen private. Choose **Copy Recovery Token** to finish, wait for confirmation, then paste the token somewhere safe outside Beam within 30 seconds. Save the vault name with its token. Anyone with the token and access to the vault can reset its Mastercode or delete it.
 
 **You can copy the token only once.** Passwords cannot show it later or issue a replacement on demand. If copying fails, retry. If saving fails after copying, discard that new token and reopen Passwords.
 
@@ -32,7 +32,7 @@ Beam’s **Reset to Defaults** only resets plugin settings and aliases. Removing
 
 ## Use the vault
 
-Choose **New Item** and select Login, API Key, Secure Note, Bank Card, Bank Account, Server, Wi-Fi or Database. Enter a title and fill in the fields you need. Expand existing notes and private keys to edit them. Save before switching apps. Pressing Esc with unsaved edits asks for confirmation in the grouped editor.
+Choose **New Item** and select Login, API Key, Secure Note, Bank Card, Bank Account, Server, Wi-Fi or Database. Enter a title and fill in the fields you need. Expand existing notes and private keys to edit them. Pressing Esc with unsaved edits asks for confirmation in the grouped editor.
 
 Search inside the unlocked vault by title, category or descriptive fields such as username and website. Keep secrets in the protected fields. The category filter includes Favorites.
 
@@ -50,7 +50,9 @@ Use the star or pencil in the preview to favorite or edit the selected item. Eac
 | Cmd/Ctrl + L | Lock the vault |
 | Esc | Go back or leave the command |
 
-Beam locks the vault on exit, focus loss, launcher hide or five minutes of inactivity. Locking discards unsaved changes. Use the current Mastercode to change it from the vault list.
+Keep Beam visible while you copy a username, switch apps to paste it, then return for the password. The same item stays selected. Anyone who can see your screen can still see the displayed fields.
+
+Hiding Beam, leaving Passwords or going five minutes without interacting with Beam locks the vault and discards unsaved changes. Use **Cmd/Ctrl + L** to lock immediately.
 
 ## Storage and permissions
 
