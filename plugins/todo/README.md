@@ -24,7 +24,7 @@ Use **Settings → Plugins → Todos → Commands** to change the main alias or 
 
 In **Add Todo** or **Edit Todo**, open **List → New List…**. Enter a name and choose **Create List**. The new list is saved and selected in your draft. Save the task to apply the assignment.
 
-From the task list, **All Lists → New List…** creates a list and filters to it. Choose **All Lists → Manage Lists…** or **Actions → Manage Lists** to manage Inbox, Work, Personal and your own lists. In Manage Lists, use **New List** (⌘N / Ctrl+N) to create another list. Press Enter on a list to rename it. The number beside each list includes completed tasks.
+From the task list, **All Lists → New List…** creates a list and filters to it. Choose **All Lists → Manage Lists…** to manage Inbox, Work, Personal and your own lists. In Manage Lists, use **New List** (⌘N / Ctrl+N) to create another list. Press Enter on a list to rename it. The number beside each list includes completed tasks.
 
 Choose **Actions → Set as Default** to set the list for new tasks. If you add a task while filtering by a specific list, that list is preselected instead. On first launch, Todos imports the **Initial default list** setting and any lists used by existing tasks. After that, change the default in **Manage Lists**.
 
@@ -62,7 +62,7 @@ The reminders permission lets Beam show the task title, list and due date on scr
 
 Beam asks before discarding changes when you use Back, Esc or Cancel. Restoring the original values clears that prompt.
 
-In **Todos**, click a row to select it or double-click it to open **Edit Todo**. The checkbox toggles completion. Completed tasks move to **Completed** by default, and **All Tasks → Show Completed** controls their visibility. Enter opens the editor by default and follows any saved **Primary Enter action** preference.
+In **Todos**, click a row to select it or double-click it to open **Edit Todo**. The row checkbox changes completion immediately. In **Edit Todo**, check **Done** to complete the task or uncheck it to reopen it. Choose **Save Changes** to apply the status together with your edits. Set priority and due date in the same editor. Completed tasks move to **Completed** by default, and **All Lists → Show Completed** controls their visibility. Enter opens the editor by default and follows any saved **Primary Enter action** preference.
 
 | Shortcut in Todos | Action |
 | --- | --- |

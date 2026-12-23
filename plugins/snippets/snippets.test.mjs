@@ -38,6 +38,7 @@ test("legacy tags stay stored but aren't searchable, displayed or editable", asy
   const { update, item } = worker;
   const list = await update();
   assert.equal(list.preview.detail.metadataStyle, "inline");
+  assert.ok(!list.sections[0].items[0].actions.some(a => a.id === "view"));
   assert.doesNotMatch(JSON.stringify(list), /legacy-only/);
   assert.equal((await update({ type: "search_change", value: "legacy-only" })).sections.length, 0);
   assert.equal((await update({ type: "search_change", value: "work" })).sections.length, 1);
@@ -64,8 +65,8 @@ test("repeated copies keep the filtered list open even with an old hide preferen
 });
 
 test("copying a filled template returns to its detail view", async t => {
-  const { update, item, calls } = await snippets(t, { format: "Template", body: "Hi {name}" });
-  await update();
+  const { update, item, calls } = await snippets(t, { format: "Template", body: "Hi {name}" }, { side_preview: "false" });
+  assert.ok((await update()).sections[0].items[0].actions.some(a => a.id === "view"));
   const detail = await update({ type: "action", actionId: "view", itemId: item.id });
   assert.equal((await update({ type: "action", actionId: "copy" })).kind, "form");
   await update({ type: "form_change", fieldId: "name", value: "Alex" });

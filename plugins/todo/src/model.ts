@@ -6,6 +6,7 @@ export const repeats = ["never", "daily", "weekdays", "weekly", "monthly", "year
 export type Repeat = typeof repeats[number];
 
 interface TaskDetails {
+  completed: boolean;
   repeat: Repeat;
   reminder: string;
   subtasks: ChecklistItem[];
@@ -21,7 +22,6 @@ export interface TodoItem extends TaskDetails {
   priority: Priority;
   dueDate: string; // YYYY-MM-DD or ""
   listId: string;
-  completed: boolean;
   completedAt: number | null;
   createdAt: number;
   updatedAt: number;
@@ -42,7 +42,7 @@ export interface TodoDraft extends TaskDetails {
 export function isDraftDirty(state: TodoState, draft: TodoDraft) {
   const initial = state.initialDraft;
   return !!draft.conflict || (!!initial && (
-    (["title", "notes", "priority", "dueDate", "listId", "repeat", "reminder"] as const).some(key => initial[key] !== draft[key]) ||
+    (["title", "notes", "priority", "dueDate", "listId", "repeat", "reminder", "completed"] as const).some(key => initial[key] !== draft[key]) ||
     JSON.stringify(initial.subtasks) !== JSON.stringify(draft.subtasks) ||
     parseTags(initial.tags).join(",") !== parseTags(draft.tags).join(",")
   ));
@@ -259,7 +259,7 @@ export function createDraft(
   tag = "",
 ): TodoDraft {
   return {
-    editingId: null,
+    editingId: null, completed: false,
     repeat: "never", reminder: "", subtasks: [],
     title: initialTitle,
     tags: tag ? tag + "," : "",
@@ -273,6 +273,6 @@ export function createDraft(
   };
 }
 
-export function editDraft({ id, title, notes, tags, priority, dueDate, listId, repeat, reminder, subtasks }: TodoItem): TodoDraft {
-  return { editingId: id, title, notes, tags: tags.length ? tags.join(",") + "," : "", priority, dueDate, listId, repeat, reminder, subtasks, errors: {} };
+export function editDraft({ id, title, notes, tags, priority, dueDate, listId, completed, repeat, reminder, subtasks }: TodoItem): TodoDraft {
+  return { editingId: id, title, notes, tags: tags.length ? tags.join(",") + "," : "", priority, dueDate, listId, completed, repeat, reminder, subtasks, errors: {} };
 }

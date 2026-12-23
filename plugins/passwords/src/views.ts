@@ -133,7 +133,7 @@ export function gate(mode: Gate, compact: boolean, error?: FormError, options: {
       ...(!unlock ? [masked("confirm", "Confirm Mastercode")] : []),
     ],
     errors: error ? { [error.field]: error.message } : undefined,
-    actions: change ? [lock] : unlock && !manage ? [...links, { id: "manage", label: "Manage Vaults" }, removeVault] : links,
+    actions: change ? [lock] : unlock && !manage ? [...links, { id: "manage", label: "Manage Vaults" }] : links,
   };
 }
 
@@ -222,7 +222,7 @@ function favorite(item: Item, compact: boolean) {
     label: item.favorite ? "Remove from Favorites" : "Add to Favorites" };
 }
 const remove: ActionItem = { id: "delete", label: "Delete Item", style: "destructive",
-  icon: "trash", keybinding: shortcuts.delete, group: 3,
+  icon: "trash", keybinding: shortcuts.delete, group: 5,
   confirmation: { title: "Delete this item?", description: "This permanently removes it from your vault.", confirmLabel: "Delete" } };
 
 function updated(time: number) {
@@ -301,6 +301,6 @@ export function list(name: string, items: Item[], query: string, filter: string,
       }),
     })).filter(section => section.items.length),
     preview: current ? { itemId: current.id, detail: detail(current, true, compact, current.id === selected ? feedback : {}) } : undefined,
-    emptyState, primaryAction: !current && items.length ? clear : create, actions: [create, settings, switchVault, addVault, change, lock],
+    emptyState, primaryAction: !current && items.length ? clear : create, actions: [create, settings, lock],
   };
 }

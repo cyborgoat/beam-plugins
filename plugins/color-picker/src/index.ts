@@ -31,8 +31,9 @@ const open = defineCommand<State>({
         label: action.id, value: values[action.id], action, highlighted: action.id === output,
       })) : undefined,
       errors: values ? undefined : { input: "Try #08F, rgb(0, 136, 255) or hsl(208, 100%, 50%)." },
-      submitActionId: "copy", submitLabel: "Copy " + output,
-      actions: [pickColor, ...actions.filter(action => action.id !== output)],
+      submitActionId: values ? "copy" : pickColor.id,
+      submitLabel: values ? "Copy " + output : pickColor.label,
+      actions: values ? [pickColor, ...actions.filter(action => action.id !== output)] : [pickColor],
     };
   },
   async onEvent(event, state, ctx) {

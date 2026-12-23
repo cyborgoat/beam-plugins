@@ -29,7 +29,7 @@ In **New Note**, press Enter in the title to focus the body. The title becomes t
 
 - **Group** corresponds to one folder. Root-level notes are **Ungrouped**. Choose the folder below the body to move the note on save. Choose **New Group…** to create a subfolder immediately, even while drafting. Pick its parent to nest it. Rename or delete folders in Finder or File Explorer.
 - **Tags** can contain spaces. Type a tag and press Enter or comma, or pick a suggestion. Select the × to remove a tag. Capitalization differences do not create duplicates. Beam stores tags in YAML front matter, for example `tags: ["release","team"]`. The editor, preview and **Copy Markdown** show the body without front matter.
-- **New Note** inherits the active group or tag filter. **Duplicate** carries over the group, tags and body. **Rename**, **Move to Group** and **Edit Tags** focus the corresponding field in the same editor.
+- **New Note** inherits the active group or tag filter. **Duplicate** carries over the group, tags and body. Choose **Rename** to focus the title. To move a note or change its tags, open **Edit Note** and use **Group** or **Tags**. You can also create a group from **All Notes → New Group…**.
 
 Use **Preview** to read a draft, then **Keep Editing** to return. Save explicitly with ⌘S or Ctrl+S. Moving or renaming changes the real file path. Beam refuses to overwrite another file. If another editor changes a clean note, Beam refreshes it when notified. For a changed draft, reload the disk version or save a copy under a new name.
 

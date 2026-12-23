@@ -208,6 +208,7 @@ const command = defineCommand<State>({
         matchesQuery(s.query, x.title, x.category, x.body, x.language),
     );
     if (ctx.preferences.sort_order === "Title") matches.sort((a, b) => a.title.localeCompare(b.title));
+    const sidePreview = ctx.preferences.side_preview !== "false";
     const selected = matches.find((x) => x.id === s.selected) ?? matches.find(x => x.pinned) ?? matches[0];
     return {
       kind: "list",
@@ -215,8 +216,8 @@ const command = defineCommand<State>({
       searchPlaceholder: "Search snippets, categories or content…",
       searchValue: s.query,
       filter,
-      split: ctx.preferences.side_preview !== "false",
-      preview: ctx.preferences.side_preview !== "false" && selected ? { itemId: selected.id, detail: detail(selected) } : undefined,
+      split: sidePreview,
+      preview: sidePreview && selected ? { itemId: selected.id, detail: detail(selected) } : undefined,
       actions: [create],
       primaryAction: create,
       emptyState: {
@@ -242,7 +243,7 @@ const command = defineCommand<State>({
               actions: [
                 copy,
                 { id: "snippet.edit", label: "Edit Snippet", keybinding: shortcuts.edit },
-                { id: "view", label: "View Snippet" },
+                ...(sidePreview ? [] : [{ id: "view", label: "View Snippet" }]),
                 { id: "duplicate", label: "Duplicate", keybinding: shortcuts.duplicate },
                 { id: "pin", label: pinned ? "Unpin" : "Pin" },
                 {

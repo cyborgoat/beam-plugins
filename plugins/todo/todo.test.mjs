@@ -49,7 +49,7 @@ async function worker(t, tasks = legacy) {
     },
     action: (actionId, itemId, confirmed) => event({ type: "action", actionId, itemId, confirmed }),
     field: (fieldId, value) => event({ type: "form_change", fieldId, value }),
-    submit: () => event({ type: "form_submit", actionId: "form.submit" }),
+    submit: confirmed => event({ type: "form_submit", actionId: "form.submit", confirmed }),
     back: () => event({ type: "pop" }),
     event,
   };
@@ -101,6 +101,7 @@ test("agent edits refresh filtered tasks and never overwrite an open draft", asy
   const conflict = await refresh();
   assert.equal(conflict.fields[0].value, "My draft");
   assert.equal(conflict.submitLabel, "Save a Copy");
+  assert.ok(!conflict.fields.some(field => field.id === "completed"));
   await w.submit();
   assert.equal(w.saved().todos.find(item => item.id === "a").title, "Updated keys");
   assert.equal(w.saved().todos[0].title, "My draft");
@@ -116,7 +117,7 @@ test("migrates once and opens the editor directly, preserving task context", asy
   const row = rows(view)[0];
   assert.equal(row.primaryAction.id, "todo.edit");
   assert.equal(row.openAction.id, "todo.edit");
-  assert.equal(row.actions.filter(a => a.id === "todo.edit").length, 1);
+  assert.deepEqual(row.actions.map(a => a.id), ["todo.edit", "todo.toggle", "todo.copy", "todo.delete"]);
   await w.event({ type: "search_change", value: "keys" });
   const edit = await w.action(row.openAction.id, row.id);
   assert.equal(edit.title, "Edit Todo");
@@ -135,8 +136,12 @@ test("migrates once and opens the editor directly, preserving task context", asy
 
 test("manages empty lists, validates names and remembers the new default", async t => {
   const w = await worker(t, []);
-  assert.ok((await w.mount()).actions.some(a => a.id === "lists.manage"));
-  await w.action("lists.manage");
+  const list = await w.mount();
+  assert.deepEqual(list.actions.map(a => a.id), ["todo.new"]);
+  const options = list.filter.groups.flatMap(g => g.options);
+  assert.ok(options.some(o => o.value === "lists.manage"));
+  assert.ok(options.some(o => o.value === "toggle:completed"));
+  await w.event({ type: "filter_change", value: "lists.manage" });
   await w.action("lists.new");
   for (const name of ["  ", " work "]) {
     await w.field("name", name);
@@ -157,14 +162,14 @@ test("renames in place, preselects the filter and moves all tasks only on confir
   const { lists, defaultListId } = w.saved();
   const { id } = lists.find(l => l.name === "Travel");
   await w.event({ type: "filter_change", value: "list:" + id });
-  await w.action("lists.manage");
+  await w.event({ type: "filter_change", value: "lists.manage" });
   await w.action("lists.rename", id);
   await w.field("name", "Trips");
   await w.submit();
   assert.equal((await w.back()).filter.label, "Trips");
   assert.equal(listField(await w.action("todo.new")).value, id);
   await w.back();
-  const trips = rows(await w.action("lists.manage")).find(row => row.id === id);
+  const trips = rows(await w.event({ type: "filter_change", value: "lists.manage" })).find(row => row.id === id);
   assert.match(trips.actions.find(a => a.id === "lists.delete").confirmation.description, /2 tasks.*Inbox/);
   await w.action("lists.delete", id);
   assert.equal(w.saved().todos[0].listId, id);
@@ -356,4 +361,63 @@ test("an independent reminder works without a due date and the last step never c
   assert.equal((await w.field("reminder", "")).dirty, true);
   await w.submit();
   assert.deepEqual(w.saved().$beamReminders, []);
+});
+
+test("Done is staged until save and reopens the same task", async t => {
+  const w = await worker(t);
+  const done = view => view.fields.find(f => f.id === "completed");
+  await w.mount();
+  const editor = await w.action("todo.edit", "a");
+  assert.equal(done(editor).kind, "checkbox");
+  assert.equal(done(editor).value, "false");
+  assert.equal((await w.field("completed", "true")).dirty, true);
+  assert.equal((await w.field("completed", "false")).dirty, false);
+  await w.field("completed", "true");
+  await w.back();
+  assert.equal(done(await w.action("todo.edit", "a")).value, "false");
+  await w.field("notes", "Collected");
+  await w.field("completed", "true");
+  w.failSave("Storage unavailable");
+  const retry = await w.submit();
+  assert.equal(done(retry).value, "true");
+  assert.equal(w.saved().todos[0].completed, false);
+  w.failSave(null);
+  await w.submit();
+  const saved = w.saved().todos[0];
+  assert.equal(saved.notes, "Collected");
+  assert.ok(saved.completed && saved.completedAt);
+  assert.equal(done(await w.action("todo.edit", "a")).value, "true");
+  await w.field("completed", "false");
+  await w.submit();
+  assert.equal(w.saved().todos[0].completed, false);
+  assert.equal(w.saved().todos[0].completedAt, null);
+});
+
+test("completing from a reminder confirms edited steps and advances the edited schedule once", async t => {
+  const w = await worker(t, [{ id: "a", title: "Order" }]);
+  await w.mount("list", {}, "beam:reminder:a");
+  await w.field("title", "Order supplies");
+  await w.field("dueDate", "2096-01-31");
+  await w.field("repeat", "monthly");
+  await w.field("reminder", "2096-01-30T10:00");
+  await w.field("subtasks", JSON.stringify([{ id: "one", title: "Count stock", completed: false }]));
+  const editor = await w.field("completed", "true");
+  const prompt = editor.actions.find(a => a.id === editor.submitActionId).confirmation;
+  assert.match(prompt.title, /Order supplies/);
+  assert.match(prompt.description, /1 unfinished subtask/);
+  assert.equal((await w.submit()).kind, "form");
+  assert.equal(w.saved().todos.length, 1);
+  assert.equal(w.saved().todos[0].title, "Order");
+  await w.submit(true);
+  const [next, done] = w.saved().todos;
+  assert.ok(done.completed && done.subtasks[0].completed);
+  assert.equal(done.title, "Order supplies");
+  assert.equal(next.dueDate, "2096-02-29");
+  assert.equal(next.subtasks[0].completed, false);
+  assert.deepEqual(w.saved().$beamReminders.map(r => r.at), ["2096-02-28T10:00"]);
+  await w.action("todo.edit", done.id);
+  await w.field("completed", "false");
+  await w.submit();
+  assert.equal(w.saved().todos.length, 2);
+  assert.equal(w.saved().todos.filter(todo => todo.repeat !== "never").length, 1);
 });

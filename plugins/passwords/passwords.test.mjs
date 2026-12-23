@@ -93,6 +93,7 @@ test("setup, manual lock, failed unlock and changing Mastercode", async () => {
   assert.equal((await f.action("lock")).submitActionId, "unlock");
   assert.ok((await f.submit("unlock", { master: "incorrect" })).errors);
   assert.equal((await f.submit("unlock", { master })).kind, "list");
+  await f.action("settings");
   await f.action("change");
   const replacement = master + " new";
   const values = { master: replacement, confirm: replacement };
@@ -384,6 +385,7 @@ test("vault settings require reauthentication, confirmation and one successful t
   assert.equal((await f.action("settings")).submitActionId, "unlock");
   const list = await f.submit("unlock", { master });
   assert.ok(list.headerActions.some(a => a.id === "settings"));
+  assert.deepEqual(list.actions.map(a => a.id), ["new", "settings", "lock"]);
   assert.equal((await f.submit("wipe", values)).kind, "list");
   await f.send({ type: "search_change", value: "Original" });
   const settings = await f.action("settings");
@@ -488,6 +490,7 @@ test("existing Personal stays intact while creating, editing, switching, recover
   await f.change("body", "Work secret");
   await f.submit("save", {});
   await f.send({ type: "pop" });
+  await f.action("settings");
   const chooser = await f.action("switch");
   const work = chooser.fields[0].value;
   assert.notEqual(work, id);
@@ -553,6 +556,8 @@ test("deletion needs confirmation and a valid credential for exactly the selecte
 
 test("an outdated delete confirmation cannot remove an updated vault", async () => {
   const f = await vaultWithNote();
+  assert.ok(!f.view().actions.some(a => a.id === "delete-vault"));
+  await f.action("manage");
   const form = await f.action("delete-vault");
   const newer = await save(f.legacy, await unlock(f.data.raw, master), []);
   assert.match((await f.submit(form.submitActionId, { credential: master }, true)).errors.credential, /changed/);

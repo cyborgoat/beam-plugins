@@ -6,7 +6,7 @@ import { changeMaster, copyToken, deleteVault, discardToken, finish, InvalidMast
 import { chooser, detail, editor, deletionForm, gate, list, minimumLength, tokenPrompt, vaultSettings, wipeForm,
   type Feedback, type FormError, type TokenMode } from "./views.ts";
 
-type Screen = { kind: "list" } | { kind: "choose"; query: string } | { kind: "change"; from: "settings" | "list" } |
+type Screen = { kind: "list" } | { kind: "choose"; query: string } | { kind: "change" } |
   { kind: "settings" } | { kind: "wipe" } |
   { kind: "detail"; itemId: string } |
   { kind: "edit"; draft: Item; from: "choose" | "detail" | "list" };
@@ -206,7 +206,7 @@ async function submit(state: Open, event: Submit, ctx: CommandContext): Promise<
       return { mode: "wipe", ref: state.ref, pending: await prepareWipe(vault, values.current ?? "", values.master) };
     }
     state.vault = await changeMaster(slot(ctx.storage, state.ref), vault, values.current ?? "", values.master);
-    navigate(state, { kind: screen.from });
+    navigate(state, { kind: "settings" });
     return;
   }
   if (screen.kind !== "edit" || event.actionId !== "save") return;
@@ -239,8 +239,7 @@ async function handle(state: Open, event: PluginEvent, ctx: CommandContext) {
   const { screen, vault } = state;
   if (event.type === "pop") {
     if (screen.kind === "list") return ctx.popToRoot();
-    if (screen.kind === "wipe") return navigate(state, { kind: "settings" });
-    if (screen.kind === "change") return navigate(state, { kind: screen.from });
+    if (screen.kind === "wipe" || screen.kind === "change") return navigate(state, { kind: "settings" });
     if (screen.kind === "edit" && screen.from === "choose") navigate(state, { kind: "choose", query: "" });
     else if (screen.kind === "edit" && screen.from === "detail") navigate(state, { kind: "detail", itemId: screen.draft.id });
     else navigate(state, { kind: "list" });
@@ -271,8 +270,7 @@ async function handle(state: Open, event: PluginEvent, ctx: CommandContext) {
   }
   if (event.type !== "action") return;
   const { actionId, itemId } = event;
-  const canManage = screen.kind === "list" || screen.kind === "settings";
-  if (actionId === "lock" || (canManage && ["switch", "create-vault", "delete-vault"].includes(actionId))) {
+  if (actionId === "lock" || (screen.kind === "settings" && ["switch", "create-vault", "delete-vault"].includes(actionId))) {
     conceal(state);
     const next = await locked(ctx, state.ref.id);
     if ("blocked" in next) return next;
@@ -282,9 +280,7 @@ async function handle(state: Open, event: PluginEvent, ctx: CommandContext) {
   }
   if (screen.kind === "list" && actionId === "settings") return navigate(state, { kind: "settings" });
   if (screen.kind === "settings" && actionId === "wipe") return navigate(state, { kind: "wipe" });
-  if ((screen.kind === "settings" || screen.kind === "list") && actionId === "change") {
-    return navigate(state, { kind: "change", from: screen.kind });
-  }
+  if (screen.kind === "settings" && actionId === "change") return navigate(state, { kind: "change" });
   if (screen.kind === "choose" && actionId === "choose" && isKind(itemId)) {
     const now = Date.now();
     navigate(state, { kind: "edit", from: "choose", draft: {
@@ -373,7 +369,7 @@ export const command = defineCommand<State>({
         if (event.type === "action" && state.ref && (mode === "unlock" || mode === "reset")) {
           if (event.actionId === "forgot" && state.recoverable) return { ...state, route: "reset", error: undefined };
           if (event.actionId === "create-vault") return { ...state, route: "create", error: undefined };
-          if (event.actionId === "delete-vault" && state.stored) return { ...state, route: "delete", error: undefined };
+          if (event.actionId === "delete-vault" && mode === "unlock" && state.manage && state.stored) return { ...state, route: "delete", error: undefined };
           if (event.actionId === "manage") return { ...state, manage: true, error: undefined };
         }
         if (event.type === "form_change") {

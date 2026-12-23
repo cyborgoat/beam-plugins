@@ -1,5 +1,5 @@
 import { parseChecklist, parseTags, type CommandContext, type PluginEvent } from "@x21labs/beam-plugin-sdk";
-import { manageListsAction, newListOption } from "./actions.ts";
+import { completionConfirmation, manageListsOption, newListOption } from "./actions.ts";
 import { todayIso, repeats, type Repeat, createDraft, editDraft, hasTag, isDraftDirty, newId, normalizePriority, showsCompleted, type ListManager, type TodoDraft, type TodoItem, type TodoState } from "./model.ts";
 import { anchor, scheduleErrors, toggleTask } from "./schedule.ts";
 import { loadTodos, saveTodos } from "./storage.ts";
@@ -80,6 +80,8 @@ function changeDraft(draft: TodoDraft, fieldId: string, value: string): TodoDraf
     case "tags":
     case "dueDate":
       return { ...draft, [fieldId]: value, errors };
+    case "completed":
+      return draft.editingId ? { ...draft, completed: value === "true", errors } : draft;
     case "reminder":
       // Some native date-time inputs include seconds even with a minute step.
       return { ...draft, reminder: value.replace(/^(\d{4}-\d\d-\d\dT\d\d:\d\d):\d\d(?:\.\d+)?$/, "$1"), errors };
@@ -97,7 +99,16 @@ function changeDraft(draft: TodoDraft, fieldId: string, value: string): TodoDraf
   }
 }
 
-async function submitDraft(ctx: CommandContext, state: TodoState): Promise<TodoState> {
+async function saveToggle(ctx: CommandContext, state: TodoState, todo: TodoItem, confirmed?: boolean, editor?: TodoState) {
+  if (!confirmed && !todo.completed && completionConfirmation(todo.title, todo.subtasks)) return editor ?? state;
+  const { item, next } = toggleTask(todo, Date.now());
+  const todos = state.todos.map(t => t.id === todo.id ? item : t);
+  if (next) todos.unshift(next);
+  return saveChange(ctx, { ...state, todos },
+    next ? "Next occurrence · " + next.dueDate : item.completed ? "Task completed" : "Task reopened", editor);
+}
+
+async function submitDraft(ctx: CommandContext, state: TodoState, confirmed?: boolean): Promise<TodoState> {
   const { draft } = state;
   if (!draft) return state;
   const errors = scheduleErrors(draft);
@@ -123,12 +134,14 @@ async function submitDraft(ctx: CommandContext, state: TodoState): Promise<TodoS
     listId: draft.listId,
     updatedAt: now,
   };
+  const list = { ...state, startedInForm: false, draft: null, initialDraft: null };
+  if (previous && previous.completed !== draft.completed) {
+    return saveToggle(ctx, list, { ...previous, ...changes }, confirmed, state);
+  }
   const todos = editing
     ? state.todos.map((todo) => todo.id === draft.editingId ? { ...todo, ...changes } : todo)
     : [{ ...changes, id: newId(), completed: false, completedAt: null, createdAt: now }, ...state.todos];
-  return saveChange(ctx, {
-    ...state, todos, startedInForm: false, draft: null, initialDraft: null,
-  }, editing ? "Task updated" : "Task added", state);
+  return saveChange(ctx, { ...list, todos }, editing ? "Task updated" : "Task added", state);
 }
 
 async function handleManagerEvent(
@@ -208,7 +221,7 @@ export async function handleTodoEvent(event: PluginEvent | { type: "agent_data_c
       if (event.value === newListOption.value) {
         return { ...state, manager: { search: "", draft: { name: "", returnTo: "tasks" } } };
       }
-      if (event.value === manageListsAction.id) return { ...state, manager: { search: "" } };
+      if (event.value === manageListsOption.value) return { ...state, manager: { search: "" } };
       return event.value === "toggle:completed" ? toggleCompleted(state, ctx) : { ...state, filter: event.value };
     case "pop":
       return closeScreen(ctx, state);
@@ -223,7 +236,7 @@ export async function handleTodoEvent(event: PluginEvent | { type: "agent_data_c
         draft: changeDraft(state.draft, event.fieldId, event.value),
       };
     case "form_submit":
-      return submitDraft(ctx, state);
+      return submitDraft(ctx, state, event.confirmed);
     case "action":
       break;
     default:
@@ -231,8 +244,6 @@ export async function handleTodoEvent(event: PluginEvent | { type: "agent_data_c
   }
 
   switch (event.actionId) {
-    case "lists.manage":
-      return { ...state, manager: { search: "" } };
     case "todo.new": {
       const listId = state.filter.startsWith("list:") ? state.filter.slice(5) : state.defaultListId;
       const tag = state.filter.startsWith("tag:") ? state.filter.slice(4) : "";
@@ -241,44 +252,22 @@ export async function handleTodoEvent(event: PluginEvent | { type: "agent_data_c
       if (state.mode === "today") draft.dueDate = todayIso();
       return { ...state, draft };
     }
-    case "todo.toggle_show_completed":
-      return toggleCompleted(state, ctx);
     case "form.submit":
-      return submitDraft(ctx, state);
+      return submitDraft(ctx, state, event.confirmed);
     case "form.cancel":
       return closeScreen(ctx, state);
   }
 
-  const payload = event.payload as { id?: string; priority?: string; dueDate?: string } | undefined;
+  const payload = event.payload as { id?: string } | undefined;
   const targetId = payload?.id ?? event.itemId;
   const todo = state.todos.find((item) => item.id === targetId);
   if (!todo) return state;
 
-  const updateTodo = (changes: Partial<Pick<TodoItem, "anchorDate" | "priority" | "dueDate">>, message: string) => {
-    const todos = state.todos.map((item) => item.id === todo.id ? { ...item, ...changes, updatedAt: Date.now() } : item);
-    return saveChange(ctx, { ...state, todos }, message);
-  };
-
   switch (event.actionId) {
     case "todo.edit":
       return { ...state, draft: editDraft(todo) };
-    case "todo.toggle": {
-      if (!todo.completed && todo.subtasks.some(step => !step.completed) && !event.confirmed) return state;
-      const { item, next } = toggleTask(todo, Date.now());
-      const todos = state.todos.map(t => t.id === todo.id ? item : t);
-      if (next) todos.unshift(next);
-      return saveChange(ctx, { ...state, todos },
-        next ? "Next occurrence · " + next.dueDate : item.completed ? "Task completed" : "Task reopened");
-    }
-    case "todo.set_priority": {
-      const priority = normalizePriority(payload?.priority);
-      return updateTodo({ priority }, "Priority updated");
-    }
-    case "todo.set_due": {
-      const dueDate = payload?.dueDate ?? "";
-      if (!dueDate && todo.repeat !== "never") return state;
-      return updateTodo({ dueDate, anchorDate: anchor(todo, dueDate, todo.repeat) }, dueDate ? "Due date updated" : "Due date cleared");
-    }
+    case "todo.toggle":
+      return saveToggle(ctx, state, todo, event.confirmed);
     case "todo.copy":
       await ctx.copyText(todo.title);
       await ctx.showToast("Title copied");

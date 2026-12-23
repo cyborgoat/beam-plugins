@@ -51,7 +51,9 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
   assert.equal(detached.tab.dirty, true);
   assert.equal(detached.recovery.key, JSON.parse(snapshot).draftKey);
   event({ type: "form_submit", actionId: "save" });
-  assert.equal((await last()).tab.documentId, "test/1");
+  const saved = await last();
+  assert.equal(saved.tab.documentId, "test/1");
+  assert.ok(!saved.actions.some(a => a.id === "reload"));
   assert.equal(doc.body, "Final keystroke");
   assert.deepEqual(doc.tags, ["planning"]);
   field("title", "Second");
@@ -62,6 +64,7 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
   event({ type: "notes_change" });
   const conflict = await last();
   assert.equal(conflict.tab.dirty, true);
+  assert.ok(conflict.actions.some(a => a.id === "reload"));
   assert.equal(conflict.fields.find(f => f.id === "body").value, "My edits");
   assert.equal(conflict.submitLabel, "Save a Copy");
   event({ type: "agent_data_change" });
@@ -95,7 +98,10 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
   item = { id: "3", path: "Work/New.md", modified: 3 };
   doc = { body: "Created", header: "", tags: [], revision: "3" };
   event({ type: "agent_data_change" });
-  assert.equal((await last()).sections[0].items[0].title, "New");
+  const library = await last();
+  assert.equal(library.sections[0].items[0].title, "New");
+  assert.ok(!library.sections[0].items[0].actions.some(a => ["folder", "tags"].includes(a.id)));
+  assert.ok(library.filter.groups[0].options.some(o => o.value === ":new:"));
   event({ type: "selection_change", itemId: "3" });
   assert.equal((await last()).preview.detail.body, "Created");
   doc = { ...doc, body: "Edited", revision: "4" };

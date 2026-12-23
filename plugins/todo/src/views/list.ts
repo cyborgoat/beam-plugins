@@ -27,7 +27,7 @@ import {
   type TodoState,
 } from "../model.ts";
 
-import { addTaskAction, completedVisibilityAction, manageListsAction, newListOption, taskActions } from "../actions.ts";
+import { addTaskAction, manageListsOption, newListOption, taskActions } from "../actions.ts";
 
 const BUCKET_ORDER: DateBucket[] = [
   "overdue",
@@ -209,7 +209,7 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView |
           checked: state.filter === "all",
         },
         newListOption,
-        { value: manageListsAction.id, label: "Manage Lists…", icon: manageListsAction.icon },
+        manageListsOption,
       ],
     },
     {
@@ -291,7 +291,7 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView |
       action: addTaskAction,
     },
     primaryAction: addTaskAction,
-    actions: [addTaskAction, manageListsAction, completedVisibilityAction(showCompleted)],
+    actions: [addTaskAction],
   };
   if (state.mode !== "upcoming") return list;
   const tasks = new Map(filtered.map(todo => [todo.id, todo]));

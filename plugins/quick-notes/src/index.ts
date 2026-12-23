@@ -44,8 +44,8 @@ interface State {
   group?: { name: string; parent: string; error?: string };
 }
 const choose = { id: "choose", label: "Choose Folder", icon: "folder" };
-const create = { id: "note.new", label: "New Note", icon: "plus-circle", keybinding: shortcuts.new, group: 3 };
-const newGroup = { id: "newGroup", label: "New Group", icon: "folder", group: 3 };
+const create = { id: "note.new", label: "New Note", icon: "plus-circle", keybinding: shortcuts.new };
+const newGroup = { value: ":new:", label: "New Group…", icon: "plus-circle" };
 const refresh = { id: "refresh", label: "Refresh Notes", keybinding: shortcuts.refresh, group: 3 };
 const open = { id: "open", label: "Open in Default Editor", keybinding: shortcuts.open, group: 2 };
 const reveal = { id: "reveal", label: "Reveal in Folder", icon: "folder", group: 2 };
@@ -307,8 +307,6 @@ function actions(s: State, item: NoteItem, previewFirst: boolean): ActionItem[] 
   return [
     ...(previewFirst ? [view, edit] : [edit, view]),
     { id: "title", label: "Rename", keybinding: shortcuts.rename },
-    { id: "folder", label: "Move to Group", icon: "folder", group: 1 },
-    { id: "tags", label: "Edit Tags", icon: "tag", group: 1 },
     pinAction,
     { id: "copy", label: "Copy Markdown", keybinding: shortcuts.copy, group: 2 },
     { ...duplicate, label: "Duplicate", group: 2 }, open, reveal,
@@ -325,7 +323,7 @@ function groupOptions(data: NoteResults) {
 function filterFor(data: NoteResults, value: string): ListFilter {
   const groups = [
     { options: [{ value: "all", label: "All Notes" }, { value: "pinned", label: "Pinned", icon: "star" },
-      { value: "group:", label: "Ungrouped", icon: "inbox" }] },
+      { value: "group:", label: "Ungrouped", icon: "inbox" }, newGroup] },
     { title: "Groups", options: data.folders.filter(Boolean).map(path => ({
       value: "group:" + path, label: groupName(path), icon: "folder",
     })) },
@@ -337,19 +335,22 @@ function filterFor(data: NoteResults, value: string): ListFilter {
     groups: groups.map(group => ({ ...group, options: group.options.map(o => ({ ...o, checked: o.value === option.value })) })),
   };
 }
-const createOption = ":new:";
 function editor(s: State, d: Draft): FormView {
   const options = groupOptions(s.data!);
-  options.push({ value: createOption, label: "New Group…", icon: "plus-circle" });
+  options.push(newGroup);
+  const edited = dirty(s);
   return {
     kind: "form", editor: true, layout: "document",
-    badge: { icon: "book", label: "Quick Notes" }, dirty: dirty(s),
+    badge: { icon: "book", label: "Quick Notes" }, dirty: edited,
     title: d.id ? "Edit Note" : "New Note",
     submitLabel: s.conflict ? "Save a Copy" : "Save Note", submitActionId: s.conflict ? "duplicate" : "save",
     notice: s.conflict ? "File changed or moved. Save a copy to keep your edits, or reload to discard them."
       : s.error,
     toolbar: s.conflict ? [reload] : [toggle],
-    actions: [toggle, newGroup, ...(d.id ? [reload, duplicate, open, reveal] : [])],
+    actions: [
+      toggle, ...(d.id ? [duplicate, open, reveal] : []),
+      ...(d.id && (edited || s.conflict) ? [{ ...reload, group: 3 }] : []),
+    ],
     fields: [
       {
         kind: "text", id: "title", label: "Note title", value: d.title,
@@ -359,11 +360,10 @@ function editor(s: State, d: Draft): FormView {
         kind: "tags",
         id: "tags", label: "Tags", value: d.tags, suggestions: s.data!.tags,
         placeholder: "Add a tag…",
-        autoFocus: s.focus === "tags",
       },
       { kind: "textarea", id: "body", label: "Markdown", placeholder: "Start writing in Markdown…", rows: 8, value: d.body },
       {
-        kind: "select", id: "folder", label: "Group", value: d.folder, options, autoFocus: s.focus === "folder",
+        kind: "select", id: "folder", label: "Group", value: d.folder, options,
       },
     ],
   };
@@ -475,7 +475,7 @@ const command = defineCommand<State>({
     const filtered = s.query || filter.value !== "all";
     const copies = filtered ? [] : s.recovered;
     const restore = { id: "recover", label: "Restore Draft" };
-    const discard: ActionItem = { id: "forget", label: "Discard Draft", style: "destructive",
+    const discard: ActionItem = { id: "forget", label: "Discard Draft", style: "destructive", group: 4,
       confirmation: { title: "Discard this draft?", description: "Only the unsaved recovery copy will be removed.", confirmLabel: "Discard" } };
     return {
       kind: "list", title: "Quick Notes", searchValue: s.query,
@@ -483,7 +483,7 @@ const command = defineCommand<State>({
       searchPlaceholder: "Search notes, groups, or #tags…", filter,
       split: sidePreview, trackSelection: !sidePreview, preview: sidePreview ? s.preview : undefined,
       header: warning ? { title: warning } : undefined,
-      actions: [create, newGroup, refresh], primaryAction: create,
+      actions: [create, refresh], primaryAction: create,
       emptyState: {
         title: filtered ? "No matching notes" : "No Markdown notes yet",
         description: filtered ? "Create a note here or switch to All Notes." : "Create your first note or add Markdown files to your folder.",
@@ -548,12 +548,17 @@ const command = defineCommand<State>({
       await load(s, ctx, false);
       return;
     }
-    if (e.type === "filter_change") { s.filter = e.value; await saveListPreference(ctx.storage, { filter: s.filter }); return; }
+    if (e.type === "filter_change") {
+      if (e.value === newGroup.value) return beginGroup(s);
+      s.filter = e.value;
+      await saveListPreference(ctx.storage, { filter: s.filter });
+      return;
+    }
     if (e.type === "form_change") {
       if (s.group) {
         s.group = { ...s.group, [e.fieldId]: e.value, error: undefined };
       } else if (s.draft) {
-        if (e.fieldId === "folder" && e.value === createOption) return beginGroup(s);
+        if (e.fieldId === "folder" && e.value === newGroup.value) return beginGroup(s);
         s.error = undefined;
         s.editedAt = Date.now();
         s.draft = { ...s.draft, [e.fieldId]: e.value };
@@ -599,8 +604,6 @@ const command = defineCommand<State>({
         return;
       case create.id:
         return add(s, s.query.includes("#") || invalid(s.query) || /\.(md|markdown)$/i.test(s.query) ? "" : s.query);
-      case newGroup.id:
-        return beginGroup(s);
       case "refresh":
         await load(s, ctx);
         return;
@@ -645,7 +648,7 @@ const command = defineCommand<State>({
     if (e.actionId === "copy") return ctx.copyText(doc.body);
     const draft = fromFile(item, doc);
     if (e.actionId === "duplicate") return copyDraft(s, draft);
-    start(s, draft, e.actionId);
+    if (e.actionId === edit.id || e.actionId === "title") start(s, draft, e.actionId);
   },
 });
 definePlugin({ preferredHeight: 820, commands: { list: command, new: command } });

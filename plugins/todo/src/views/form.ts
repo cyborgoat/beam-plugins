@@ -1,5 +1,5 @@
 import { shortcuts, type FormView, type ActionItem } from "@x21labs/beam-plugin-sdk";
-import { newListOption } from "../actions.ts";
+import { completionConfirmation, newListOption } from "../actions.ts";
 import {
   addDaysIso,
   isDraftDirty,
@@ -12,9 +12,9 @@ import {
   type TodoState,
 } from "../model.ts";
 
-export function formActions(submitLabel: string, dirty: boolean): ActionItem[] {
+export function formActions(submitLabel: string, dirty: boolean, confirmation?: ActionItem["confirmation"]): ActionItem[] {
   return [
-    { id: "form.submit", label: submitLabel, keybinding: shortcuts.save },
+    { id: "form.submit", label: submitLabel, keybinding: shortcuts.save, confirmation },
     {
       id: "form.cancel",
       label: "Cancel",
@@ -111,6 +111,9 @@ export function renderFormView(state: TodoState, draft: TodoDraft, capabilities:
         },
         { kind: "datetime" as const, id: "reminder", label: "Reminder", value: draft.reminder },
       ] : []),
+      ...(saved ? [{
+        kind: "checkbox", id: "completed", label: "Done", value: draft.completed ? "true" : "false",
+      } as const] : []),
       {
         kind: "checklist", id: "subtasks", label: "Subtasks", placeholder: "Add subtask",
         value: JSON.stringify(draft.subtasks),
@@ -125,6 +128,7 @@ export function renderFormView(state: TodoState, draft: TodoDraft, capabilities:
         maxLength: 4000,
       },
     ],
-    actions: formActions(submitLabel, dirty),
+    actions: formActions(submitLabel, dirty, saved && !saved.completed && draft.completed
+      ? completionConfirmation(draft.title.trim(), draft.subtasks) : undefined),
   };
 }

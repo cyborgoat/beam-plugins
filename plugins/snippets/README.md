@@ -16,7 +16,7 @@ Change the prefix or edit the comma-separated subcommands in **Settings → Plug
 
 ## Working with snippets
 
-In **Settings**, choose the initial format for new snippets or toggle the side preview. Existing snippets keep their format.
+In **Settings**, choose the initial format for new snippets or toggle the side preview. With the side preview off, choose **Actions → View Snippet** to read the full text. Existing snippets keep their format.
 
 In the list, use ⌘N / Ctrl+N to create, ⌘E / Ctrl+E to edit, ⌘D / Ctrl+D to duplicate, and ⌘C / Ctrl+C to copy. Selected text takes priority. With the search field empty, press ⌘⌫ on macOS or Delete on Windows to confirm deletion of the highlighted snippet.
 

@@ -20,7 +20,7 @@ Changing your Mastercode from the unlocked vault keeps the same recovery token. 
 
 ## Manage vaults
 
-Open **Beam Settings → Plugins → Passwords → Settings → Manage Vaults** or choose **Actions → Manage Vaults** on the unlock screen.
+From the item list, open **Vault Settings** using the gear or Actions. While locked, open **Beam Settings → Plugins → Passwords → Settings → Manage Vaults** or choose **Actions → Manage Vaults** on the unlock screen.
 
 - **Switch Vault** locks the current vault. Select another name and enter its Mastercode. The previous search, selection and visible secrets are cleared.
 - **Create New Vault** starts an independent empty vault. No credentials for the other vaults are required.

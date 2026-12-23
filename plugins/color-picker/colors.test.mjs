@@ -43,10 +43,15 @@ test("launch text never replaces the configured color, even on older hosts", asy
     assert.equal(form.errors, undefined);
   }
   const edit = value => send({ type: "event", event: { type: "form_change", fieldId: "input", value } });
-  assert.ok((await edit("pi")).errors.input);
+  const invalid = await edit("pi");
+  assert.ok(invalid.errors.input);
+  assert.equal(invalid.submitActionId, "sample");
+  assert.deepEqual(invalid.actions.map(a => a.id), ["sample"]);
   assert.equal((await edit("#fff")).fields[1].value, "#FFFFFF");
   const pick = await send({ type: "mount", commandId: "pick", capabilities: ["screenColor"], preferences: { default_format: "RGB" } });
   assert.equal(pick.fields[0].pickColor.launchCommand, "pick");
+  assert.equal(pick.submitLabel, "Copy RGB");
+  assert.deepEqual(pick.actions.map(a => a.id), ["sample", "HEX", "HSL"]);
   const sample = payload => send({ type: "event", event: { type: "action", actionId: "sample", payload } });
   assert.equal((await sample(null)).fields[0].value, "#0F766E");
   assert.equal(copied, undefined);
