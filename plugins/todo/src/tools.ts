@@ -117,7 +117,9 @@ function tool(
       if (op !== "create" && !task) throw Error("Choose a task ID from search.");
       if (op === "delete" && task) {
         data.todos = data.todos.filter((t) => t !== task);
-        return change("Delete task · " + task.title, task.repeat === "never" ? "Permanently remove this task." : "Delete this task and stop future occurrences.", { deleted: task.id });
+        return change("Delete task · " + task.title + (task.repeat === "never" ? "" : " · Stops " + task.repeat + " repeat"),
+          "List · " + data.lists.find(l => l.id === task.listId)!.name + (task.dueDate ? " · Due " + task.dueDate : "") +
+          (task.repeat === "never" ? "\nPermanently remove this task." : "\nDelete this task and stop future occurrences."), { deleted: task.id });
       }
       const now = Date.now();
       const draft = createDraft(ctx.preferences, target.id);
@@ -204,7 +206,7 @@ export const tools = {
     { id: text, ...fields },
     ["id"],
   ),
-  delete_task: tool("delete","Delete todo",["remove todo"], "Permanently delete a task.", { id: text }, ["id"], "destructive"),
+  delete_task: tool("delete","Delete todo",["remove todo"], "Permanently delete a task by ID. For multiple tasks, submit all independent delete calls together for review.", { id: text }, ["id"], "destructive"),
   create_list: tool("newList","Add list",["new list"], "Create a named list.", { name: text }, ["name"]),
   rename_list: tool("renameList","Rename list",["edit list"], "Rename an existing list.", { list, name: text }, ["list", "name"]),
   set_default_list: tool("default","Set default list",[], "Change the default list.", { list }, ["list"]),

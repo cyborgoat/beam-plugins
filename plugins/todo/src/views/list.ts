@@ -27,6 +27,7 @@ import {
   type TodoState,
 } from "../model.ts";
 
+import { batchActions } from "../batch.ts";
 import { addTaskAction, manageListsOption, newListOption, taskActions } from "../actions.ts";
 
 const BUCKET_ORDER: DateBucket[] = [
@@ -170,7 +171,9 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView |
         const { actions, openAction, primaryAction, toggle } = taskActions(todo, toggleFirst);
         return {
           id: todo.id,
-          ...{ aiCurrent: { id: todo.id, title: todo.title } },
+          ...{ batchNote: [todo.repeat !== "never" && "Repeats " + todo.repeat,
+            todo.subtasks.some(step => !step.completed) && "Unfinished subtasks"].filter(Boolean).join(" · ") || undefined,
+            aiCurrent: { id: todo.id, title: todo.title } },
           title: todo.title,
           subtitle: todo.notes ? todo.notes.split("\n")[0] : undefined,
           meta: state.mode === "upcoming" ? undefined : date && bucket !== "today" && bucket !== "tomorrow" ? formatShortDate(date) : undefined,
@@ -258,7 +261,9 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView |
 
   const controls = [{ kind: "segmented" as const, id: "mode", label: "View", value: state.mode,
     options: [{ value: "today", label: "Today" }, { value: "upcoming", label: "Upcoming" }, { value: "all", label: "All Tasks" }] }];
+  const selection = ctx.capabilities.includes("batchActions") ? { batchActions } : {};
   const list: ListView = {
+    ...selection,
     kind: "list", controls,
     ...{ aiPlaceholder: "Ask about your tasks…" },
     title: "Todos",
@@ -296,6 +301,7 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView |
   if (state.mode !== "upcoming") return list;
   const tasks = new Map(filtered.map(todo => [todo.id, todo]));
   const calendar = {
+    ...selection,
     kind: "calendar" as const, title: "Upcoming", date: state.calendarDate, agenda: true, showCounts: true,
     controls, filter: list.filter, actions: list.actions, primaryAction: addTaskAction,
     events: sections.flatMap(section => section.items.map(row => {

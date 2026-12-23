@@ -1,6 +1,6 @@
 # Todos
 
-**Requires Beam 0.1.17 or later.** Open **Today** to see overdue tasks followed by today's tasks. **Upcoming** shows counts on the calendar and groups tasks from the selected day onward. Select a date before adding a task to use it as the due date. The Today button on the calendar returns to the current date.
+**Requires Beam 0.1.17 or later.** Open **Today** to see overdue tasks followed by today's tasks. **Upcoming** groups tasks from the selected day onward. A blue dot marks each day with tasks. The dot gets more intense at 3 and 6 tasks. Hover over a date or move to it with the arrow keys to see the exact count. Select a date before adding a task to use it as the due date. The Today button on the calendar returns to the current date.
 
 A due date takes precedence over a reminder. A task with only a reminder appears on its reminder day. Choose **All Tasks** to see undated tasks too. Launcher searches open All Tasks. Use the upper-right filter to narrow any view by list, priority or tag.
 
@@ -77,6 +77,14 @@ In **Todos**, click a row to select it or double-click it to open **Edit Todo**.
 
 With text in the search field, deletion edits the query. Use Actions to delete a task while keeping the query. The delete dialog names the task. Press Enter to confirm deletion or Esc to cancel. Returning to the list restores the query, filter, and selected task. If the selected task leaves the visible results, the highlight moves to the nearest row.
 
+### Work with multiple tasks
+
+In Today, Upcoming or All Tasks, click a task, then ⌘-click (Ctrl-click on Windows) to add or remove individual tasks. Shift-click or Shift with ↑ or ↓ selects a range. Use ⌘A / Ctrl+A to select the current results when the search field is empty. Esc clears the selection. Checkboxes still complete individual tasks.
+
+Open **Actions** (⌘K / Ctrl+K) to complete open tasks, reopen completed tasks, move tasks to a list, reschedule, change priority, add or remove tags, set or clear reminders for open tasks, or delete the selection. Review the named tasks before confirming deletion. Deleting an active repeating task stops its future occurrences.
+
+**Reschedule** changes due dates and keeps existing reminder times. Choose **No Date** to clear due dates. Repeating tasks need a due date, so exclude them before clearing dates. Each batch edit saves together.
+
 ## Using Todos with AI Chat
 
 Type `@` in chat and choose **Todos** for a general request or **List todos**, **Add todo** or **Update todo** for a specific step. For example, select **Add todo** and type “Review the launch checklist on Friday.” Beam still shows you the proposed change before saving.
@@ -85,4 +93,4 @@ Enable **Allow agent tool calls** and **Todos** under **Settings → Beam AI →
 
 Try “Create a weekly Friday task with a Thursday reminder at 9 AM and subtasks for drafting and reviewing.” Review the proposed schedule and checklist before applying it. Undoing a supported change also restores the previous schedule.
 
-Search, read, create, edit, move, complete, reopen or delete tasks. You can also create, rename and delete lists or change the default. The model can receive saved task details, including private notes. If an approved edit changes a task you’re editing, use **Save a Copy** to keep your draft. Expand proposed edits to review them and uncheck any you want to skip. Deletions require separate confirmation. Removing a list moves its tasks to the default list. Set a different default before deleting the current one.
+Search, read, create, edit, move, complete, reopen or delete tasks. You can also create, rename and delete lists or change the default. The model can receive saved task details, including private notes. If an approved edit changes a task you’re editing, use **Save a Copy** to keep your draft. Expand proposed edits to review them and uncheck any you want to skip. Multiple task deletions proposed together have their own review. Uncheck any tasks you want to keep. Approved changes appear immediately. If a new task falls outside Today or Upcoming, the unfiltered view switches to All Tasks. Active searches and filters stay in place. Removing a list moves its tasks to the default list. Set a different default before deleting the current one.

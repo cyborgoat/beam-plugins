@@ -64,7 +64,17 @@ export interface ListManager {
   draft?: { id?: string; name: string; error?: string; returnTo?: "tasks" | "editor" };
 }
 
+export type BatchField = "list" | "date" | "priority" | "addTags" | "removeTags" | "reminder";
+export interface BatchDraft {
+  field: BatchField;
+  conflict?: boolean;
+  ids: string[];
+  value?: string;
+  error?: string;
+}
+
 export interface TodoState extends TodoData {
+  batch?: BatchDraft;
   mode: "today" | "upcoming" | "all";
   calendarDate: string;
   manager?: ListManager;

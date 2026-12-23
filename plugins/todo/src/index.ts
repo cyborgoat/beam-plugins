@@ -1,3 +1,4 @@
+import { renderBatch } from "./batch.ts";
 import { tools } from "./tools.ts";
 import { defineCommand, definePlugin, readListPreference, saveListPreference } from "@x21labs/beam-plugin-sdk";
 import { handleTodoEvent } from "./events.ts";
@@ -29,6 +30,7 @@ const command = defineCommand<TodoState>({
     };
   },
   render(state, ctx) {
+    if (state.batch) return renderBatch(state, state.batch);
     if (state.manager) return renderManager(state, state.manager);
     if (state.draft) return renderFormView(state, state.draft, ctx.capabilities);
     return renderListView(state, ctx);

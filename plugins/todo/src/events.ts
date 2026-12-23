@@ -1,16 +1,36 @@
 import { parseChecklist, parseTags, type CommandContext, type PluginEvent } from "@x21labs/beam-plugin-sdk";
 import { completionConfirmation, manageListsOption, newListOption } from "./actions.ts";
-import { todayIso, repeats, type Repeat, createDraft, editDraft, hasTag, isDraftDirty, newId, normalizePriority, showsCompleted, type ListManager, type TodoDraft, type TodoItem, type TodoState } from "./model.ts";
+import { todayIso, scheduledDate, repeats, type Repeat, createDraft, editDraft, hasTag, isDraftDirty, newId, normalizePriority, showsCompleted, type ListManager, type TodoDraft, type TodoItem, type TodoState } from "./model.ts";
 import { anchor, scheduleErrors, toggleTask } from "./schedule.ts";
+import { handleBatch } from "./batch.ts";
 import { loadTodos, saveTodos } from "./storage.ts";
 
-async function refreshAfterAgent(state: TodoState, ctx: CommandContext): Promise<TodoState> {
+async function refreshAfterAgent(state: TodoState, ctx: CommandContext, created?: string[]): Promise<TodoState> {
   const data = await loadTodos(ctx);
   const next = { ...state, ...data };
   const hasList = (id: string) => data.lists.some(list => list.id === id);
   if ((state.filter.startsWith("list:") && !hasList(state.filter.slice(5))) ||
       (state.filter.startsWith("tag:") && !data.todos.some(item => hasTag(item, state.filter.slice(4))))) {
     next.filter = "all";
+  }
+
+  if (state.batch) {
+    const targets = new Set(state.batch.ids);
+    const selected = (tasks: TodoItem[]) => tasks.filter(task => targets.has(task.id));
+    if (JSON.stringify(selected(data.todos)) !== JSON.stringify(selected(state.todos))) {
+      next.batch = { ...state.batch, conflict: true };
+    }
+    return next;
+  }
+  // A new undated or future task can be absent from the current day even after a successful refresh.
+  if (created?.length && !state.draft && !state.manager && !state.search && next.filter === "all" && state.mode !== "all") {
+    const today = todayIso();
+    if (data.todos.some(todo => {
+      if (!created.includes(todo.id) || (todo.completed && !showsCompleted(next, ctx))) return false;
+      const date = scheduledDate(todo);
+      return state.mode === "upcoming" ? !date || date < state.calendarDate :
+        !date || date > today || (todo.completed && date !== today);
+    })) next.mode = "all";
   }
 
   const manager = state.manager;
@@ -204,8 +224,13 @@ function toggleCompleted(state: TodoState, ctx: CommandContext): TodoState {
   return { ...state, showCompleted: !showsCompleted(state, ctx) };
 }
 
-export async function handleTodoEvent(event: PluginEvent | { type: "agent_data_change" }, state: TodoState, ctx: CommandContext): Promise<TodoState> {
-  if (event.type === "agent_data_change") return refreshAfterAgent(state, ctx);
+export async function handleTodoEvent(event: PluginEvent, state: TodoState, ctx: CommandContext): Promise<TodoState> {
+  if (event.type === "agent_data_change") return refreshAfterAgent(state, ctx,
+    event.changeType === "create" ? event.affectedIds : undefined);
+  if (state.batch || (event.type === "action" && event.actionId.startsWith("batch."))) {
+    const result = handleBatch(state, event);
+    return result.message ? saveChange(ctx, result.state, result.message) : result.state;
+  }
   if (state.manager) return handleManagerEvent(event, state, state.manager, ctx);
   switch (event.type) {
     case "control_change":

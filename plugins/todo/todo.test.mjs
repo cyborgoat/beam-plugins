@@ -44,7 +44,7 @@ async function worker(t, tasks = legacy) {
     failSave: reason => { saveError = reason; },
     saved: () => JSON.parse(store.get("todos:v2")),
     mount: async (commandId = "list", preferences = {}, argument = null, mode = "all") => {
-      const view = await render({ type: "mount", commandId, preferences, argument, capabilities: ["tags", "composer", "reminders", "checklist", "calendarAgenda"] });
+      const view = await render({ type: "mount", commandId, preferences, argument, capabilities: ["tags", "composer", "reminders", "checklist", "calendarAgenda", "batchActions"] });
       return view.kind === "list" && mode === "all" ? event({ type: "control_change", controlId: "mode", value: "all" }) : view;
     },
     action: (actionId, itemId, confirmed) => event({ type: "action", actionId, itemId, confirmed }),
@@ -78,6 +78,80 @@ test("agenda uses local dates, reminder fallback and the selected date for new t
 
 const rows = view => view.sections.flatMap(section => section.items);
 const listField = view => view.fields.find(field => field.id === "list");
+
+test("AI creates appear immediately even when the date view would hide them", async t => {
+  const w = await worker(t, []);
+  await w.mount("list", {}, null, "default");
+  const { tools } = await import("./src/tools.ts");
+  async function create(title, dueDate) {
+    const { change } = await tools.create_task.execute({ title, dueDate }, { preferences: {}, get: async key => w.store.get(key) });
+    const { key, after, changeType, affectedIds } = change.effect;
+    w.store.set(key, after);
+    return w.event({ type: "agent_data_change", changeType, affectedIds });
+  }
+  const added = await create("Backlog", "");
+  assert.equal(added.controls[0].value, "all");
+  assert.equal(rows(added)[0].title, "Backlog");
+  await w.event({ type: "control_change", controlId: "mode", value: "upcoming" });
+  const agenda = await create("Scheduled", "2099-01-01");
+  assert.equal(agenda.kind, "calendar");
+  assert.ok(agenda.batchActions.length);
+  assert.equal(agenda.events[0].title, "Scheduled");
+  await w.event({ type: "control_change", controlId: "mode", value: "today" });
+  await w.event({ type: "search_change", value: "specific" });
+  const filtered = await create("Other", "");
+  assert.equal(filtered.controls[0].value, "today");
+  assert.equal(filtered.searchValue, "specific");
+});
+
+test("batch edits affect only selected rows and validate the entire selection before saving", async t => {
+  const w = await worker(t, [{ id: "a", title: "A" }, { id: "b", title: "B" }, { id: "c", title: "C" }]);
+  const list = await w.mount();
+  const act = (key, confirmed, itemIds = ["a", "b"]) => w.event({ type: "action", actionId: "batch." + key, confirmed, itemIds });
+  const edit = async (key, value) => {
+    assert.equal((await act(key)).kind, "form");
+    await w.field(key, value);
+    return w.submit();
+  };
+  assert.ok(list.batchActions.find(a => a.id === "batch.delete").confirmation);
+  const work = w.saved().lists.find(l => l.name === "Work").id;
+  await edit("list", work);
+  await edit("priority", "high");
+  await edit("addTags", "release,Design");
+  await edit("removeTags", "design");
+  await edit("date", "2090-01-03");
+  await edit("reminder", "2090-01-03T10:30");
+  const saved = w.saved();
+  assert.equal(saved.$beamReminders.length, 2);
+  for (const task of saved.todos.slice(0, 2)) {
+    assert.equal(task.listId, work);
+    assert.equal(task.priority, "high");
+    assert.deepEqual(task.tags, ["release"]);
+    assert.equal(task.dueDate, "2090-01-03");
+  }
+  assert.equal(saved.todos[2].dueDate, "");
+  saved.todos[0].repeat = "daily";
+  saved.todos[0].subtasks = [{ id: "s", title: "Step", completed: false }];
+  w.store.set("todos:v2", JSON.stringify(saved));
+  await w.event({ type: "agent_data_change" });
+  assert.ok((await edit("date", "")).errors.date);
+  assert.equal(w.saved().todos[1].dueDate, "2090-01-03");
+  await w.back();
+  await act("complete");
+  assert.equal(w.saved().todos[0].completed, false);
+  await act("complete", true);
+  assert.equal(w.saved().todos.filter(t => t.completed).length, 2);
+  assert.equal(w.saved().todos.find(t => t.id === "a").subtasks[0].completed, true);
+  assert.equal(w.saved().$beamReminders.length, 1);
+  await act("reopen");
+  assert.equal(w.saved().todos.filter(t => t.completed).length, 0);
+  await act("delete");
+  await act("delete", true, ["a", "missing"]);
+  assert.equal(w.saved().todos.length, 4);
+  await act("delete", true);
+  assert.equal(w.saved().todos.length, 2);
+  assert.ok(w.saved().todos.some(t => t.id === "c"));
+});
 
 test("agent edits refresh filtered tasks and never overwrite an open draft", async t => {
   const w = await worker(t);
