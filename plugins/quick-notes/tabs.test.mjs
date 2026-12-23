@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 test("a draft survives detaching, repeated saves, a rename and an external edit", async t => {
   const messages = [];
+  const storage = new Map();
   let item, doc, writes = 0;
   const send = data => globalThis.onmessage({ data });
   globalThis.postMessage = message => {
@@ -20,12 +21,14 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
         value = item.id;
       }
       value = JSON.stringify(value);
-    } else assert.equal(message.method, "storage.list");
+    } else if (message.method === "storage.remove") storage.delete(message.params.key);
+    else if (message.method === "storage.get") value = storage.get(message.params.key);
+    else { assert.equal(message.method, "storage.list"); value = [...storage.keys()]; }
     send({ type: "rpc_result", id: message.id, ok: true, value });
   };
   t.after(() => { delete globalThis.postMessage; delete globalThis.onmessage; });
   await import("./src/index.ts");
-  const mount = { type: "mount", commandId: "new", preferences: {}, capabilities: ["standaloneWindow"] };
+  const mount = { type: "mount", commandId: "new", preferences: {}, capabilities: ["standaloneWindow", "draftRecovery"] };
   const event = event => send({ type: "event", event });
   const field = (fieldId, value) => event({ type: "form_change", fieldId, value });
   const last = async () => {
@@ -44,7 +47,9 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
   const snapshot = messages.at(-1).snapshot;
   assert.ok(snapshot);
   send({ ...mount, presentation: "tab", snapshot });
-  assert.equal((await last()).tab.dirty, true);
+  const detached = await last();
+  assert.equal(detached.tab.dirty, true);
+  assert.equal(detached.recovery.key, JSON.parse(snapshot).draftKey);
   event({ type: "form_submit", actionId: "save" });
   assert.equal((await last()).tab.documentId, "test/1");
   assert.equal(doc.body, "Final keystroke");
@@ -67,8 +72,21 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
   assert.equal((await last()).fields.find(f => f.id === "body").value, "My edits");
   send({ ...mount, commandId: "list", presentation: "picker", openDocuments: ["test/2"] });
   assert.equal((await last()).sections[0].items[0].accessories[0].text, "Open");
+  storage.set(conflict.recovery.key, conflict.recovery.value);
+  send({ ...mount, commandId: "list", presentation: "inline" });
+  const recovered = (await last()).sections[0];
+  assert.equal(recovered.title, "Recovered Drafts");
+  event({ type: "action", actionId: "recover", itemId: recovered.items[0].id });
+  const restored = await last();
+  assert.equal(restored.submitLabel, "Save a Copy");
+  assert.equal(restored.fields.find(f => f.id === "body").value, "My edits");
+  assert.equal(doc.body, "External edits");
+  event({ type: "pop" });
+  await last();
+  assert.equal(storage.size, 0);
   send({ ...mount, capabilities: [] });
-  assert.equal((await last()).tab, undefined);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(messages.at(-1).message, /Update Beam/);
 
   // Keep one launcher worker open through a sequence of committed edits.
   item = undefined;

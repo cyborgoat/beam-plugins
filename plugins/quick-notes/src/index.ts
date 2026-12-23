@@ -18,7 +18,16 @@ interface Draft {
   tags: string;
   modified?: number;
 }
+interface Recovery {
+  notebook: string;
+  draft: Draft;
+  original?: Draft;
+  modified: number;
+}
 interface State {
+  draftKey?: string;
+  editedAt?: number;
+  recovered: { key: string; title: string; modified: number }[];
   data: NoteResults | null;
   query: string;
   filter: string;
@@ -58,6 +67,8 @@ const dirty = (s: State) => JSON.stringify(s.draft) !== JSON.stringify(s.origina
 const invalid = (name: string) => !name.trim() || /^\.|\.$|[\\/:*?"<>|\x00-\x1f]/.test(name.trim());
 
 function start(s: State, draft?: Draft, focus?: string) {
+  s.draftKey = draft ? "draft:" + s.data!.notebook + ":" + crypto.randomUUID() : undefined;
+  s.editedAt = Date.now();
   s.draft = s.original = draft;
   s.focus = focus;
   s.conflict = s.reading = s.full = false;
@@ -68,7 +79,9 @@ function add(s: State, title: string) {
   start(s, { title, folder: selectedFolder(s), body: "", extension: "", header: "", tags: tagValue(tags) });
 }
 function copyDraft(s: State, d: Draft) {
+  const key = s.draftKey;
   start(s, { ...d, id: undefined, revision: undefined, modified: undefined, title: d.title + " copy" }, "title");
+  if (key) s.draftKey = key;
   s.original = undefined;
 }
 function fromFile(item: NoteItem, doc: MarkdownDocument): Draft {
@@ -108,6 +121,32 @@ async function preview(s: State, ctx: CommandContext) {
     }};
   }
 }
+function recoveryFor(s: State) {
+  if (!s.draftKey || !s.draft || !s.data || (!dirty(s) && (s.draft.id || !s.draft.title))) return;
+  const value: Recovery = { notebook: s.data.notebook, draft: s.draft, original: s.original, modified: s.editedAt! };
+  return { key: s.draftKey, value: JSON.stringify(value) };
+}
+
+async function removeCopy(s: State, ctx: CommandContext) {
+  if (s.draftKey) await ctx.storage.remove(s.draftKey);
+}
+
+async function readRecoveries(s: State, ctx: CommandContext) {
+  s.recovered = [];
+  if (!s.data || ctx.presentation !== "inline" || ctx.commandId !== "list") return;
+  const prefix = "draft:" + s.data.notebook + ":";
+  for (const key of await ctx.storage.list()) {
+    if (!key.startsWith(prefix)) continue;
+    try {
+      const copy = await ctx.storage.getJson<Recovery>(key);
+      if (!copy || copy.notebook !== s.data.notebook || typeof copy.draft?.title !== "string" ||
+          typeof copy.draft.body !== "string" || !Number.isFinite(copy.modified)) continue;
+      s.recovered.push({ key, title: copy.draft.title.trim() || "Untitled note", modified: copy.modified });
+    } catch { s.error = "A recovery copy could not be loaded."; }
+  }
+  s.recovered.sort((a, b) => b.modified - a.modified);
+}
+
 const reconnect = "Reconnect the original notes folder before saving.";
 async function load(s: State, ctx: CommandContext, rescan = true) {
   const data = await ctx.notes.search(s.query, rescan);
@@ -116,6 +155,7 @@ async function load(s: State, ctx: CommandContext, rescan = true) {
     return false;
   }
   s.data = data;
+  if (!s.draft && rescan) await readRecoveries(s, ctx);
   if (s.data && s.filter !== "all") s.filter = filterFor(s.data, s.filter).value;
   if (!s.data || !find(s, s.selected)) s.preview = undefined;
   if (s.error === reconnect) s.error = undefined;
@@ -213,6 +253,7 @@ async function save(s: State, ctx: CommandContext) {
     if (d.id) await changed(s, ctx);
     return;
   }
+  await removeCopy(s, ctx).catch(() => ctx.showToast("Note saved. A recovery copy could not be removed."));
   if (ctx.presentation !== "tab") start(s);
   if (d.id && id && id !== d.id && s.pins.has(d.id)) {
     try {
@@ -329,14 +370,16 @@ function editor(s: State, d: Draft): FormView {
 }
 
 const documentKey = (data: NoteResults, id: string) => data.notebook + "/" + id;
-type Snapshot = Pick<State, "draft" | "original" | "focus" | "reading" | "conflict" | "error"> & { notebook: string };
+type Snapshot = Pick<State, "draftKey" | "editedAt" | "draft" | "original" | "focus" | "reading" | "conflict" | "error"> & { notebook: string };
 
 async function readPins(ctx: CommandContext) {
   return new Set((await ctx.storage.list()).filter(key => key.startsWith("pin-")).map(key => key.slice(4)));
 }
 
 async function initialize(ctx: CommandContext): Promise<State> {
+  if (!ctx.capabilities.includes("draftRecovery")) throw Error("Update Beam to use Quick Notes with draft recovery.");
   const s: State = {
+    recovered: [],
     query: ctx.commandId === "list" ? (ctx.argument ?? "") : "",
     filter: ctx.presentation === "picker" ? "all" : (await readListPreference(ctx.storage)).filter,
     pins: await readPins(ctx),
@@ -357,15 +400,15 @@ const command = defineCommand<State>({
     } else if (s.data && ctx.commandId === "new") add(s, ctx.argument ?? "");
     return s;
   },
-  exportState({ draft, original, focus, reading, conflict, error, data }) {
+  exportState({ draftKey, editedAt, draft, original, focus, reading, conflict, error, data }) {
     if (!draft || !data) throw new Error("No note is open.");
-    return { notebook: data.notebook, draft, original, focus, reading, conflict, error } satisfies Snapshot;
+    return { notebook: data.notebook, draftKey, editedAt, draft, original, focus, reading, conflict, error } satisfies Snapshot;
   },
   async restoreState(snapshot, ctx) {
     const s = await initialize(ctx);
-    const { notebook, draft, original, focus, reading, conflict, error } = snapshot as Snapshot;
+    const { notebook, draftKey, editedAt, draft, original, focus, reading, conflict, error } = snapshot as Snapshot;
     if (!draft || notebook !== s.data?.notebook) throw new Error("The notes folder changed while opening this tab.");
-    Object.assign(s, { draft, original, focus, reading, conflict, error });
+    Object.assign(s, { draftKey, editedAt, draft, original, focus, reading, conflict, error });
     if (draft.id) await changed(s, ctx);
     return s;
   },
@@ -380,8 +423,9 @@ const command = defineCommand<State>({
       documentId: s.draft.id ? documentKey(data, s.draft.id) : undefined,
       title: s.draft.title, dirty: dirty(s) || !!s.group?.name || !!s.conflict || (!s.draft.id && !!s.draft.title),
     } : undefined;
+    const recovery = recoveryFor(s);
     if (s.group) return {
-      tab: ctx.presentation === "tab" ? tab : undefined,
+      recovery, tab: ctx.presentation === "tab" ? tab : undefined,
       kind: "form", title: "New Group", submitLabel: "Create Group", submitActionId: "createGroup",
       notice: s.group.error, dirty: !!s.group.name,
       fields: [
@@ -394,8 +438,8 @@ const command = defineCommand<State>({
       const context = !s.conflict && s.original?.id ? {
         aiCurrent: { id: s.original.id, title: s.original.title }, aiPlaceholder: "Ask about this note…",
       } : {};
-      if (s.reading) return { ...detail(s.draft), ...context, tab: ctx.presentation === "tab" ? tab : undefined, primaryAction: { id: "back", label: "Keep Editing" } };
-      return { ...editor(s, s.draft), ...context, tab };
+      if (s.reading) return { ...detail(s.draft), ...context, recovery, tab: ctx.presentation === "tab" ? tab : undefined, primaryAction: { id: "back", label: "Keep Editing" } };
+      return { ...editor(s, s.draft), ...context, recovery, tab };
     }
     if (ctx.presentation === "picker") {
       const candidates = data.items.filter(item => !item.problem && !item.metadataError);
@@ -426,9 +470,13 @@ const command = defineCommand<State>({
     const alphabetical = ctx.preferences.sort_order === "Title";
     if (alphabetical) matches.sort((a, b) => stem(a.path).localeCompare(stem(b.path)));
     const sidePreview = ctx.preferences.side_preview !== "false";
-    const warning = data.warning ? "Some folders could not be read"
-      : !data.watching ? "Use Refresh Notes to check for external changes" : undefined;
+    const warning = s.error || (data.warning ? "Some folders could not be read"
+      : !data.watching ? "Use Refresh Notes to check for external changes" : undefined);
     const filtered = s.query || filter.value !== "all";
+    const copies = filtered ? [] : s.recovered;
+    const restore = { id: "recover", label: "Restore Draft" };
+    const discard: ActionItem = { id: "forget", label: "Discard Draft", style: "destructive",
+      confirmation: { title: "Discard this draft?", description: "Only the unsaved recovery copy will be removed.", confirmLabel: "Discard" } };
     return {
       kind: "list", title: "Quick Notes", searchValue: s.query,
       aiPlaceholder: "Ask about your notes…",
@@ -441,7 +489,10 @@ const command = defineCommand<State>({
         description: filtered ? "Create a note here or switch to All Notes." : "Create your first note or add Markdown files to your folder.",
         action: create,
       },
-      sections: [true, false].map(pinned => ({
+      sections: [...(copies.length ? [{ id: "recovery", title: "Recovered Drafts", items: copies.map(copy => ({
+        id: copy.key, title: copy.title, meta: new Date(copy.modified).toLocaleString(),
+        leading: { kind: "icon" as const, icon: "history" }, primaryAction: restore, actions: [restore, discard],
+      })) }] : []), ...[true, false].map(pinned => ({
         id: String(pinned), title: pinned ? "Pinned" : alphabetical ? "Notes" : "Recently modified",
         items: matches.filter(item => s.pins.has(item.id) === pinned).map(item => {
           const tags = item.tags ?? [];
@@ -456,7 +507,7 @@ const command = defineCommand<State>({
             actions: actions(s, item, ctx.preferences.primary_action === "Preview Note"),
           };
         }),
-      })).filter(section => section.items.length),
+      })).filter(section => section.items.length)],
     };
   },
   async onEvent(e: PluginEvent | { type: "agent_data_change"; documents?: DocumentChanges }, s, ctx) {
@@ -481,6 +532,7 @@ const command = defineCommand<State>({
       if (s.group) { s.group = undefined; return; }
       if (s.full || s.reading) { s.full = s.reading = false; return; }
       if (ctx.presentation === "tab") return ctx.tabs.close();
+      if (s.draft) await removeCopy(s, ctx);
       if (!s.draft || ctx.commandId === "new") return ctx.popToRoot();
       start(s);
       await load(s, ctx);
@@ -503,7 +555,9 @@ const command = defineCommand<State>({
       } else if (s.draft) {
         if (e.fieldId === "folder" && e.value === createOption) return beginGroup(s);
         s.error = undefined;
+        s.editedAt = Date.now();
         s.draft = { ...s.draft, [e.fieldId]: e.value };
+        if (!dirty(s) && (s.draft.id || !s.draft.title)) await removeCopy(s, ctx);
       }
       return;
     }
@@ -515,6 +569,28 @@ const command = defineCommand<State>({
     if (e.type !== "action") return;
     const d = s.draft;
     switch (e.actionId) {
+      case "recover":
+      case "forget": {
+        const key = e.itemId;
+        if (!key || !s.recovered.some(r => r.key === key) || !(await ctx.storage.list()).includes(key)) {
+          await load(s, ctx);
+          return;
+        }
+        if (e.actionId === "forget") {
+          if (e.confirmed) { await ctx.storage.remove(key); await readRecoveries(s, ctx); }
+          return;
+        }
+        const copy = await ctx.storage.getJson<Recovery>(key);
+        if (!copy || !s.data || copy.notebook !== s.data.notebook) throw Error("This draft is unavailable.");
+        s.draftKey = key;
+        s.editedAt = copy.modified;
+        s.draft = copy.draft;
+        s.original = copy.original;
+        s.selected = copy.draft.id;
+        s.conflict = false;
+        if (copy.draft.id) await changed(s, ctx);
+        return;
+      }
       case "choose":
         if (await ctx.notes.choose()) {
           await load(s, ctx);
@@ -537,6 +613,7 @@ const command = defineCommand<State>({
       case "reload":
         if (d?.id && e.confirmed) {
           const doc = await ctx.notes.readDocument(d.id);
+          await removeCopy(s, ctx);
           start(s, { ...s.original!, ...doc, tags: tagValue(doc.tags) });
         }
         return;

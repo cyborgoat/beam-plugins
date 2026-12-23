@@ -1,5 +1,5 @@
 {
-  "about": "Browse notes beside a live preview or open several drafts in tabs. Connect a folder and give AI Chat permission to find a note, propose edits or organize a folder. Review the changes before they reach your files.",
+  "about": "Browse notes beside a live preview, open drafts in tabs and recover unsaved edits after restart. Connect a folder and give AI Chat permission to find a note, propose edits or organize a folder. Review the changes before they reach your files.",
   "examples": [
     {
       "input": "notes list",

@@ -43,7 +43,10 @@ async function worker(t, tasks = legacy) {
     store,
     failSave: reason => { saveError = reason; },
     saved: () => JSON.parse(store.get("todos:v2")),
-    mount: (commandId = "list", preferences = {}, argument = null) => render({ type: "mount", commandId, preferences, argument, capabilities: ["tags", "composer", "reminders", "checklist"] }),
+    mount: async (commandId = "list", preferences = {}, argument = null, mode = "all") => {
+      const view = await render({ type: "mount", commandId, preferences, argument, capabilities: ["tags", "composer", "reminders", "checklist", "calendarAgenda"] });
+      return view.kind === "list" && mode === "all" ? event({ type: "control_change", controlId: "mode", value: "all" }) : view;
+    },
     action: (actionId, itemId, confirmed) => event({ type: "action", actionId, itemId, confirmed }),
     field: (fieldId, value) => event({ type: "form_change", fieldId, value }),
     submit: () => event({ type: "form_submit", actionId: "form.submit" }),
@@ -51,6 +54,27 @@ async function worker(t, tasks = legacy) {
     event,
   };
 }
+
+test("agenda uses local dates, reminder fallback and the selected date for new tasks", async t => {
+  t.mock.timers.enable({ apis: ["Date"], now: new Date(2026, 11, 21, 12).getTime() });
+  const w = await worker(t, [
+    { id: "old", title: "Old", dueDate: "2026-12-20" }, { id: "now", title: "Now" },
+    { id: "later", title: "Later", dueDate: "2026-12-26" }, { id: "none", title: "None" },
+  ]);
+  await w.mount();
+  const data = w.saved();
+  data.todos.find(t => t.id === "now").reminder = "2026-12-21T16:00";
+  w.store.set("todos:v2", JSON.stringify(data));
+  const today = await w.mount("list", {}, null, "default");
+  assert.equal(today.controls[0].value, "today");
+  assert.deepEqual(rows(today).map(x => x.id), ["old", "now"]);
+  const upcoming = await w.event({ type: "control_change", controlId: "mode", value: "upcoming" });
+  assert.equal(upcoming.kind, "calendar");
+  assert.equal(upcoming.events.find(x => x.id === "now").time, "16:00");
+  await w.event({ type: "date_change", value: "2026-12-26" });
+  assert.equal((await w.action("todo.new")).fields.find(f => f.id === "dueDate").value, "2026-12-26");
+  assert.equal((await w.mount("list", {}, "None", "default")).controls[0].value, "all");
+});
 
 const rows = view => view.sections.flatMap(section => section.items);
 const listField = view => view.fields.find(field => field.id === "list");

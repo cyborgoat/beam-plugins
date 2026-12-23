@@ -1,10 +1,10 @@
 {
   "name": "@beam/plugin-todo",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "private": true,
   "type": "module",
   "devDependencies": {
-    "@x21labs/beam-plugin-sdk": "0.1.15"
+    "@x21labs/beam-plugin-sdk": "0.1.17"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

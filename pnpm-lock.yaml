@@ -214,19 +214,31 @@ importers:
         specifier: ^0.3.0
         version: 0.3.0(ai@7.1.15(zod@4.6.7))
 
-  plugins/color-picker: {}
+  plugins/color-picker:
+    devDependencies:
+      '@x21labs/beam-plugin-sdk':
+        specifier: 0.1.17
+        version: 0.1.17
 
-  plugins/passwords: {}
+  plugins/passwords:
+    devDependencies:
+      '@x21labs/beam-plugin-sdk':
+        specifier: 0.1.17
+        version: 0.1.17
 
-  plugins/quick-notes: {}
+  plugins/quick-notes:
+    devDependencies:
+      '@x21labs/beam-plugin-sdk':
+        specifier: 0.1.17
+        version: 0.1.17
 
   plugins/snippets: {}
 
   plugins/todo:
     devDependencies:
       '@x21labs/beam-plugin-sdk':
-        specifier: 0.1.15
-        version: 0.1.15
+        specifier: 0.1.17
+        version: 0.1.17
 
   plugins/unit-converter: {}
 
@@ -581,8 +593,8 @@ packages:
   '@workflow/serde@4.1.0':
     resolution: {integrity: sha512-pav4F2BoirECWR7Nf1TKt+2eETcBj7jj4cBefQ8VXQCA6NPkaKeLfj/zMgi+3zYV5ZIBT4GuUiphsj0/b9hPQQ==}
 
-  '@x21labs/beam-plugin-sdk@0.1.15':
-    resolution: {integrity: sha512-KP1HxycFNMSFceS3T48UOF4nLUDkzfksYCkETar9Yu1JovOZZZMbFDgG9ZrWycevcLGjVTIN6hFgmxv21ZgsdQ==}
+  '@x21labs/beam-plugin-sdk@0.1.17':
+    resolution: {integrity: sha512-V1XKqydCsnUcuzEvxGDmyof3YbVbFsM/KoQKlY8Ptqh3K24/eCqQt7+fVf125JV9+RmKDdSlHSHIs/VSbCobOA==}
 
   '@x21labs/beam-plugin-sdk@0.1.4':
     resolution: {integrity: sha512-03wihdpk2FTyaq3jAeyGXG/ppUAjSXUqCLoCeEfueyr0/HKPuzdzxDVaM9dSESsxe58YWi/GOOfG1rFK57SkNg==}
@@ -979,7 +991,7 @@ snapshots:
 
   '@workflow/serde@4.1.0': {}
 
-  '@x21labs/beam-plugin-sdk@0.1.15': {}
+  '@x21labs/beam-plugin-sdk@0.1.17': {}
 
   '@x21labs/beam-plugin-sdk@0.1.4': {}
 

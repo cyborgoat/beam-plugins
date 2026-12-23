@@ -1,8 +1,11 @@
 {
   "name": "@beam/plugin-color-picker",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
   "type": "module",
+  "devDependencies": {
+    "@x21labs/beam-plugin-sdk": "0.1.17"
+  },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "node ../../scripts/build.mjs ."

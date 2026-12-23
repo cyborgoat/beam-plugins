@@ -1,7 +1,7 @@
 import { tools } from "./tools.ts";
 import { defineCommand, definePlugin, readListPreference, saveListPreference } from "@x21labs/beam-plugin-sdk";
 import { handleTodoEvent } from "./events.ts";
-import { createDraft, editDraft, type TodoState } from "./model.ts";
+import { todayIso, createDraft, editDraft, type TodoState } from "./model.ts";
 import { loadTodos } from "./storage.ts";
 import { renderFormView } from "./views/form.ts";
 import { renderListView } from "./views/list.ts";
@@ -9,6 +9,7 @@ import { renderManager } from "./views/manager.ts";
 
 const command = defineCommand<TodoState>({
   async init(ctx) {
+    if (!ctx.capabilities.includes("calendarAgenda")) throw Error("Update Beam to use the Todos agenda.");
     const data = await loadTodos(ctx);
     const saved = await readListPreference(ctx.storage);
     const valid = data.lists.some(l => saved.filter === "list:" + l.id) ||
@@ -19,6 +20,7 @@ const command = defineCommand<TodoState>({
     const task = reminder && data.todos.find(t => t.id === ctx.argument?.slice("beam:reminder:".length));
     return {
       ...data,
+      mode: ctx.argument || adding ? "all" : "today", calendarDate: todayIso(),
       startedInForm: adding,
       search: adding || reminder ? "" : ctx.argument ?? "",
       filter: valid ? saved.filter : "all",

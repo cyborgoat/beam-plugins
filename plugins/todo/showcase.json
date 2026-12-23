@@ -1,9 +1,9 @@
 {
-  "about": "Set a reminder, repeat a task and check off subtasks as you work. Find tasks by list or #tag. Beam 0.1.15 or later shows reminders in the top-right corner even while the launcher is hidden.",
+  "about": "Start with overdue and current tasks in Today. Browse upcoming deadlines by date, set reminders and check off subtasks.",
   "examples": [
     { "input": "td new Buy groceries", "preview": { "kind": "task", "text": "Buy groceries" }, "description": "Add subtasks, choose a due date and repeat weekly. Set a reminder before saving." },
     { "input": "td show groceries", "description": "Find tasks that mention groceries." },
-    { "input": "td list", "description": "Open your tasks and use the All Tasks menu to focus on one list, tag or priority." }
+    { "input": "td list", "description": "Open your tasks and use the All Lists menu to focus on one list, tag or priority." }
   ],
   "previews": [
     { "label": "List Todo Items", "file": "list.webp", "alt": "Tasks grouped by due date with priorities, lists and tags" },

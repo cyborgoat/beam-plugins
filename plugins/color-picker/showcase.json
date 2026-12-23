@@ -1,6 +1,7 @@
 {
-  "about": "Type a color or adjust the RGB channels. Compare HEX, RGB and HSL values side by side with the swatch. Choose a preferred copy format and HEX capitalization in Settings.",
+  "about": "Pick a pixel from your screen, type a color or adjust the RGB channels. Compare HEX, RGB and HSL values side by side with the swatch. Choose a preferred copy format and HEX capitalization in Settings.",
   "examples": [
+    { "input": "pick", "description": "Sample a pixel and copy the selected color." },
     { "input": "color", "description": "Open Color Picker with the starting color you chose in Settings." }
   ],
   "previews": [

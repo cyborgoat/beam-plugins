@@ -65,6 +65,8 @@ export interface ListManager {
 }
 
 export interface TodoState extends TodoData {
+  mode: "today" | "upcoming" | "all";
+  calendarDate: string;
   manager?: ListManager;
   startedInForm: boolean;
   search: string;
@@ -219,14 +221,19 @@ export function dateBoundaries(now = new Date()) {
   return { today: date(0), tomorrow: date(1), thisSunday: date(sunday), nextSunday: date(sunday + 7) };
 }
 
+export function scheduledDate(todo: TodoItem) {
+  return todo.dueDate || todo.reminder.slice(0, 10);
+}
+
 export function bucketForTodo(todo: TodoItem, dates: ReturnType<typeof dateBoundaries>): DateBucket {
+  const date = scheduledDate(todo);
   if (todo.completed) return "completed";
-  if (!todo.dueDate) return "no_date";
-  if (todo.dueDate < dates.today) return "overdue";
-  if (todo.dueDate === dates.today) return "today";
-  if (todo.dueDate === dates.tomorrow) return "tomorrow";
-  if (todo.dueDate <= dates.thisSunday) return "this_week";
-  if (todo.dueDate <= dates.nextSunday) return "next_week";
+  if (!date) return "no_date";
+  if (date < dates.today) return "overdue";
+  if (date === dates.today) return "today";
+  if (date === dates.tomorrow) return "tomorrow";
+  if (date <= dates.thisSunday) return "this_week";
+  if (date <= dates.nextSunday) return "next_week";
   return "upcoming";
 }
 

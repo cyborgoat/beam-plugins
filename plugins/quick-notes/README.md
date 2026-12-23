@@ -35,7 +35,7 @@ Use **Preview** to read a draft, then **Keep Editing** to return. Save explicitl
 
 ## Write in a separate window
 
-On Beam 0.1.4 or later, choose **Pop Out** above the editor or press ⌘⇧Enter (Windows Ctrl+Shift+Enter). Your text and cursor move into a resizable window. Beam remembers the window size and position.
+Choose **Pop Out** above the editor or press ⌘⇧Enter (Windows Ctrl+Shift+Enter). Your text and cursor move into a resizable window. Beam remembers the window size and position.
 
 - Choose **+** or press ⌘T or ⌘N (Windows Ctrl+T or Ctrl+N) for a blank tab.
 - Choose the magnifying glass to **Open Note**. Search by name, content, group or tag. Press Enter to open a result and Escape to return to your draft. Selecting an open note focuses its tab.
@@ -43,7 +43,11 @@ On Beam 0.1.4 or later, choose **Pop Out** above the editor or press ⌘⇧Enter
 - Switch tabs with Ctrl+Tab or Ctrl+Shift+Tab, or select a tab with ⌘1–9 (Windows Ctrl+1–9). A dot marks unsaved changes. Save with ⌘S or Ctrl+S to keep editing.
 - Close the current tab with ⌘W or Ctrl+W. Choose Save, Discard or Cancel for unsaved changes. Closing the last tab closes the window. New edits start inline again until you pop out another note.
 
-Drafts stay in memory. Save before updating the plugin or quitting Beam. Older Beam versions keep the inline workflow.
+## Recover unfinished notes
+
+**Requires Beam 0.1.17 or later.** Unsaved notes and detached tabs have local recovery copies in Beam’s plugin storage. Edits are buffered for half a second, so an abrupt crash can lose the newest keystrokes. The copies can contain private text. They stay outside the Markdown folder and saved-note AI searches.
+
+After restarting, open **List Quick Notes** with the same notebook connected, clear search and select the unfiltered list. Under **Recovered Drafts**, choose **Restore Draft** to resume editing or **Discard Draft** to remove the recovery copy. Saving or explicitly discarding ends recovery for that draft. If the file changed, save a copy or reload the disk version. Disconnecting a folder hides its recovery copies until you reconnect it.
 
 ## Shortcuts and limits
 
@@ -66,6 +70,6 @@ Beam edits UTF-8 notes up to 256 KiB including metadata. Open larger files, othe
 
 Type `@` in chat and choose **Quick Notes** or a specific action such as **List notes**, **Read note** or **Add note**. To turn a text file into a note, attach the file, select **Add note** and describe how to organize it. Review the proposed note before saving.
 
-Connect your Markdown folder in Quick Notes. Enable **Allow agent tool calls** and **Quick Notes** under **Settings → AI → Tools**. Choose **Ask AI** or press ⌘J / Ctrl+J in the launcher or editor. Esc collapses the panel. Each editor tab keeps its own conversation. You can ask the assistant to search, read, create, edit, move, duplicate, tag, pin or trash notes. For example, try “Find my project kickoff note and append a section for open questions.”
+Connect your Markdown folder in Quick Notes. Enable **Allow agent tool calls** and **Quick Notes** under **Settings → Beam AI → Tools**. Choose **Quick AI** or press ⌘J / Ctrl+J in the launcher or editor. Esc collapses the panel. Each editor tab keeps its own conversation. You can ask the assistant to search, read, create, edit, move, duplicate, tag, pin or trash notes. For example, try “Find my project kickoff note and append a section for open questions.”
 
 The model can receive saved note bodies. If an approved edit overlaps an unsaved change, Quick Notes keeps your draft and flags the conflict. You choose which edits to apply. Folder operations include creating, renaming, moving and sending folders to Trash. Review every affected note before confirming a folder removal. Mixed folders and symbolic links block moves and removals. Reconnect the folder if Beam asks after a plugin update.

@@ -1,6 +1,8 @@
 # Todos
 
-**Todos 0.0.5 requires Beam 0.1.15 or later.** Update Beam before installing. Existing tasks start with no repeat schedule, reminder or subtasks.
+**Requires Beam 0.1.17 or later.** Open **Today** to see overdue tasks followed by today's tasks. **Upcoming** shows counts on the calendar and groups tasks from the selected day onward. Select a date before adding a task to use it as the due date. The Today button on the calendar returns to the current date.
+
+A due date takes precedence over a reminder. A task with only a reminder appears on its reminder day. Choose **All Tasks** to see undated tasks too. Launcher searches open All Tasks. Use the upper-right filter to narrow any view by list, priority or tag.
 
 In **Settings**, set the default priority and due date for new tasks. Choose how to order tasks within each date group by due date, title or newest first. Existing deadlines stay unchanged.
 
@@ -22,7 +24,7 @@ Use **Settings → Plugins → Todos → Commands** to change the main alias or 
 
 In **Add Todo** or **Edit Todo**, open **List → New List…**. Enter a name and choose **Create List**. The new list is saved and selected in your draft. Save the task to apply the assignment.
 
-From the task list, **All Tasks → New List…** creates a list and filters to it. Choose **All Tasks → Manage Lists…** or **Actions → Manage Lists** to manage Inbox, Work, Personal and your own lists. In Manage Lists, use **New List** (⌘N / Ctrl+N) to create another list. Press Enter on a list to rename it. The number beside each list includes completed tasks.
+From the task list, **All Lists → New List…** creates a list and filters to it. Choose **All Lists → Manage Lists…** or **Actions → Manage Lists** to manage Inbox, Work, Personal and your own lists. In Manage Lists, use **New List** (⌘N / Ctrl+N) to create another list. Press Enter on a list to rename it. The number beside each list includes completed tasks.
 
 Choose **Actions → Set as Default** to set the list for new tasks. If you add a task while filtering by a specific list, that list is preselected instead. On first launch, Todos imports the **Initial default list** setting and any lists used by existing tasks. After that, change the default in **Manage Lists**.
 
@@ -34,7 +36,7 @@ Choose **Actions → Set as Default** to set the list for new tasks. If you add 
 
 In **Add Todo** or **Edit Todo**, type a tag and press Enter or comma, or pick an existing tag. Tags ignore capitalization. A row shows the first tag and a count of any others. Hover over it to see them all.
 
-Search with `td list #release` or combine terms like `review #release #design`. Choose a tag in **All Tasks** to filter by it. New tasks inherit the active tag filter.
+Search with `td list #release` or combine terms like `review #release #design`. Choose a tag in **All Lists** to filter by it. New tasks inherit the active tag filter.
 
 ## Subtasks
 
@@ -79,7 +81,7 @@ With text in the search field, deletion edits the query. Use Actions to delete a
 
 Type `@` in chat and choose **Todos** for a general request or **List todos**, **Add todo** or **Update todo** for a specific step. For example, select **Add todo** and type “Review the launch checklist on Friday.” Beam still shows you the proposed change before saving.
 
-Enable **Allow agent tool calls** and **Todos** under **Settings → AI → Tools**. Choose **Ask AI** or press ⌘J / Ctrl+J in Todos. Esc collapses the panel and keeps your chat available in this session. Try “Create a Launch list and add two tasks for Friday, draft release notes and test the installer.”
+Enable **Allow agent tool calls** and **Todos** under **Settings → Beam AI → Tools**. Choose **Quick AI** or press ⌘J / Ctrl+J in Todos. Esc collapses the panel and keeps your chat available in this session. Try “Create a Launch list and add two tasks for Friday, draft release notes and test the installer.”
 
 Try “Create a weekly Friday task with a Thursday reminder at 9 AM and subtasks for drafting and reviewing.” Review the proposed schedule and checklist before applying it. Undoing a supported change also restores the previous schedule.
 

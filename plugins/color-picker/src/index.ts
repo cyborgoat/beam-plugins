@@ -3,6 +3,7 @@ import { formats } from "./colors.ts";
 
 type Format = "HEX" | "RGB" | "HSL";
 type State = { input: string; lastHex: string; output: Format };
+const pickColor = { id: "sample", label: "Pick Color from Screen", keybinding: "mod+shift+KeyC", launchCommand: "pick" };
 const options = ["HEX", "RGB", "HSL"] as const;
 
 function preferred(value: string): Format {
@@ -11,13 +12,16 @@ function preferred(value: string): Format {
 
 const open = defineCommand<State>({
   init(ctx) {
+    if (!ctx.capabilities.includes("screenColor")) throw Error("Update Beam to use Color Picker.");
     const start = formats(ctx.preferences.start_color || "")?.HEX ?? "#0F766E";
     return { input: start, lastHex: start, output: preferred(ctx.preferences.default_format) };
   },
   render({ input, lastHex, output }, ctx) {
     const values = formats(input, ctx.preferences.hex_case === "Lowercase");
+    const colorInput = { kind: "text" as const, id: "input", pickColor, label: "Color value", value: input,
+      autoFocus: true, maxLength: 80, placeholder: "Enter HEX, RGB or HSL…" };
     const fields: FormField[] = [
-      { kind: "text", id: "input", label: "Color value", value: input, autoFocus: true, maxLength: 80, placeholder: "Enter HEX, RGB or HSL…" },
+      colorInput,
       { kind: "color", id: "picker", label: "RGB channels", value: values?.HEX ?? lastHex },
     ];
     const actions = options.map(value => ({ id: value, label: "Copy " + value, icon: "copy" }));
@@ -28,7 +32,7 @@ const open = defineCommand<State>({
       })) : undefined,
       errors: values ? undefined : { input: "Try #08F, rgb(0, 136, 255) or hsl(208, 100%, 50%)." },
       submitActionId: "copy", submitLabel: "Copy " + output,
-      actions: actions.filter(action => action.id !== output),
+      actions: [pickColor, ...actions.filter(action => action.id !== output)],
     };
   },
   async onEvent(event, state, ctx) {
@@ -39,11 +43,17 @@ const open = defineCommand<State>({
       return { ...state, input: event.fieldId === "picker" && hex ? hex : event.value, lastHex: hex ?? state.lastHex };
     }
     if (event.type !== "form_submit" && event.type !== "action") return;
-    const output = event.actionId === "copy" ? state.output : preferred(event.actionId);
+    const sampled = event.type === "action" && event.actionId === pickColor.id;
+    if (sampled) {
+      if (typeof event.payload !== "string" || !/^#[0-9a-f]{6}$/i.test(event.payload)) return;
+      state.input = state.lastHex = formats(event.payload, ctx.preferences.hex_case === "Lowercase")!.HEX;
+    }
+    const output = sampled || event.actionId === "copy" ? state.output : preferred(event.actionId);
     const result = formats(state.input, ctx.preferences.hex_case === "Lowercase")?.[output];
     if (!result) return ctx.showToast("Enter a valid color first");
-    await ctx.copyText(result);
+    try { await ctx.copyText(result); }
+    catch { return ctx.showToast("Could not copy. Choose a format to try again."); }
     await ctx.showToast("Copied " + output);
   },
 });
-definePlugin({ preferredHeight: 540, commands: { open } });
+definePlugin({ preferredHeight: 540, commands: { open, pick: open } });

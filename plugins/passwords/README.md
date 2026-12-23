@@ -1,6 +1,6 @@
 # Passwords
 
-**Requires Beam 0.1.13 or later.** Install [Passwords](https://beam.x21labs.com/plugins/passwords) from the plugin catalog, then open **Passwords** or type `pw` in Beam. Each local vault has its own ID, name, Mastercode, encryption key and recovery token. Existing single vaults appear as **Personal** with their items and credentials unchanged.
+**Requires Beam 0.1.17 or later.** Install [Passwords](https://beam.x21labs.com/plugins/passwords) from the plugin catalog, then open **Passwords** or type `pw` in Beam. Each local vault has its own ID, name, Mastercode, encryption key and recovery token. Existing single vaults appear as **Personal** with their items and credentials unchanged.
 
 Choose **Create New Vault**, enter a unique name and confirm a Mastercode of at least **8 characters**. Use a different passphrase for each vault. Vault names are visible while locked. Keep private details out of names.
 
@@ -54,6 +54,10 @@ If you see a padlock beside **Actions**, click it to **Keep on screen**. Copy a 
 
 The padlock controls window visibility. Press **Cmd/Ctrl + L** to lock the vault immediately. Hiding Beam, leaving Passwords or going five minutes without interacting with Beam locks the vault and discards unsaved changes. On builds with the padlock, reopening Beam after hiding Passwords brings you back to the unlock screen.
 
+## Generate a password
+
+In Login, Server, Wi-Fi or Database, choose the dice beside **Password**. The generator starts at 20 characters. Choose 8–128 characters, adjust the character groups or exclude similar characters. Regenerate, reveal or copy the preview. **Use Password** fills the masked field. Save the item to keep it. Closing the popover leaves the field unchanged.
+
 ## Storage and permissions
 
 - **Storage** saves each vault in its own local storage record. Names and IDs are stored in the record keys so you can select a vault before unlocking. The original vault keeps its `vault.v1` key. Each encrypted record has a 2 MiB limit including Base64 overhead. A failed save leaves the editor open. Removing plugin data permanently deletes the vault.
@@ -70,4 +74,4 @@ Passwords has not been independently audited. Encryption protects stored data. A
 
 From the repository root, run `pnpm build passwords`. In a compatible Beam build, open **Settings → Plugins → Install from File…** and select `plugins/passwords/passwords.beam-plugin`.
 
-For development, run `node --test plugins/passwords/passwords.test.mjs`. The worker requires Web Crypto and checks for Beam’s `maskedFields`, `sensitiveSession` and `temporaryClipboard` capabilities before collecting credentials.
+For development, run `node --test plugins/passwords/passwords.test.mjs`. The worker requires Web Crypto and checks for Beam’s `maskedFields`, `sensitiveSession`, `temporaryClipboard` and `passwordGenerator` capabilities before collecting credentials.

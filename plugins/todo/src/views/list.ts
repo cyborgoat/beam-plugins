@@ -1,4 +1,5 @@
 import type {
+  CalendarView,
   FilterGroup,
   ListAccessory,
   ListItem,
@@ -15,6 +16,7 @@ import {
   hasTag,
   taskTags,
   listColor,
+  scheduledDate,
   showsCompleted,
   PRIORITY_COLOR,
   PRIORITY_LABEL,
@@ -66,7 +68,7 @@ function activeFilterLabel(state: TodoState): string {
     const p = state.filter.slice(9) as Priority;
     return `${PRIORITY_LABEL[p] ?? "Priority"} Priority`;
   }
-  return "All Tasks";
+  return "All Lists";
 }
 
 function matchesFilter(todo: TodoItem, state: TodoState, showCompleted: boolean, names: Map<string, string>): boolean {
@@ -86,7 +88,7 @@ function matchesFilter(todo: TodoItem, state: TodoState, showCompleted: boolean,
     term.startsWith("#") && term.length > 1 ? hasTag(todo, term.slice(1)) : text.includes(term));
 }
 
-export function renderListView(state: TodoState, ctx: RenderContext): ListView {
+export function renderListView(state: TodoState, ctx: RenderContext): ListView | CalendarView {
   const toggleFirst = ctx.preferences.primary_action === "Toggle Complete";
   const names = new Map(state.lists.map(list => [list.id, list.name]));
   const showCompleted = showsCompleted(state, ctx);
@@ -95,8 +97,8 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView {
   const tags = taskTags(state.todos);
 
   const openTodos = state.todos.filter((t) => !t.completed);
-  const dueTodayCount = openTodos.filter((t) => t.dueDate === today).length;
-  const overdueCount = openTodos.filter((t) => t.dueDate !== "" && t.dueDate < today).length;
+  const dueTodayCount = openTodos.filter((t) => scheduledDate(t) === today).length;
+  const overdueCount = openTodos.filter((t) => scheduledDate(t) && scheduledDate(t) < today).length;
 
   const subtitle = overdueCount || dueTodayCount
     ? [overdueCount && `${overdueCount} overdue`, dueTodayCount && `${dueTodayCount} due today`].filter(Boolean).join(" · ")
@@ -110,6 +112,9 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView {
   const filtered = state.todos.filter((t) => matchesFilter(t, state, showCompleted, names)).sort(compareTodos);
   const grouped = new Map<DateBucket, TodoItem[]>();
   for (const todo of filtered) {
+    const date = scheduledDate(todo);
+    if (state.mode === "today" && (!date || date > today || (todo.completed && date !== today))) continue;
+    if (state.mode === "upcoming" && !date) continue;
     const bucket = bucketForTodo(todo, dates);
     const list = grouped.get(bucket) ?? [];
     list.push(todo);
@@ -128,6 +133,7 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView {
       title: heading.title,
       subtitle: heading.subtitle,
       items: items.map((todo): ListItem => {
+        const date = scheduledDate(todo);
         const accessories: ListAccessory[] = [];
         if (todo.subtasks.length) accessories.push({
           icon: "check-square", text: todo.subtasks.filter(s => s.completed).length + "/" + todo.subtasks.length,
@@ -167,11 +173,11 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView {
           ...{ aiCurrent: { id: todo.id, title: todo.title } },
           title: todo.title,
           subtitle: todo.notes ? todo.notes.split("\n")[0] : undefined,
-          meta: todo.dueDate && bucket !== "today" && bucket !== "tomorrow" ? formatShortDate(todo.dueDate) : undefined,
+          meta: state.mode === "upcoming" ? undefined : date && bucket !== "today" && bucket !== "tomorrow" ? formatShortDate(date) : undefined,
           metaColor:
-            !todo.completed && todo.dueDate !== "" && todo.dueDate < today
+            !todo.completed && date && date < today
               ? "red"
-              : todo.dueDate === today
+              : date === today
                 ? "blue"
                 : "muted",
           completed: todo.completed,
@@ -250,14 +256,16 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView {
     },
   ];
 
-  return {
-    kind: "list",
+  const controls = [{ kind: "segmented" as const, id: "mode", label: "View", value: state.mode,
+    options: [{ value: "today", label: "Today" }, { value: "upcoming", label: "Upcoming" }, { value: "all", label: "All Tasks" }] }];
+  const list: ListView = {
+    kind: "list", controls,
     ...{ aiPlaceholder: "Ask about your tasks…" },
     title: "Todos",
     badge: { icon: "check-square", label: "Todos" },
     searchPlaceholder: "Search tasks, lists or #tags…",
     searchValue: state.search,
-    header: !sections.length || state.search.trim()
+    header: state.mode !== "all" || !sections.length || state.search.trim()
       ? undefined
       : {
           title: greetingTitle(),
@@ -276,8 +284,8 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView {
     },
     sections,
     emptyState: {
-      title: state.todos.length ? "No matching tasks" : "No tasks yet",
-      description: state.todos.length
+      title: state.mode === "today" && !state.search ? "Nothing due today" : state.todos.length ? "No matching tasks" : "No tasks yet",
+      description: state.mode === "today" && !state.search ? "View upcoming tasks or add one for today." : state.todos.length
         ? "Try a different filter or create a new task."
         : "Add your first task, then set a priority or a due date.",
       action: addTaskAction,
@@ -285,4 +293,16 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView {
     primaryAction: addTaskAction,
     actions: [addTaskAction, manageListsAction, completedVisibilityAction(showCompleted)],
   };
+  if (state.mode !== "upcoming") return list;
+  const tasks = new Map(filtered.map(todo => [todo.id, todo]));
+  const calendar = {
+    kind: "calendar" as const, title: "Upcoming", date: state.calendarDate, agenda: true, showCounts: true,
+    controls, filter: list.filter, actions: list.actions, primaryAction: addTaskAction,
+    events: sections.flatMap(section => section.items.map(row => {
+      const task = tasks.get(row.id)!;
+      const date = scheduledDate(task);
+      return { ...row, date, time: task.reminder.startsWith(date) ? task.reminder.slice(11, 16) : undefined };
+    })),
+  };
+  return calendar;
 }

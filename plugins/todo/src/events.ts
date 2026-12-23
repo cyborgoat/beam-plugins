@@ -1,6 +1,6 @@
 import { parseChecklist, parseTags, type CommandContext, type PluginEvent } from "@x21labs/beam-plugin-sdk";
 import { manageListsAction, newListOption } from "./actions.ts";
-import { repeats, type Repeat, createDraft, editDraft, hasTag, isDraftDirty, newId, normalizePriority, showsCompleted, type ListManager, type TodoDraft, type TodoItem, type TodoState } from "./model.ts";
+import { todayIso, repeats, type Repeat, createDraft, editDraft, hasTag, isDraftDirty, newId, normalizePriority, showsCompleted, type ListManager, type TodoDraft, type TodoItem, type TodoState } from "./model.ts";
 import { anchor, scheduleErrors, toggleTask } from "./schedule.ts";
 import { loadTodos, saveTodos } from "./storage.ts";
 
@@ -195,6 +195,13 @@ export async function handleTodoEvent(event: PluginEvent | { type: "agent_data_c
   if (event.type === "agent_data_change") return refreshAfterAgent(state, ctx);
   if (state.manager) return handleManagerEvent(event, state, state.manager, ctx);
   switch (event.type) {
+    case "control_change":
+      if (event.controlId === "mode" && (event.value === "today" || event.value === "upcoming" || event.value === "all")) {
+        return { ...state, mode: event.value, search: event.value === "upcoming" ? "" : state.search };
+      }
+      return state;
+    case "date_change":
+      return { ...state, calendarDate: event.value };
     case "search_change":
       return { ...state, search: event.value };
     case "filter_change":
@@ -229,7 +236,10 @@ export async function handleTodoEvent(event: PluginEvent | { type: "agent_data_c
     case "todo.new": {
       const listId = state.filter.startsWith("list:") ? state.filter.slice(5) : state.defaultListId;
       const tag = state.filter.startsWith("tag:") ? state.filter.slice(4) : "";
-      return { ...state, draft: createDraft(ctx.preferences, listId, state.search.trim(), tag) };
+      const draft = createDraft(ctx.preferences, listId, state.search.trim(), tag);
+      if (state.mode === "upcoming") draft.dueDate = state.calendarDate;
+      if (state.mode === "today") draft.dueDate = todayIso();
+      return { ...state, draft };
     }
     case "todo.toggle_show_completed":
       return toggleCompleted(state, ctx);

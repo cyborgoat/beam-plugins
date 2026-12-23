@@ -344,8 +344,8 @@ async function handle(state: Open, event: PluginEvent, ctx: CommandContext) {
 
 export const command = defineCommand<State>({
   async init(ctx) {
-    if (!["maskedFields", "sensitiveSession", "temporaryClipboard"].every(c => ctx.capabilities.includes(c))) {
-      return { blocked: "Update Beam to 0.1.13 or later to use Passwords." };
+    if (!["maskedFields", "sensitiveSession", "temporaryClipboard", "passwordGenerator"].every(c => ctx.capabilities.includes(c))) {
+      return { blocked: "Update Beam to use Passwords." };
     }
     if (!globalThis.crypto?.subtle || !globalThis.crypto.randomUUID) {
       return { blocked: "Web Crypto is unavailable. Passwords cannot open on this device." };

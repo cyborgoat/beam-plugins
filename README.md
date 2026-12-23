@@ -1,10 +1,25 @@
 # Beam plugins
 
-Build a plugin anywhere with Node.js 24 or later and pnpm 12.28.0. You only need [Beam](https://beam.x21labs.com) installed to run it. The project gets the [SDK](https://www.npmjs.com/package/@x21labs/beam-plugin-sdk) from npm.
+This repository contains the TypeScript plugins for [Beam](https://beam.x21labs.com), an open-source keyboard launcher for macOS and Windows. [Browse the catalog](https://beam.x21labs.com/plugins) to install a plugin or [watch how to find one in Beam](https://beam.x21labs.com/examples/plugins.mp4).
+
+<p align="center">
+  <a href="https://beam.x21labs.com/examples/editor.mp4">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://beam.x21labs.com/examples/editor-poster.webp">
+      <img src="docs/media/quick-notes.gif" width="680" alt="A writer opens a third Quick Notes tab, enters a print quantity and returns to the launch checklist.">
+    </picture>
+  </a>
+</p>
+
+[Watch Quick Notes in 6 seconds](https://beam.x21labs.com/examples/editor.mp4) · [Explore the editor source](plugins/quick-notes/src/index.ts)
 
 [Create a plugin](#create-a-plugin) · [Try the examples](#try-the-examples) · [Build a catalog plugin](#build-and-install-a-plugin) · [Submit a plugin](#submit-a-plugin)
 
+See the [future plugin memo](FUTURE_PLUGINS.md) for proposed workflows and SDK work.
+
 ## Create a plugin
+
+Use Node.js 24 or later and pnpm 12.28.0. The project gets the [SDK](https://www.npmjs.com/package/@x21labs/beam-plugin-sdk) from npm. Install Beam to run the plugin.
 
 Run the following commands in a directory where you keep your projects. [@x21labs/create-beam-plugin](tools/create-beam-plugin) creates a standalone project without cloning this repository.
 
@@ -21,11 +36,11 @@ In Beam, open **Settings → Plugins → Install from File…** and choose **`my
 
 Follow the [developer guide](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#write-your-first-command) to learn how commands run, add permissions and troubleshoot issues.
 
-## List preferences and Ask AI
+## List preferences and Quick AI
 
 Todos, Quick Notes and Snippets remember the last filter you chose. Change the sort order in each plugin’s settings. Todos also remembers **Show Completed**. Search terms last only for the current session.
 
-In compatible versions of Beam, type `@current` in the Ask AI sidebar to reference a saved task or note. Beam shares its ID and saved title when you send. Review proposed changes before applying them. The chat can undo its latest reversible changes while the session stays open.
+Type `@current` in the Quick AI sidebar to reference a saved task or note. Beam shares its ID and saved title when you send. Review proposed changes before applying them. The chat can undo its latest reversible changes while the session stays open.
 
 ## Try the examples
 
@@ -79,9 +94,7 @@ For a larger working example, open a screenshot or follow the source links below
 
 ## Build and install a plugin
 
-[Todos](plugins/todo) requires **Beam 0.1.15 or later** for checklists and scheduled desktop reminders. It pins that SDK in its own package to keep unrelated catalog archives unchanged. The next workspace SDK upgrade absorbs the pin.
-
-[Passwords](plugins/passwords) requires **Beam 0.1.13 or later**. If you have a higher local development version, use **Install from File…** to replace it with the first public release. Keep the plugin’s saved data.
+Install [Beam 0.1.17 or later](https://github.com/x21labs/beam/releases/latest) before updating [Todos](plugins/todo), [Quick Notes](plugins/quick-notes), [Passwords](plugins/passwords) or [Color Picker](plugins/color-picker). These plugins use Beam’s calendar agendas, draft recovery, password generator and screen sampler.
 
 | [![Color Picker](plugins/color-picker/icon.webp)](plugins/color-picker) | [![Passwords](plugins/passwords/icon.webp)](plugins/passwords) | [![Quick Notes](plugins/quick-notes/icon.webp)](plugins/quick-notes) | [![Snippets](plugins/snippets/icon.webp)](plugins/snippets) | [![Todos](plugins/todo/icon.webp)](plugins/todo) | [![Units](plugins/unit-converter/icon.webp)](plugins/unit-converter) |
 | :---: | :---: | :---: | :---: | :---: | :---: |

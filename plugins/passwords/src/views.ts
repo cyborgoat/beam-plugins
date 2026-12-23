@@ -187,7 +187,7 @@ export function editor(item: Item, existing: boolean, compact: boolean, error?: 
         const value = valueOf(item, id);
         if (multiline) return { kind: "textarea" as const, id, label, value, rows: id === "notes" ? 3 : 5,
           collapsed: compact && (id !== "body" || existing) };
-        return secret ? masked(id, label, value) : { kind: "text" as const, id, label, value };
+        return secret ? { ...masked(id, label, value), generator: id === "password" || undefined } : { kind: "text" as const, id, label, value };
       }),
       { kind: "checkbox", id: "favorite", label: "Favorite", value: item.favorite ? "true" : "false" },
     ],

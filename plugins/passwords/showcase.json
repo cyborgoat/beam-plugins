@@ -1,5 +1,5 @@
 {
-  "about": "Create separate vaults for work and personal items. Each has its own Mastercode and recovery token. Search by name, mark favorites and copy a secret without revealing it. Vaults stay on this device. Save your recovery token outside Beam.",
+  "about": "Create separate vaults for work and personal items. Each has its own Mastercode and recovery token. Generate passwords, search by name, mark favorites and copy a secret without revealing it. Vaults stay on this device. Save your recovery token outside Beam.",
   "examples": [
     { "input": "pw", "description": "Open Passwords, unlock your vault and search for an item such as Studio Wi-Fi." }
   ],

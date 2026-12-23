@@ -20,9 +20,13 @@ test("HEX capitalization preserves the other output formats", () => {
 });
 
 test("launch text never replaces the configured color, even on older hosts", async t => {
-  let view;
+  let view, copied;
   globalThis.postMessage = message => {
     if (message.type === "render") view = message.view;
+    if (message.type === "rpc") {
+      if (message.method === "clipboard.copy") copied = message.params.text;
+      globalThis.onmessage({ data: { type: "rpc_result", id: message.id, ok: true } });
+    }
   };
   t.after(() => { delete globalThis.postMessage; delete globalThis.onmessage; });
   await import("./src/index.ts");
@@ -33,7 +37,7 @@ test("launch text never replaces the configured color, even on older hosts", asy
     return view;
   };
   for (const argument of [undefined, "pi", "picker", "#fff"]) {
-    const form = await send({ type: "mount", commandId: "open", argument, preferences: { start_color: "#abc" } });
+    const form = await send({ type: "mount", commandId: "open", capabilities: ["screenColor"], argument, preferences: { start_color: "#abc" } });
     assert.equal(form.fields[0].value, "#AABBCC");
     assert.equal(form.fields[1].value, "#AABBCC");
     assert.equal(form.errors, undefined);
@@ -41,4 +45,11 @@ test("launch text never replaces the configured color, even on older hosts", asy
   const edit = value => send({ type: "event", event: { type: "form_change", fieldId: "input", value } });
   assert.ok((await edit("pi")).errors.input);
   assert.equal((await edit("#fff")).fields[1].value, "#FFFFFF");
+  const pick = await send({ type: "mount", commandId: "pick", capabilities: ["screenColor"], preferences: { default_format: "RGB" } });
+  assert.equal(pick.fields[0].pickColor.launchCommand, "pick");
+  const sample = payload => send({ type: "event", event: { type: "action", actionId: "sample", payload } });
+  assert.equal((await sample(null)).fields[0].value, "#0F766E");
+  assert.equal(copied, undefined);
+  assert.equal((await sample("#FF00AB")).fields[0].value, "#FF00AB");
+  assert.equal(copied, "rgb(255, 0, 171)");
 });

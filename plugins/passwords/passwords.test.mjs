@@ -7,7 +7,7 @@ import { fields, kinds } from "./src/items.ts";
 import { copyToken, finish, prepare, recover, save, unlock, VaultFull, VaultChanged } from "./src/vault.ts";
 
 const master = "fictional passphrase for tests";
-const capabilities = ["maskedFields", "temporaryClipboard", "sensitiveSession", "compactViews"];
+const capabilities = ["maskedFields", "temporaryClipboard", "sensitiveSession", "compactViews", "passwordGenerator"];
 function fixture() {
   const records = new Map();
   const data = {
@@ -120,6 +120,8 @@ test("all item types, protected fields, favorites, search, editing and confirmed
     await f.action("new");
     const editor = await f.action("choose", kind);
     assert.deepEqual(editor.composition.groups.flat(2).sort(), fields(kind).map(field => field.id).sort());
+    assert.deepEqual(editor.fields.filter(field => field.generator).map(field => field.id),
+      ["login", "server", "wifi", "database"].includes(kind) ? ["password"] : []);
     const title = "Fictional " + kind;
     const protectedFields = fields(kind).filter(field => field.secret);
     const secret = "000123-private-" + kind;
