@@ -45,7 +45,7 @@ Choose **Pop Out** above the editor or press ⌘⇧Enter (Windows Ctrl+Shift+Ent
 
 ## Recover unfinished notes
 
-**Requires Beam 0.1.17 or later.** Unsaved notes and detached tabs have local recovery copies in Beam’s plugin storage. Edits are buffered for half a second, so an abrupt crash can lose the newest keystrokes. The copies can contain private text. They stay outside the Markdown folder and saved-note AI searches.
+Unsaved notes and detached tabs have local recovery copies in Beam’s plugin storage. Edits are buffered for half a second, so an abrupt crash can lose the newest keystrokes. The copies can contain private text. They stay outside the Markdown folder and saved-note AI searches.
 
 After restarting, open **List Quick Notes** with the same notebook connected, clear search and select the unfiltered list. Under **Recovered Drafts**, choose **Restore Draft** to resume editing or **Discard Draft** to remove the recovery copy. Saving or explicitly discarding ends recovery for that draft. If the file changed, save a copy or reload the disk version. Disconnecting a folder hides its recovery copies until you reconnect it.
 
@@ -66,7 +66,7 @@ Drag the footer grip to resize the panel. Double-click to restore automatic sizi
 
 Beam edits UTF-8 notes up to 256 KiB including metadata. Open larger files, other encodings, and unsupported YAML in your default editor. Disconnecting revokes access and leaves your files in place. Beam can still find Markdown files by name or path when their folder and file type are included in Search Scope.
 
-## Using Quick Notes with AI Chat
+## Using Quick Notes with Beam AI
 
 Check the destination and expand a proposal to compare the previous and proposed content, path and tags. Choose **Show full content** to read a long note. Folder reviews list the affected notes. Uncheck changes to skip them before applying the rest.
 

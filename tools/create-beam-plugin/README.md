@@ -9,7 +9,7 @@ pnpm install --frozen-lockfile
 pnpm build
 ```
 
-The shorter `pnpm create beam-plugin my-plugin` command runs this generator through the [compatibility wrapper](https://www.npmjs.com/package/create-beam-plugin).
+The shorter `pnpm create beam-plugin my-plugin` command runs this generator through the [short command package](https://www.npmjs.com/package/create-beam-plugin).
 
 Choose a new folder name starting with a lowercase letter. Use up to 40 lowercase letters, digits, hyphens or underscores. The generator writes files only inside the new folder.
 

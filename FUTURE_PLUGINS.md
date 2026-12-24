@@ -45,4 +45,4 @@ Choose browser profiles, search titles and domains, and open a bookmark in the p
 
 ## Existing plugin follow-up
 
-Revisit one-line Todos capture after the agenda has been used. For example, `td new Review budget tomorrow 3pm #work` should open an editable review form before saving.
+Today, `td new` puts the rest of the command into the title. A proposed enhancement would parse `td new Review budget tomorrow 3pm #work` into a title, due date, time and tag for review before saving.

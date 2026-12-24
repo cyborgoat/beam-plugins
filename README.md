@@ -30,17 +30,21 @@ pnpm install --frozen-lockfile
 pnpm build
 ```
 
-The short command `pnpm create beam-plugin my-plugin` uses the [compatibility wrapper](tools/create-beam-plugin-wrapper) to run the same generator.
+The short command `pnpm create beam-plugin my-plugin` uses the [short command package](tools/create-beam-plugin-wrapper) to run the same generator.
 
 In Beam, open **Settings → Plugins → Install from File…** and choose **`my-plugin.beam-plugin`**. Type `my-plugin Ada`, open **My Plugin Greeting**, and press Enter to toggle uppercase. Edit `src/index.ts`, rebuild, and reinstall to see your changes.
 
 Follow the [developer guide](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#write-your-first-command) to learn how commands run, add permissions and troubleshoot issues.
 
-## List preferences and Quick AI
+## List preferences
 
 Todos, Quick Notes and Snippets remember the last filter you chose. Change the sort order in each plugin’s settings. Todos also remembers **Show Completed**. Search terms last only for the current session.
 
-Type `@current` in the Quick AI sidebar to reference a saved task or note. Beam shares its ID and saved title when you send. Review proposed changes before applying them. The chat can undo its latest reversible changes while the session stays open.
+## Beam AI integrations
+
+[Todos](plugins/todo) and [Quick Notes](plugins/quick-notes) work independently and offer optional tools for [Beam AI](https://beam.x21labs.com/docs/ai-chat). In **Settings → Beam AI → Tools**, enable **Allow agent tool calls** and select the integrations you want to use.
+
+Press **⌘J** on macOS or **Ctrl+J** on Windows inside either plugin. Choose `@current` to share a saved item’s ID and title when you send. Expand proposed changes and skip individual edits before applying the rest. You can undo the latest supported changes while the chat session stays open.
 
 ## Try the examples
 
@@ -82,7 +86,7 @@ The SDK includes five [workspace views](https://github.com/x21labs/beam/blob/mai
 | Chat | A conversation with a composer and optional streaming replies |
 | Transform | Editable input and a result, with separate source and target selectors for translation |
 | Grid | Browsing visual items such as colors or images |
-| Calendar | A date picker with an agenda for the selected day |
+| Calendar | A date picker with a single-day or multi-day agenda |
 | Table | Sorting and paging through comparable rows |
 
 For a larger working example, open a screenshot or follow the source links below.
@@ -94,7 +98,7 @@ For a larger working example, open a screenshot or follow the source links below
 
 ## Build and install a plugin
 
-Install [Beam 0.1.17 or later](https://github.com/x21labs/beam/releases/latest) before updating [Todos](plugins/todo), [Quick Notes](plugins/quick-notes), [Passwords](plugins/passwords) or [Color Picker](plugins/color-picker). These plugins use Beam’s calendar agendas, draft recovery, password generator and screen sampler.
+Install [Beam](https://github.com/x21labs/beam/releases/latest) to run the plugins you build.
 
 | [![Color Picker](plugins/color-picker/icon.webp)](plugins/color-picker) | [![Passwords](plugins/passwords/icon.webp)](plugins/passwords) | [![Quick Notes](plugins/quick-notes/icon.webp)](plugins/quick-notes) | [![Snippets](plugins/snippets/icon.webp)](plugins/snippets) | [![Todos](plugins/todo/icon.webp)](plugins/todo) | [![Units](plugins/unit-converter/icon.webp)](plugins/unit-converter) |
 | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -128,17 +132,7 @@ Active plugin prefixes, command aliases and enabled Quicklinks share a case-inse
 
 For actions, set `keybinding` explicitly using SDK `shortcuts` or a custom binding. The `shortcut` array only displays a hint. Enter runs the primary action.
 
-## Move a plugin to grouped aliases
-
-Use a group when a short prefix should list related commands. Keep a single command alias when users can pass text directly to the same action every time.
-
-1. Keep the existing plugin ID, command IDs and worker handlers. Remove the individual `commands[].alias` values. Declare one `aliasGroup` in the manifest, with a prefix in `alias` and an array of names for each command ID in `subcommands`. See the [Todos manifest](plugins/todo/manifest.json).
-2. Pick short action names that make sense under the prefix. Beam groups synonyms on a single row. Put the preferred spelling first. Only the text after a complete subcommand reaches `ctx.argument`.
-3. Update the package README, previews and `showcase.json` examples. Include the full shortcut in each showcase input. For `searchExample`, keep the command ID and supply only the sample argument.
-4. Run `pnpm build <folder>` and install the archive from a file in Beam. Try the prefix alone, a partial match, each synonym and an unknown word. Edit the prefix in **Commands** and check the Overview examples again.
-5. Before merging a changed package to `main`, bump its version in both `manifest.json` and `package.json`, then rebuild. Keep `apiVersion` at 1.
-
-See the [Beam migration guide](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#migrate-an-existing-plugin) for the manifest rules.
+Use [grouped aliases](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#grouped-aliases) to list related commands under one prefix. See the [Todos manifest](plugins/todo/manifest.json) for an example.
 
 ## Submit a plugin
 
@@ -160,7 +154,9 @@ For artwork that travels with the plugin, declare `"iconFile": "icon.webp"` in t
 
 ## SDK upgrades
 
-The workspace, examples and starter share one exact SDK version. Keep manifest `apiVersion` at 1. Each catalog worker bundles the SDK, so a dependency upgrade also increments each catalog package’s patch version.
+The [workspace](package.json), examples and [starter](tools/create-beam-plugin/template/package.json) pin the base SDK version. Individual plugins can pin a newer SDK in their own `devDependencies`. Check the plugin’s `package.json` first. Each worker bundles its SDK, so bump the patch version for any changed bundle. Keep manifest `apiVersion` at 1.
+
+Register tools through `definePlugin({ tools, commands })`. Use [structured review helpers](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#presenting-a-proposed-change) to describe edits for approval.
 
 [Update Beam SDK](.github/workflows/update-sdk.yml) checks npm daily at 04:27 UTC or on manual dispatch. When a new stable SDK has a matching desktop release, the job compares the installed runtime and types with the tagged Beam build. It verifies all consumers before pushing an `automation/sdk-<version>` branch. Use the review link in the job summary if Actions cannot open a pull request. Review before merging. Merging to main triggers the normal catalog deployment.
 
@@ -168,7 +164,7 @@ To prepare an upgrade locally, run these commands from the repository root. Subs
 
 ```sh
 pnpm install --frozen-lockfile
-node tools/sync-sdk.mjs 0.1.3
+node tools/sync-sdk.mjs 0.1.18
 pnpm install --frozen-lockfile
 node tools/verify-sdk.mjs
 ```
@@ -186,11 +182,3 @@ A successful request starts [Deploy Beam website](https://github.com/x21labs/bea
 ### Maintainer setup for automatic publishing
 
 Create a fine-grained GitHub token owned by `x21labs` with access only to `x21labs/beam` and **Actions → Read and write**. Store it as the [Actions repository secret](https://github.com/x21labs/beam-plugins/settings/secrets/actions) `BEAM_WEBSITE_DISPATCH_TOKEN` in `x21labs/beam-plugins`. Replace it before it expires. The Beam website workflow handles Cloudflare credentials.
-
-## AI Chat integrations
-
-Beam 0.1.10 includes [AI Chat](https://beam.x21labs.com/docs/ai-chat). The [legacy chat worker](plugins/ai-chat) remains at 0.0.2 for older installations.
-
-[Todos](plugins/todo) and [Quick Notes](plugins/quick-notes) provide optional tools. Enable **Allow agent tool calls** in **Settings → AI → Tools**. Both plugins continue to work independently when tools are off.
-
-Register tools through the SDK’s `definePlugin({ tools, commands })`. The catalog pins SDK 0.1.17, which forwards structured reviews but predates the review helpers. Both integrations share the compatibility copy in `shared/review.ts`. When the pinned SDK exports `toolReview`, switch those imports to the SDK and remove the compatibility file.

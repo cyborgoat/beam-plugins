@@ -1,6 +1,6 @@
 # Color Picker
 
-**Requires Beam 0.1.17 or later.** Run **Pick Color from Screen** (`pick`) or use the eyedropper beside **Color value** with ⌘⇧C on Mac or Ctrl+Shift+C on Windows. The launcher hides while you choose a pixel. Beam copies your preferred format and returns to the picker with the color selected. Escape cancels without changing the clipboard. The plugin receives only the selected color.
+Run **Pick Color from Screen** (`pick`) or use the eyedropper beside **Color value** with ⌘⇧C on Mac or Ctrl+Shift+C on Windows. The launcher hides while you choose a pixel. Beam copies your preferred format and returns to the picker with the color selected. Escape cancels without changing the clipboard. The plugin receives only the selected color.
 
 Search for **Color Picker** by name or type `color` to open your starting color. Launcher text is only used to find the command. Change the alias in **Settings → Plugins → Color Picker → Commands**.
 

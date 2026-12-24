@@ -1,6 +1,8 @@
 # Todos
 
-**Requires Beam 0.1.17 or later.** Open **Today** to see overdue tasks followed by today's tasks. **Upcoming** groups tasks from the selected day onward. A blue dot marks each day with tasks. The dot gets more intense at 3 and 6 tasks. Hover over a date or move to it with the arrow keys to see the exact count. Select a date before adding a task to use it as the due date. The Today button on the calendar returns to the current date.
+Open **Today** to see overdue tasks followed by today's tasks. **Upcoming** groups tasks from the selected day onward. Select a date before adding a task to use it as the due date. The Today button on the calendar returns to the current date.
+
+A blue dot marks each day with tasks. The shade changes at 3 and 6 tasks. Hover over a date or move to it with the arrow keys to see the exact count.
 
 A due date takes precedence over a reminder. A task with only a reminder appears on its reminder day. Choose **All Tasks** to see undated tasks too. Launcher searches open All Tasks. Use the upper-right filter to narrow any view by list, priority or tag.
 
@@ -85,7 +87,7 @@ Open **Actions** (⌘K / Ctrl+K) to complete open tasks, reopen completed tasks,
 
 **Reschedule** changes due dates and keeps existing reminder times. Choose **No Date** to clear due dates. Repeating tasks need a due date, so exclude them before clearing dates. Each batch edit saves together.
 
-## Using Todos with AI Chat
+## Using Todos with Beam AI
 
 Check the list, due date and priority in each proposal. Expand it to see reminders, repeat settings, notes, tags and subtasks. Edits show previous and proposed values for fields that change. Warnings about unfinished steps, new occurrences or cancellations stay visible when collapsed.
 

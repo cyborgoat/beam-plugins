@@ -1,6 +1,6 @@
 # Passwords
 
-**Requires Beam 0.1.17 or later.** Install [Passwords](https://beam.x21labs.com/plugins/passwords) from the plugin catalog, then open **Passwords** or type `pw` in Beam. Each local vault has its own ID, name, Mastercode, encryption key and recovery token. Existing single vaults appear as **Personal** with their items and credentials unchanged.
+Install [Passwords](https://beam.x21labs.com/plugins/passwords) from the plugin catalog, then open **Passwords** or type `pw` in Beam. Each local vault has its own ID, name, Mastercode, encryption key and recovery token.
 
 Choose **Create New Vault**, enter a unique name and confirm a Mastercode of at least **8 characters**. Use a different passphrase for each vault. Vault names are visible while locked. Keep private details out of names.
 
