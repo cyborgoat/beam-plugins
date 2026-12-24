@@ -189,7 +189,7 @@ Use a semantic version such as `1.0.1` in the manifest and package. Production r
 
 A push or merge changing `plugins/**`, build scripts, root dependencies, TypeScript configuration, workspace settings or the lockfile on [x21labs/beam-plugins](https://github.com/x21labs/beam-plugins) `main` starts [Publish Beam plugins](https://github.com/x21labs/beam-plugins/actions/workflows/publish-plugins.yml). For a fork checkout with the organization repository configured as `upstream`, use `git push upstream main`. Fork pushes, pull requests, and changes confined to `examples/` do not publish.
 
-A successful request starts [Deploy Beam website](https://github.com/x21labs/beam/actions/workflows/website.yml). Check that run for the build and Cloudflare deployment result. An isolated job builds the latest upstream `main` with this repository’s lockfile. The site validates and distributes those exact archives. Check the [catalog](https://beam.x21labs.com/plugins/catalog-v2.json) for the plugin commit under `revision` and each archive’s `sha256`. To retry, run **Publish Beam plugins** manually on `main`.
+A successful request starts [Deploy Beam website](https://github.com/x21labs/beam/actions/workflows/website.yml). Check that run for the build and Cloudflare deployment result. An isolated job builds the latest upstream `main` with this repository’s lockfile. The site validates and distributes those exact archives. Check the [catalog](https://beam.x21labs.com/plugins/catalog.json) for the plugin commit under `revision` and each archive’s `sha256`. To retry, run **Publish Beam plugins** manually on `main`.
 
 ### Maintainer setup for automatic publishing
 
