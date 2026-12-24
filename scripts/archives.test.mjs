@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
+import { runInNewContext } from "node:vm";
 import { unzipSync } from "fflate";
 import { packageFiles, validateManifest } from "@x21labs/beam-plugin-sdk/manifest";
 
@@ -16,5 +17,43 @@ for (const folder of readdirSync("plugins")) {
     const archive = unzipSync(read(spec.id + ".beam-plugin"));
     assert.deepEqual(Object.keys(archive).sort(), files.sort());
     for (const file of files) assert.deepEqual(Buffer.from(archive[file]), read(file));
+  });
+}
+
+for (const [id, commandId] of [["quicklinks", "manage"], ["calculator", "evaluate"]]) {
+  test(id + " handles Back in the launcher and stays embedded in Settings", async () => {
+    const archive = unzipSync(readFileSync(`plugins/${id}/${id}.beam-plugin`));
+    let pops = 0, view;
+    const scope = {
+      crypto, URL, setTimeout, clearTimeout, addEventListener() {},
+      postMessage(message) {
+        if (message.type === "render") view = message.view;
+        if (message.type !== "rpc") return;
+        if (message.method === "nav.pop") pops++;
+        const value = message.method === "search.items" ? [] : undefined;
+        scope.onmessage({ data: { type: "rpc_result", id: message.id, ok: true, value } });
+      },
+    };
+    runInNewContext(new TextDecoder().decode(archive["dist/index.js"]), scope);
+    async function send(data) {
+      view = undefined;
+      scope.onmessage({ data });
+      await new Promise(resolve => setImmediate(resolve));
+      assert.ok(view);
+    }
+    const back = { type: "event", event: { type: "pop" } };
+    await send({ type: "mount", commandId });
+    if (id === "quicklinks") {
+      await send({ type: "event", event: { type: "action", actionId: "add" } });
+      assert.equal(view.kind, "form");
+      await send(back);
+      assert.equal(view.kind, "list");
+      assert.equal(pops, 0);
+    }
+    await send(back);
+    assert.equal(pops, 1);
+    await send({ type: "mount", commandId: "settings", presentation: "settings" });
+    await send(back);
+    assert.equal(pops, 1);
   });
 }

@@ -42,6 +42,7 @@ const editor = defineCommand({
       errors, outputs: [{ label: "Result", value, highlighted: true }] };
   },
   async onEvent(event, state, ctx) {
+    if (event.type === "pop" && ctx.presentation !== "settings") return ctx.popToRoot();
     if (event.type === "form_change") state.input = event.value;
     if (event.type === "form_submit") {
       await ctx.copyText(preview(state.input, ctx.preferences));

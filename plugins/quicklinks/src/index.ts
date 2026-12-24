@@ -66,7 +66,11 @@ const editor = defineCommand<State>({
       if (field === "name" || field === "url" || field === "alias" || field === "prompt" || field === "icon")
         draft[field] = event.value;
     }
-    if (event.type === "pop") state.draft = undefined;
+    if (event.type === "pop") {
+      if (draft) state.draft = undefined;
+      else if (ctx.presentation !== "settings") return ctx.popToRoot();
+      return;
+    }
     if (event.type === "form_submit" && draft) {
       try {
         const { id, name, alias, icon, version, enabled } = draft;
