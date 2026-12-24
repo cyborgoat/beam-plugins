@@ -2,7 +2,7 @@
   "apiVersion": 1,
   "id": "passwords",
   "name": "Passwords",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "Generate passwords and store credentials in encrypted local vaults. Requires Beam 0.1.17 or later.",
   "entry": "dist/index.js",
   "icon": "database",

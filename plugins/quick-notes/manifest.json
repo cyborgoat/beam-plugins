@@ -3,7 +3,7 @@
   "tools": true,
   "id": "quick-notes",
   "name": "Quick Notes",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "description": "Edit Markdown files, search your notebook and recover unfinished drafts. Requires Beam 0.1.17 or later.",
   "icon": "book",
   "entry": "dist/index.js",
