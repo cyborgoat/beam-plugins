@@ -6,8 +6,5 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "node ../../scripts/build.mjs ."
-  },
-  "devDependencies": {
-    "@x21labs/beam-plugin-sdk": "file:../../tools/sdk-preview.tgz"
   }
 }

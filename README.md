@@ -8,7 +8,7 @@ See the [future plugin memo](FUTURE_PLUGINS.md) for proposed workflows and SDK w
 
 ## Included with Beam
 
-[Calculator](plugins/calculator) and [Quicklinks](plugins/quicklinks) ship as ordinary packages. Their live workers run locally with permission to read launcher queries. The two packages pin a preview built from Beam’s SDK until the next published SDK upgrade. The SDK sync tool removes the preview archive during that upgrade.
+[Calculator](plugins/calculator) and [Quicklinks](plugins/quicklinks) ship as ordinary packages. Their live workers run locally with permission to read launcher queries.
 
 ## Create a plugin
 
@@ -166,7 +166,7 @@ For artwork that travels with the plugin, declare `"iconFile": "icon.webp"` in t
 
 ## SDK upgrades
 
-The [workspace](package.json), examples and [starter](tools/create-beam-plugin/template/package.json) pin the base SDK version. Individual plugins can pin a newer SDK in their own `devDependencies`. Check the plugin’s `package.json` first. Each worker bundles its SDK, so bump the patch version for any changed bundle. Keep manifest `apiVersion` at 1.
+The [workspace](package.json), examples and [starter](tools/create-beam-plugin/template/package.json) pin the base SDK version. All catalog workers use the shared SDK. During an upgrade, the sync script builds the current and candidate archives at the same version and bumps only packages whose bytes change. Keep manifest `apiVersion` at 1.
 
 Register tools through `definePlugin({ tools, commands })`. Use [structured review helpers](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#presenting-a-proposed-change) to describe edits for approval.
 
@@ -176,7 +176,7 @@ To prepare an upgrade locally, run these commands from the repository root. Subs
 
 ```sh
 pnpm install --frozen-lockfile
-node tools/sync-sdk.mjs 0.1.18
+node tools/sync-sdk.mjs 0.1.19
 pnpm install --frozen-lockfile
 node tools/verify-sdk.mjs
 ```
@@ -189,7 +189,7 @@ Use a semantic version such as `1.0.1` in the manifest and package. Production r
 
 A push or merge changing `plugins/**`, build scripts, root dependencies, TypeScript configuration, workspace settings or the lockfile on [x21labs/beam-plugins](https://github.com/x21labs/beam-plugins) `main` starts [Publish Beam plugins](https://github.com/x21labs/beam-plugins/actions/workflows/publish-plugins.yml). For a fork checkout with the organization repository configured as `upstream`, use `git push upstream main`. Fork pushes, pull requests, and changes confined to `examples/` do not publish.
 
-A successful request starts [Deploy Beam website](https://github.com/x21labs/beam/actions/workflows/website.yml). Check that run for the build and Cloudflare deployment result. An isolated job builds the latest upstream `main` with this repository’s lockfile. The site validates and distributes those exact archives. Check the [catalog](https://beam.x21labs.com/plugins/catalog.json) for the plugin commit under `revision` and each archive’s `sha256`. To retry, run **Publish Beam plugins** manually on `main`.
+A successful request starts [Deploy Beam website](https://github.com/x21labs/beam/actions/workflows/website.yml). Check that run for the build and Cloudflare deployment result. An isolated job builds the latest upstream `main` with this repository’s lockfile. The site validates and distributes those exact archives. Check the [catalog](https://beam.x21labs.com/plugins/catalog-v2.json) for the plugin commit under `revision` and each archive’s `sha256`. To retry, run **Publish Beam plugins** manually on `main`.
 
 ### Maintainer setup for automatic publishing
 

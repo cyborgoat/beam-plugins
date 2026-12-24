@@ -61,7 +61,6 @@ web_modules/
 
 # Output of 'npm pack'
 *.tgz
-!tools/sdk-preview.tgz
 
 # Yarn Integrity file
 .yarn-integrity

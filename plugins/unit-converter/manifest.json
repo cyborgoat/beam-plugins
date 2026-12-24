@@ -4,7 +4,7 @@
   "name": "Units",
   "primaryCommand": "open",
   "alternateNames": ["Unit Converter"],
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Convert measurements, time and data sizes offline.",
   "icon": "calculator",
   "entry": "dist/index.js",
