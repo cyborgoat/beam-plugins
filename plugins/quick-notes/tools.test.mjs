@@ -21,11 +21,16 @@ test("notes offer revision-bound changes and disclose content only on read", asy
   const { data } = await tools.read_note.execute({ id: "a" }, ctx);
   assert.equal(data.body, "private");
   const { change } = await tools.update_note.execute({ id: "a", append: "next", folder: "" }, ctx);
+  assert.deepEqual(change.review.sections, [
+    { kind: "fields", fields: [{ label: "Path", previous: "Work/N.md", value: "N.md", color: undefined }] },
+    { kind: "text", title: "Content", previous: "private", value: "private\n\nnext" },
+  ]);
   assert.equal(change.effect.revision, "r1");
   assert.equal(change.effect.body, "private\n\nnext");
   assert.deepEqual(change.effect.tags, ["a"]);
   const trash = await tools.trash_folder.execute({ folder: "Work" }, ctx);
   assert.match(trash.change.detail, /Work\/N.md/);
+  assert.deepEqual(trash.change.review.sections[0].items, [{ label: "Work/N.md" }]);
   assert.equal(trash.change.effect.revision, "r2");
   await assert.rejects(tools.trash_folder.execute({ folder: "" }, ctx));
   await assert.rejects(tools.create_note.execute({ title: "../bad", body: "" }, ctx));

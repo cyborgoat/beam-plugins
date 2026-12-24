@@ -24,6 +24,16 @@ test("each proposed task change depends on its reviewed snapshot", async () => {
     checkArguments(tool, args);
     const { change } = await tool.execute(args, ctx);
     assert.equal(change.effect.before, data);
+    assert.doesNotMatch(change.detail, /"(listId|id|createdAt|notes)":/);
+    if (name === "create_task") {
+      assert.equal(change.review.title, "Send update");
+      assert.deepEqual(change.review.sections.find(s => s.kind === "tags").values, ["one"]);
+      assert.equal(change.review.sections.find(s => s.kind === "text").value, "private");
+    }
+    if (name === "delete_list") {
+      assert.match(change.review.warnings[0], /Moves 1 task to “Inbox”/);
+      assert.deepEqual(change.review.sections[0].items, [{ label: "Send update" }]);
+    }
     data = change.effect.after;
     return JSON.parse(data);
   };
@@ -39,6 +49,8 @@ test("each proposed task change depends on its reviewed snapshot", async () => {
   ).todos[0].id;
   assert.doesNotMatch(JSON.stringify(await tools.search_tasks.execute({}, ctx)), /private/);
   assert.equal((await tools.read_task.execute({ id }, ctx)).data.notes, "private");
+  const { change } = await tools.update_task.execute({ id, notes: "" }, ctx);
+  assert.deepEqual(change.review.sections, [{ kind: "text", title: "Notes", previous: "private", value: "" }]);
   assert.equal((await plan("update_task", { id, completed: true })).todos[0].completed, true);
   await assert.rejects(plan("update_task", { id, dueDate: "2026-02-30" }));
   await assert.rejects(plan("delete_list", { list: "Inbox" }));
@@ -60,7 +72,14 @@ test("reviewed completion proposes one atomic change including the next occurren
   saved = change.effect.after;
   const { change: proposal } = await tools.update_task.execute({ id: data.id, completed: true }, ctx);
   assert.match(proposal.detail, /unfinished subtask/);
-  assert.match(proposal.detail, /2096-02-29/);
+  const due = new Intl.DateTimeFormat(undefined, {
+    weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
+  }).format(new Date("2096-02-29T12:00Z"));
+  assert.ok(proposal.detail.includes(due));
+  assert.ok(proposal.review.warnings.some(w => w.includes(due)));
+  assert.equal(proposal.review.sections.find(s => s.title === "Next occurrence").fields[0].value, due);
+  const deletion = await tools.delete_task.execute({ id: data.id }, ctx);
+  assert.match(deletion.change.review.warnings.join(" "), /monthly.*reminder/);
   assert.equal(proposal.effect.undoable, true);
   assert.equal(proposal.effect.before, saved);
   const after = JSON.parse(proposal.effect.after);

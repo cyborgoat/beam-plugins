@@ -1,3 +1,5 @@
+import { reviewField, toolReview, type ToolReview } from "../../../shared/review.ts";
+import { deletionReview, taskReview } from "./review.ts";
 import { parseTags, type ToolDefinition, type ToolField } from "@x21labs/beam-plugin-sdk";
 import { createDraft, newId, repeats, type Repeat, type TodoItem } from "./model.ts";
 import { anchor, scheduleErrors, toggleTask } from "./schedule.ts";
@@ -46,11 +48,11 @@ function tool(
       if (!target || (required.includes("list") && !str("list")))
         throw Error("Choose an existing list by name.");
       const task = data.todos.find((t) => t.id === args.id);
-      const change = (label: string, detail: string, result: Record<string, unknown>) => ({
+      const change = (preview: ToolReview, result: Record<string, unknown>) => ({
         data: result,
         change: {
-          label,
-          detail,
+          label: preview.action + " · " + preview.title,
+          ...toolReview(preview),
           effect: { kind: "storage", key: STORAGE_KEY, before, after: JSON.stringify(snapshot(data)),
             undoable: access === "write",
             changeType: access === "destructive" ? "delete" : ["create", "newList"].includes(op) ? "create" : "update",
@@ -95,31 +97,34 @@ function tool(
         const old = target.name;
         if (op === "newList") data.lists.push({ id: newId(), name });
         else target.name = name;
-        return change(op === "newList" ? "Create list · " + name : "Rename list · " + old, name, {
-          list: name,
-        });
+        return change(op === "newList" ? { action: "Create list", title: name } : {
+          action: "Rename list", title: name,
+          sections: [{ kind: "fields", fields: [reviewField("Name", name, old)] }],
+        }, { list: name });
       }
       if (op === "default") {
         data.defaultListId = target.id;
-        return change("Set default list", current.name + " → " + target.name, { list: target.name });
+        return change({
+          action: "Set default list", title: target.name,
+          sections: [{ kind: "fields", fields: [reviewField("Default list", target.name, current.name)] }],
+        }, { list: target.name });
       }
       if (op === "removeList") {
         if (target.id === current.id) throw Error("Set a different default before deleting this list.");
         const moved = data.todos.filter((t) => t.listId === target.id);
         for (const t of moved) t.listId = current.id;
         data.lists = data.lists.filter((l) => l.id !== target.id);
-        return change(
-          "Delete list · " + target.name,
-          "Move " + moved.length + " tasks to " + current.name + "\n" + moved.map((t) => t.title).join("\n"),
-          { moved: moved.length },
-        );
+        return change({
+          action: "Delete list", title: target.name,
+          warnings: [moved.length ? "Moves " + moved.length + (moved.length === 1 ? " task" : " tasks") +
+            " to “" + current.name + "” before deleting the list." : "Deletes this empty list."],
+          sections: [{ kind: "list", title: "Tasks to move", items: moved.map(t => ({ label: t.title })) }],
+        }, { moved: moved.length });
       }
       if (op !== "create" && !task) throw Error("Choose a task ID from search.");
       if (op === "delete" && task) {
         data.todos = data.todos.filter((t) => t !== task);
-        return change("Delete task · " + task.title + (task.repeat === "never" ? "" : " · Stops " + task.repeat + " repeat"),
-          "List · " + data.lists.find(l => l.id === task.listId)!.name + (task.dueDate ? " · Due " + task.dueDate : "") +
-          (task.repeat === "never" ? "\nPermanently remove this task." : "\nDelete this task and stop future occurrences."), { deleted: task.id });
+        return change(deletionReview(task, data.lists.find(l => l.id === task.listId)!.name), { deleted: task.id });
       }
       const now = Date.now();
       const draft = createDraft(ctx.preferences, target.id);
@@ -137,7 +142,6 @@ function tool(
         createdAt: now,
         updatedAt: now,
       };
-      const prev = task && JSON.stringify(task, null, 2);
       if (args.title !== undefined) item.title = str("title");
       if (args.notes !== undefined) item.notes = str("notes");
       if (!item.title || item.title.length > 200 || item.notes.length > 4000)
@@ -175,11 +179,7 @@ function tool(
       else data.todos[data.todos.indexOf(task)] = item;
       if (next) data.todos.unshift(next);
       const name = data.lists.find((l) => l.id === item.listId)!.name;
-      return change(
-        (task ? "Edit" : "Create") + " task · " + item.title,
-        (remaining ? "Also complete " + remaining + " unfinished subtasks.\n" : "") +
-          (next ? "Create next occurrence on " + next.dueDate + (next.reminder ? " with reminder " + next.reminder : "") + ".\n" : "") +
-          (prev ? "Before\n" + prev + "\nAfter\n" : "") + JSON.stringify({ ...item, list: name }, null, 2),
+      return change(taskReview(data.lists, item, task, next, remaining),
         { id: item.id, title: item.title, list: name, nextId: next?.id },
       );
     },

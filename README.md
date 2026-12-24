@@ -193,4 +193,4 @@ Beam 0.1.10 includes [AI Chat](https://beam.x21labs.com/docs/ai-chat). The [lega
 
 [Todos](plugins/todo) and [Quick Notes](plugins/quick-notes) provide optional tools. Enable **Allow agent tool calls** in **Settings → AI → Tools**. Both plugins continue to work independently when tools are off.
 
-For development, `shared/tools.ts` mirrors Beam’s `packages/plugin-sdk/src/tools.ts` while this repository pins a published SDK that predates tool registration. After upgrading to an SDK that exports tools, pass the map to `definePlugin`, remove the separate registration and delete the mirror.
+Register tools through the SDK’s `definePlugin({ tools, commands })`. The catalog pins SDK 0.1.17, which forwards structured reviews but predates the review helpers. Both integrations share the compatibility copy in `shared/review.ts`. When the pinned SDK exports `toolReview`, switch those imports to the SDK and remove the compatibility file.

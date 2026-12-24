@@ -87,6 +87,8 @@ Open **Actions** (⌘K / Ctrl+K) to complete open tasks, reopen completed tasks,
 
 ## Using Todos with AI Chat
 
+Check the list, due date and priority in each proposal. Expand it to see reminders, repeat settings, notes, tags and subtasks. Edits show previous and proposed values for fields that change. Warnings about unfinished steps, new occurrences or cancellations stay visible when collapsed.
+
 Type `@` in chat and choose **Todos** for a general request or **List todos**, **Add todo** or **Update todo** for a specific step. For example, select **Add todo** and type “Review the launch checklist on Friday.” Beam still shows you the proposed change before saving.
 
 Enable **Allow agent tool calls** and **Todos** under **Settings → Beam AI → Tools**. Choose **Quick AI** or press ⌘J / Ctrl+J in Todos. Esc collapses the panel and keeps your chat available in this session. Try “Create a Launch list and add two tasks for Friday, draft release notes and test the installer.”

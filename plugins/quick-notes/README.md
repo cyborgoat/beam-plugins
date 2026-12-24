@@ -68,6 +68,8 @@ Beam edits UTF-8 notes up to 256 KiB including metadata. Open larger files, othe
 
 ## Using Quick Notes with AI Chat
 
+Check the destination and expand a proposal to compare the previous and proposed content, path and tags. Choose **Show full content** to read a long note. Folder reviews list the affected notes. Uncheck changes to skip them before applying the rest.
+
 Type `@` in chat and choose **Quick Notes** or a specific action such as **List notes**, **Read note** or **Add note**. To turn a text file into a note, attach the file, select **Add note** and describe how to organize it. Review the proposed note before saving.
 
 Connect your Markdown folder in Quick Notes. Enable **Allow agent tool calls** and **Quick Notes** under **Settings → Beam AI → Tools**. Choose **Quick AI** or press ⌘J / Ctrl+J in the launcher or editor. Esc collapses the panel. Each editor tab keeps its own conversation. You can ask the assistant to search, read, create, edit, move, duplicate, tag, pin or trash notes. For example, try “Find my project kickoff note and append a section for open questions.”

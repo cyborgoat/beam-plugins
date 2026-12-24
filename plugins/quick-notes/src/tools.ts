@@ -1,5 +1,5 @@
-import { parseTags, type MarkdownDocument, type NoteResults } from "@x21labs/beam-plugin-sdk";
-import type { ToolDefinition, ToolField } from "../../../shared/tools.ts";
+import { parseTags, type MarkdownDocument, type NoteResults, type ToolDefinition, type ToolField } from "@x21labs/beam-plugin-sdk";
+import { reviewField, toolReview, type ReviewSection, type ToolReview } from "../../../shared/review.ts";
 
 const text = { type: "string" } as const;
 const folder = { ...text, description: "Relative group path as listed, empty for notebook root." };
@@ -39,13 +39,16 @@ function tool(
       });
       if (!book) throw Error("Connect a notes folder in Quick Notes.");
       const { notebook, folders, items } = book;
-      const change = (label: string, detail: string, effect: Record<string, unknown>) => ({
-        data: { action: label },
-        change: { label, detail, effect: { ...effect,
-          undoable: ["create", "update", "duplicate", "pin"].includes(op),
-          ...(op === "pin" && { affectedIds: [args.id], changeType: "update" }),
-        } },
-      });
+      const change = (preview: ToolReview, effect: Record<string, unknown>) => {
+        const label = preview.action + " · " + preview.title;
+        return {
+          data: { action: label },
+          change: { label, ...toolReview(preview), effect: { ...effect,
+            undoable: ["create", "update", "duplicate", "pin"].includes(op),
+            ...(op === "pin" && { affectedIds: [args.id], changeType: "update" }),
+          } },
+        };
+      };
       if (op === "search")
         return {
           data: {
@@ -67,7 +70,7 @@ function tool(
         throw Error("Choose a listed parent folder.");
       if (op === "createFolder") {
         const name = valid(str("name"));
-        return change("Create folder · " + name, "In " + (parent || "notebook root"), {
+        return change({ action: "Create folder", title: name, summary: ["In " + (parent || "notebook root")] }, {
           kind: "create_folder",
           notebook,
           parent,
@@ -85,21 +88,17 @@ function tool(
         const trash = op === "trashFolder";
         const name = trash ? "" : valid(str("name"));
         const destination = [parent, name].filter(Boolean).join("/");
-        return change(
-          (trash ? "Trash folder · " : "Move folder · ") + folder,
-          (trash ? "Move to Trash" : "Destination: " + destination) +
-            "\n" +
-            affected.length +
-            " notes\n" +
-            affected.join("\n"),
-          { kind: "folder", action: trash ? "trash" : "move", notebook, folder, parent, name, revision },
-        );
+        return change({
+          action: trash ? "Trash folder" : "Move folder", title: folder,
+          summary: [trash ? "Move to Trash" : "To " + destination, affected.length + (affected.length === 1 ? " note" : " notes")],
+          sections: [{ kind: "list", title: "Affected notes", items: affected.map(label => ({ label })) }],
+        }, { kind: "folder", action: trash ? "trash" : "move", notebook, folder, parent, name, revision });
       }
       const note = items.find((n) => n.id === args.id);
       if (op !== "create" && !note) throw Error("Choose an existing note ID.");
       if (op === "pin" && note) {
         const key = "pin-" + note.id;
-        return change((args.pinned ? "Pin · " : "Unpin · ") + note.path, note.path, {
+        return change({ action: args.pinned ? "Pin note" : "Unpin note", title: note.path }, {
           kind: "storage",
           key,
           before: await ctx.get(key),
@@ -112,7 +111,7 @@ function tool(
       if (op === "read")
         return { data: { id: note!.id, path: note!.path, tags: doc!.tags, body: doc!.body } };
       if (op === "trash")
-        return change("Trash note · " + note!.path, "Move to Trash", {
+        return change({ action: "Trash note", title: note!.path, warnings: ["Moves this note to Trash."] }, {
           kind: "trash",
           id: note!.id,
           revision: doc!.revision,
@@ -135,12 +134,17 @@ function tool(
       const tags = Array.isArray(args.tags) ? parseTags(args.tags.join(",")) : (doc?.tags ?? []);
       const input = { folder, title, body, tags, notebook };
       const create = op === "create" || op === "duplicate";
-      return change(
-        (create ? "Create" : "Update") + " note · " + [folder, title].filter(Boolean).join("/"),
-        (doc ? "Source: " + path + "\nBefore\n" + doc.body + "\nAfter\n" : "") +
-          body +
-          "\nTags: " +
-          tags.join(", "),
+      const sections: ReviewSection[] = [];
+      const destination = [folder, title].filter(Boolean).join("/");
+      if (op === "duplicate") sections.push({ kind: "fields", fields: [reviewField("Source", path)] });
+      if (!create) sections.push({ kind: "fields", fields: [reviewField("Path", destination, path)] });
+      if (tags.length || doc?.tags.length)
+        sections.push({ kind: "tags", title: "Tags", values: tags, previous: create ? undefined : doc?.tags });
+      sections.push({ kind: "text", title: "Content", value: body, previous: create ? undefined : doc?.body });
+      return change({
+        action: op === "duplicate" ? "Duplicate note" : create ? "Create note" : "Update note",
+        title, summary: [folder || "Notebook root", ...tags.slice(0, 2).map(tag => "#" + tag)], sections,
+      },
         create
           ? { kind: "create_document", ...input, header: doc?.header ?? "" }
           : { kind: "update_document", ...input, id: note!.id, revision: doc!.revision },

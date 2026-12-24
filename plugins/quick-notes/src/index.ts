@@ -1,5 +1,4 @@
 import { readListPreference, saveListPreference } from "../../../shared/listPreference.ts";
-import { registerTools } from "../../../shared/tools.ts";
 import { tools } from "./tools.ts";
 import {
   defineCommand, definePlugin, parseTags, shortcuts,
@@ -651,6 +650,4 @@ const command = defineCommand<State>({
     if (e.actionId === edit.id || e.actionId === "title") start(s, draft, e.actionId);
   },
 });
-definePlugin({ preferredHeight: 820, commands: { list: command, new: command } });
-
-registerTools(tools);
+definePlugin({ tools, preferredHeight: 820, commands: { list: command, new: command } });
