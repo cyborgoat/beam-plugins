@@ -22,7 +22,7 @@ function fail(message) {
 if (!id || extra.length || !/^[a-z][a-z0-9_-]{0,39}$/.test(id)) {
   fail(usage + "\nStart with a lowercase letter. Use up to 40 lowercase letters, digits, underscores or hyphens.");
 }
-if (/^(core|calculator|quicklinks|con|prn|aux|nul|com[1-9]|lpt[1-9])$/.test(id)) {
+if (/^(core|ai-chat|con|prn|aux|nul|com[1-9]|lpt[1-9])$/.test(id)) {
   fail('"' + id + '" is reserved by Beam or Windows. Choose a different plugin ID.');
 }
 

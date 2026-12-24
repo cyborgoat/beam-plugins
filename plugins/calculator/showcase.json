@@ -1,0 +1,34 @@
+{
+  "about": "Calculate expressions and copy answers from search. Enable live search in Settings to see results as you type.",
+  "examples": [
+    {
+      "input": "24 * 365",
+      "description": "Press Enter to copy the result."
+    },
+    {
+      "input": "= (12 + 8) / 4",
+      "description": "Use the calculation prefix."
+    },
+    {
+      "input": "calc 100 / 3",
+      "description": "Use the command alias."
+    }
+  ],
+  "previews": [
+    {
+      "file": "quick.webp",
+      "label": "Quick calculation",
+      "alt": "Beam displays the result in search"
+    },
+    {
+      "file": "expression.webp",
+      "label": "Expression",
+      "alt": "Calculate a total with parentheses"
+    },
+    {
+      "file": "format.webp",
+      "label": "Formatting",
+      "alt": "Preview formatted numbers"
+    }
+  ]
+}

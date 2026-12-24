@@ -214,11 +214,23 @@ importers:
         specifier: ^0.3.0
         version: 0.3.0(ai@7.1.15(zod@4.6.7))
 
+  plugins/calculator:
+    devDependencies:
+      '@x21labs/beam-plugin-sdk':
+        specifier: file:../../tools/sdk-preview.tgz
+        version: file:tools/sdk-preview.tgz
+
   plugins/color-picker: {}
 
   plugins/passwords: {}
 
   plugins/quick-notes: {}
+
+  plugins/quicklinks:
+    devDependencies:
+      '@x21labs/beam-plugin-sdk':
+        specifier: file:../../tools/sdk-preview.tgz
+        version: file:tools/sdk-preview.tgz
 
   plugins/snippets: {}
 
@@ -579,6 +591,10 @@ packages:
 
   '@x21labs/beam-plugin-sdk@0.1.18':
     resolution: {integrity: sha512-nWinu7mwQAkBTXt7H9sOBCQOvoYEJcZBulssTBBCeMzwkxQWGXKwNiYEbytgsGTEUIo0s/1HkWlSJF3q4uv18Q==}
+
+  '@x21labs/beam-plugin-sdk@file:tools/sdk-preview.tgz':
+    resolution: {integrity: sha512-/H/MW9ZB7eiPkAmX86MAer6UO8/6FoDzy6Ou+NGyJL65hoLfDU+nQZn6WmpezA1kfJIbp8ugRN7mmcmJ3hWvVA==, tarball: file:tools/sdk-preview.tgz}
+    version: 0.1.19-preview.0
 
   ai@7.1.15:
     resolution: {integrity: sha512-HLesnufbVRwzNT0BFhS1sZubuep7PKMVPPs0ddCelZsyXExlLLNzMaRWVYYrtyAfJVM0TxwB/iAHklPQy+319A==}
@@ -973,6 +989,8 @@ snapshots:
   '@workflow/serde@4.1.0': {}
 
   '@x21labs/beam-plugin-sdk@0.1.18': {}
+
+  '@x21labs/beam-plugin-sdk@file:tools/sdk-preview.tgz': {}
 
   ai@7.1.15(zod@4.6.7):
     dependencies:

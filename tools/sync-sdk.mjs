@@ -12,9 +12,11 @@ const folders = parent => readdirSync(parent).map(name => join(parent, name))
   .filter(dir => existsSync(join(dir, "package.json")));
 const plugins = folders("plugins");
 // Keep other archives byte-identical when one plugin needs newer host capabilities.
+const preview = "file:../../tools/sdk-preview.tgz";
 const overrides = new Map(plugins.flatMap(dir => {
   const version = json(join(dir, "package.json")).devDependencies?.[sdk];
   if (version === undefined) return [];
+  if (version === preview) return [[dir, preview]];
   if (!semver.valid(version) || semver.prerelease(version)) throw Error("Pin a stable SDK in " + dir);
   return [[dir, version]];
 }));
@@ -40,7 +42,7 @@ try {
     const settings = read(workspace);
     const pins = Array.from(settings.matchAll(/^  - '(@x21labs\/beam-plugin-sdk@[^'\s]+)'$/gm), match => match[1]);
     const expected = new Set([previous]);
-    if (dir === ".") for (const version of overrides.values()) expected.add(sdk + "@" + version);
+    if (dir === ".") for (const version of overrides.values()) if (version !== preview) expected.add(sdk + "@" + version);
     if (pins.length !== expected.size || [...expected].some(p => !pins.includes(p) || !read(lock).includes(p))) {
       throw new Error("Inconsistent SDK resolution in " + dir);
     }
@@ -48,7 +50,7 @@ try {
     if (check || semver.gt(old, target)) throw new Error(dir + " pins " + old + ", expected " + target);
     const cwd = mkdtempSync(join(temp, "project-"));
     // Fold temporary package pins back into the shared SDK when it catches up.
-    if (dir === "." && [...overrides.values()].some(v => semver.gt(v, target)))
+    if (dir === "." && [...overrides.values()].some(v => v !== preview && semver.gt(v, target)))
       throw Error("Target SDK would downgrade a plugin.");
     const updated = settings.replace(/  - '@x21labs\/beam-plugin-sdk@[^']+'\n/g, "") + "  - '" + pin + "'\n";
     const manifest = read(pkg).replace('"' + sdk + '": "' + old + '"', '"' + sdk + '": "' + target + '"');
@@ -95,6 +97,7 @@ try {
     }
   }
   for (const [path, text] of files) writeFileSync(path, text);
+  if (!check && target !== current && [...overrides.values()].includes(preview)) rmSync("tools/sdk-preview.tgz");
   console.log(pin + " • " + files.size + " files updated");
 } finally {
   rmSync(temp, { recursive: true, force: true });

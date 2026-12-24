@@ -17,6 +17,7 @@ for (const entry of readdirSync(join(root, "plugins"), { withFileTypes: true }))
   if (!entry.isDirectory()) continue;
   const dir = join(root, "plugins", entry.name);
   const pin = read(join(dir, "package.json")).devDependencies?.[sdk];
+  if (pin === "file:../../tools/sdk-preview.tgz") continue; // pnpm checks the tarball integrity
   if (pin) assert.equal(read(join(dir, "node_modules", sdk, "package.json")).version, pin, entry.name);
 }
 if (process.argv[2]) {

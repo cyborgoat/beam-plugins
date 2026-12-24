@@ -1,0 +1,120 @@
+{
+  "apiVersion": 1,
+  "id": "calculator",
+  "name": "Calculator",
+  "description": "Calculate expressions and copy answers from search.",
+  "version": "1.0.0",
+  "icon": "calculator",
+  "entry": "dist/index.js",
+  "showcase": "showcase.json",
+  "permissions": [
+    "search:live",
+    "clipboard"
+  ],
+  "settingsView": "settings",
+  "commands": [
+    {
+      "id": "evaluate",
+      "name": "Calculate expression",
+      "alias": "calc"
+    }
+  ],
+  "preferences": [
+    {
+      "group": "Calculation",
+      "key": "auto",
+      "label": "Automatic calculation",
+      "type": "toggle",
+      "default": "true"
+    },
+    {
+      "group": "Calculation",
+      "key": "prefix",
+      "label": "Calculation prefix",
+      "type": "text",
+      "default": "="
+    },
+    {
+      "group": "Calculation",
+      "key": "errors",
+      "label": "Show expression errors",
+      "type": "toggle",
+      "default": "true"
+    },
+    {
+      "group": "Number Formatting",
+      "key": "precision",
+      "label": "Decimal places",
+      "type": "select",
+      "default": "Automatic",
+      "options": [
+        "Automatic",
+        "Fixed"
+      ]
+    },
+    {
+      "group": "Number Formatting",
+      "key": "digits",
+      "label": "Fixed decimal places",
+      "type": "number",
+      "default": "2",
+      "min": 0,
+      "max": 12
+    },
+    {
+      "group": "Number Formatting",
+      "key": "group",
+      "label": "Thousands separator",
+      "type": "toggle",
+      "default": "false"
+    },
+    {
+      "group": "Number Formatting",
+      "key": "trim",
+      "label": "Trim trailing zeros",
+      "type": "toggle",
+      "default": "true"
+    },
+    {
+      "group": "Number Formatting",
+      "key": "separator",
+      "label": "Decimal separator",
+      "type": "select",
+      "default": "Period",
+      "options": [
+        "Period",
+        "Comma"
+      ]
+    },
+    {
+      "group": "Clipboard",
+      "key": "copy",
+      "label": "Copy format",
+      "type": "select",
+      "default": "Result only",
+      "options": [
+        "Result only",
+        "Expression only",
+        "Expression and result"
+      ]
+    },
+    {
+      "group": "Clipboard",
+      "key": "formatted",
+      "label": "Copy formatted numbers",
+      "type": "toggle",
+      "default": "false"
+    },
+    {
+      "group": "Clipboard",
+      "key": "after",
+      "label": "After copying",
+      "type": "select",
+      "default": "Keep Beam open",
+      "options": [
+        "Keep Beam open",
+        "Hide Beam"
+      ]
+    }
+  ]
+}

@@ -6,6 +6,10 @@ This repository contains the TypeScript plugins for [Beam](https://beam.x21labs.
 
 See the [future plugin memo](FUTURE_PLUGINS.md) for proposed workflows and SDK work.
 
+## Included with Beam
+
+[Calculator](plugins/calculator) and [Quicklinks](plugins/quicklinks) ship as ordinary packages. Their live workers run locally with permission to read launcher queries. The two packages pin a preview built from Beam’s SDK until the next published SDK upgrade. The SDK sync tool removes the preview archive during that upgrade.
+
 ## Create a plugin
 
 Use Node.js 24 or later and pnpm 12.28.0. The project gets the [SDK](https://www.npmjs.com/package/@x21labs/beam-plugin-sdk) from npm. Install Beam to run the plugin.

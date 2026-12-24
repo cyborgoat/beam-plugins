@@ -66,7 +66,7 @@ jobs:
         run: |
           branch="automation/sdk-$SDK_VERSION"
           git switch -c "$branch"
-          git add -u -- package.json pnpm-lock.yaml pnpm-workspace.yaml examples plugins tools/create-beam-plugin/template
+          git add -u -- package.json pnpm-lock.yaml pnpm-workspace.yaml examples plugins tools
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Update Beam SDK to $SDK_VERSION and rebuild catalog workers"
           gh auth setup-git
           git push origin "$branch"

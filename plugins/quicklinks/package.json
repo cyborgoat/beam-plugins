@@ -1,0 +1,13 @@
+{
+  "name": "@beam/plugin-quicklinks",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node ../../scripts/build.mjs ."
+  },
+  "devDependencies": {
+    "@x21labs/beam-plugin-sdk": "file:../../tools/sdk-preview.tgz"
+  }
+}

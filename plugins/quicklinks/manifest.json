@@ -1,0 +1,85 @@
+{
+  "apiVersion": 1,
+  "id": "quicklinks",
+  "name": "Quicklinks",
+  "description": "Open websites and search them by name or alias.",
+  "version": "1.0.0",
+  "icon": "link",
+  "entry": "dist/index.js",
+  "showcase": "showcase.json",
+  "permissions": [
+    "search:live",
+    "storage",
+    "open_url"
+  ],
+  "settingsView": "settings",
+  "commands": [
+    {
+      "id": "manage",
+      "name": "Manage Quicklinks",
+      "acceptsArgument": false
+    }
+  ],
+  "preferences": [
+    {
+      "group": "Search",
+      "key": "names",
+      "label": "Match link names",
+      "type": "toggle",
+      "default": "true"
+    },
+    {
+      "group": "Search",
+      "key": "domains",
+      "label": "Match destination domains",
+      "type": "toggle",
+      "default": "false"
+    },
+    {
+      "group": "Search",
+      "key": "fuzzy",
+      "label": "Fuzzy matching",
+      "type": "toggle",
+      "default": "true"
+    },
+    {
+      "group": "Appearance",
+      "key": "url",
+      "label": "Show destination URL",
+      "type": "toggle",
+      "default": "true"
+    },
+    {
+      "group": "Appearance",
+      "key": "icons",
+      "label": "Show link icons",
+      "type": "toggle",
+      "default": "true"
+    },
+    {
+      "group": "Behavior",
+      "key": "prompt",
+      "label": "Prompt for missing arguments",
+      "type": "toggle",
+      "default": "true"
+    },
+    {
+      "group": "Behavior",
+      "key": "inline",
+      "label": "Allow inline arguments through aliases",
+      "type": "toggle",
+      "default": "true"
+    }
+  ],
+  "initialItems": [
+    {
+      "id": "1",
+      "name": "Search Wikipedia",
+      "alias": "wiki",
+      "enabled": true,
+      "icon": "book",
+      "version": 0,
+      "data": "{\"url\":\"https://en.wikipedia.org/w/index.php?search={query}\",\"prompt\":\"\"}"
+    }
+  ]
+}

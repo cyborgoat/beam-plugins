@@ -1,0 +1,30 @@
+{
+  "about": "Open websites and search them by name or alias. Enable live search in Settings to see results as you type.",
+  "examples": [
+    {
+      "input": "wiki lunar eclipse",
+      "description": "Search Wikipedia."
+    },
+    {
+      "input": "Manage Quicklinks",
+      "description": "Add or edit a saved website."
+    }
+  ],
+  "previews": [
+    {
+      "file": "wiki.webp",
+      "label": "Search Wikipedia",
+      "alt": "Search Wikipedia with an alias"
+    },
+    {
+      "file": "create.webp",
+      "label": "Create Quicklink",
+      "alt": "Set the name, alias and destination"
+    },
+    {
+      "file": "links.webp",
+      "label": "Manage links",
+      "alt": "Saved links and their aliases"
+    }
+  ]
+}
