@@ -6,6 +6,7 @@ Search saved snippets by title, category, language or content. Filter by categor
 
 | Launcher input | Action |
 | --- | --- |
+| `snippets` or `snippet` | Open **Snippets** to browse saved snippets |
 | `sn` | Show both commands |
 | `sn list` or `sn show` | Open **List Snippets** |
 | `sn list signature` or `sn show signature` | Find snippets matching “signature” |

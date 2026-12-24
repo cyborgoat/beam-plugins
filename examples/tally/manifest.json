@@ -2,6 +2,7 @@
   "apiVersion": 1,
   "id": "example-tally",
   "name": "Tally",
+  "primaryCommand": "show",
   "version": "1.0.0",
   "description": "Keep a small counter in Beam.",
   "icon": "plus-circle",

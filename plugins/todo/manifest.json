@@ -3,6 +3,8 @@
   "tools": true,
   "id": "todo",
   "name": "Todos",
+  "primaryCommand": "list",
+  "alternateNames": ["Todo"],
   "version": "0.0.8",
   "description": "See today’s tasks and plan ahead with a calendar, reminders and subtasks. Requires Beam 0.1.17 or later.",
   "icon": "check-square",

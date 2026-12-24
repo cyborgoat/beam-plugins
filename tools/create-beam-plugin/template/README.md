@@ -13,6 +13,8 @@ pnpm build
 
 Open [Beam](https://beam.x21labs.com) → Settings → Plugins → Install from File… and choose `{{id}}.beam-plugin`. Type `{{alias}} Ada` in the launcher and open **{{title}} Greeting**. Press Enter to toggle uppercase and Esc to return. Try `{{alias}}` alone to see the fallback greeting.
 
+The starter sets `primaryCommand` to `show` in `manifest.json`. If you add commands, set it to the command ID that should open when users search for **{{title}}**. Use `alternateNames` for other exact names.
+
 Active aliases are case-insensitive and shared with Quicklinks. If the alias is taken, edit it under **Plugins → Commands** for the installed plugin or choose another default in the manifest before installing.
 
 ## Make it yours

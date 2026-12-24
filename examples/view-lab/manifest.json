@@ -2,6 +2,7 @@
   "apiVersion": 1,
   "id": "beam-view-lab",
   "name": "View Lab",
+  "primaryCommand": "chat",
   "version": "1.2.0",
   "description": "Explore five Beam views with six offline demos. Search for View Lab to choose a command.",
   "icon": "graduation-cap",

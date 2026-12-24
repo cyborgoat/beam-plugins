@@ -6,6 +6,7 @@ Connect a **Notes folder** in Settings → Plugins → Quick Notes → Settings,
 
 | Launcher input | Action |
 | --- | --- |
+| `quick notes` or `quick note` | Open **Quick Notes** to browse notes |
 | `notes` | Show both commands |
 | `notes list` or `notes show` | Open **List Quick Notes** |
 | `notes list meeting` | Find notes matching “meeting” |

@@ -1,6 +1,6 @@
 # Units
 
-Search for **Units** by name or type `convert` to open your starting pair. Type `convert 180 cm to ft` to set both selectors or `convert 5 kg` for all mass conversions. Change the alias in **Settings → Plugins → Units → Commands**.
+Search for `units` or `unit converter`, or type `convert` to open your starting pair. Type `convert 180 cm to ft` to set both selectors or `convert 5 kg` for all mass conversions. Change the alias in **Settings → Plugins → Units → Commands**.
 
 Enter an amount and search **From** and **To** by unit name or symbol. The result appears directly below the selectors. Changing a selector keeps the amount from a complete expression. **Swap units** reverses the direction and keeps the amount. Choose **All compatible units** to compare results. Switching to a different category automatically selects this option.
 

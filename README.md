@@ -25,6 +25,12 @@ In Beam, open **Settings → Plugins → Install from File…** and choose **`my
 
 Follow the [developer guide](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#write-your-first-command) to learn how commands run, add permissions and troubleshoot issues.
 
+## Finding a plugin
+
+Search for `todo` or `todos` to open **Todos** with Enter. **Add Todo** appears with **Todos** on the right. Search for `List Todo Items` to find the main command by its full title. Shortcuts such as `td new Buy milk` still go straight to a command.
+
+Set `primaryCommand` in the plugin manifest to the command ID that opens the plugin. Beam uses the only command by default. For a plugin with several commands, omitting the field keeps each result under its own command title. Use `alternateNames` for additional exact names such as `["Todo"]`. See the [manifest guide](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#manifestjson).
+
 ## List preferences
 
 Todos, Quick Notes and Snippets remember the last filter you chose. Change the sort order in each plugin’s settings. Todos also remembers **Show Completed**. Search terms last only for the current session.

@@ -39,6 +39,7 @@ test("generate an independent plugin and preserve user edits on rerun", t => {
   const manifest = JSON.parse(read("manifest.json"));
   assert.equal(manifest.id, "my-plugin");
   assert.equal(manifest.name, "My Plugin");
+  assert.equal(manifest.primaryCommand, manifest.commands[0].id);
   assert.equal(manifest.commands[0].alias, "my-plugin");
   assert.match(read("src/index.ts"), /defineCommand/);
   const sdk = JSON.parse(read("package.json")).devDependencies["@x21labs/beam-plugin-sdk"];

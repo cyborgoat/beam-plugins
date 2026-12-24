@@ -2,6 +2,7 @@
   "apiVersion": 1,
   "id": "example-views",
   "name": "View Examples",
+  "primaryCommand": "list",
   "version": "1.0.0",
   "description": "Learn the three Beam views with a small reading list.",
   "entry": "dist/index.js",

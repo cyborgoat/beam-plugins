@@ -2,6 +2,7 @@
   "apiVersion": 1,
   "id": "example-reader",
   "name": "Reader",
+  "primaryCommand": "read",
   "version": "1.0.0",
   "description": "Explore Markdown and code in Beam.",
   "icon": "book",

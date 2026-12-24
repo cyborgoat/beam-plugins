@@ -2,6 +2,7 @@
   "apiVersion": 1,
   "id": "{{id}}",
   "name": "{{title}}",
+  "primaryCommand": "show",
   "version": "0.1.0",
   "description": "Greet someone by name and toggle uppercase text.",
   "entry": "dist/index.js",
