@@ -1,17 +1,6 @@
-# Beam plugins
+# [![Beam Plugins](docs/media/beam-plugins-social-preview.png)](https://beam.x21labs.com/plugins)
 
 This repository contains the TypeScript plugins for [Beam](https://beam.x21labs.com), an open-source keyboard launcher for macOS and Windows. [Browse the catalog](https://beam.x21labs.com/plugins) to install a plugin or [watch how to find one in Beam](https://beam.x21labs.com/examples/plugins.mp4).
-
-<p align="center">
-  <a href="https://beam.x21labs.com/examples/editor.mp4">
-    <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="https://beam.x21labs.com/examples/editor-poster.webp">
-      <img src="docs/media/quick-notes.gif" width="680" alt="A writer opens a third Quick Notes tab, enters a print quantity and returns to the launch checklist.">
-    </picture>
-  </a>
-</p>
-
-[Watch Quick Notes in 6 seconds](https://beam.x21labs.com/examples/editor.mp4) · [Explore the editor source](plugins/quick-notes/src/index.ts)
 
 [Create a plugin](#create-a-plugin) · [Try the examples](#try-the-examples) · [Build a catalog plugin](#build-and-install-a-plugin) · [Submit a plugin](#submit-a-plugin)
 
@@ -95,6 +84,19 @@ For a larger working example, open a screenshot or follow the source links below
 | --- | --- | --- |
 | ![Tasks grouped by date in a list](plugins/todo/previews/list.webp) | ![Form with title, notes and due date](plugins/todo/previews/add.webp) | ![Markdown note and metadata](plugins/quick-notes/previews/preview.webp) |
 | [ListView](plugins/todo/src/views/list.ts) groups rows and exposes actions. | [FormView](plugins/todo/src/views/form.ts) validates fields and submits changes. | [DetailView](plugins/quick-notes/src/index.ts) displays Markdown and metadata. |
+
+### Quick Notes editor
+
+<p align="center">
+  <a href="https://beam.x21labs.com/examples/editor.mp4">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://beam.x21labs.com/examples/editor-poster.webp">
+      <img src="docs/media/quick-notes.gif" width="680" alt="A writer opens a third Quick Notes tab, enters a print quantity and returns to the launch checklist.">
+    </picture>
+  </a>
+</p>
+
+[Watch Quick Notes in 6 seconds](https://beam.x21labs.com/examples/editor.mp4) · [Explore the editor source](plugins/quick-notes/src/index.ts)
 
 ## Build and install a plugin
 
