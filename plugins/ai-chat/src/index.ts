@@ -1,12 +1,11 @@
-import { defineCommand, definePlugin, type CommandContext, type PluginEvent } from "@x21labs/beam-plugin-sdk";
+import { defineCommand, definePlugin, type ChatActivity, type CommandContext } from "@x21labs/beam-plugin-sdk";
 import type { UIMessage } from "ai";
 import { textOf } from "./chat";
 import { Sessions } from "./sessions";
 import { liveTransport } from "./live";
 
-// The optional chatActivity fields are ignored by earlier SDK v1 hosts.
 function activityOf(message: UIMessage, busy: boolean) {
-  const activity = [];
+  const activity: ChatActivity[] = [];
   for (const part of message.parts) {
     if (part.type === "reasoning" && part.text) {
       activity.push({ kind: "thinking", text: part.text, active: busy && part.state === "streaming" });
@@ -84,7 +83,7 @@ const chat = defineCommand<Awaited<ReturnType<typeof newChat>>>({
       }),
     };
   },
-  async onEvent(event: PluginEvent | { type: "panel_open"; snapshot?: string } | { type: "panel_close" }, { sessions, setupRequired }, ctx) {
+  async onEvent(event, { sessions, setupRequired }, ctx) {
     if (event.type === "panel_open") return sessions.openPanel(event.snapshot ? JSON.parse(event.snapshot) : undefined);
     if (event.type === "panel_close") return sessions.finish();
     if (event.type === "pop" || event.type === "preferences_change") {

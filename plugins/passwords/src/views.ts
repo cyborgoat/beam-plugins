@@ -16,15 +16,6 @@ const wipe: ActionItem = { id: "wipe", label: "Reset Vault", style: "destructive
 const open = { id: "open", label: "View Item" };
 const clear = { id: "clear", label: "Clear Search and Filters", icon: "arrow-left-right" };
 
-// Protocol v1 additions supported by Beam 0.1.13 but absent from the catalog’s pinned SDK.
-type Form = FormView & { composition?:
-  { kind: "centered"; icon: string } |
-  { kind: "grouped"; icon: string; titleField: string; toggle: { field: string; icon: string }; groups: string[][][] }
-};
-type Detail = DetailView & {
-  composition?: { kind: "centered" | "inspector"; icon: string; actions?: ActionItem[]; footnote?: string };
-};
-type List = ListView & { headerActions?: ActionItem[] };
 export type Feedback = { reveal?: string; copied?: string };
 export type FormError = { field: string; message: string };
 const icons: Record<Kind, string> = {
@@ -51,7 +42,7 @@ function itemCount(count: number) {
   return count === 1 ? "1 item" : count + " items";
 }
 
-export function vaultSettings(name: string, count: number, compact: boolean): Detail {
+export function vaultSettings(name: string, count: number, compact: boolean): DetailView {
   const metadata = [
     { label: "Mastercode", value: "Keep your items and recovery token.",
       actions: compact ? [{ ...change, label: "Change…" }] : undefined },
@@ -69,7 +60,7 @@ export function vaultSettings(name: string, count: number, compact: boolean): De
   };
 }
 
-export function wipeForm(name: string, count: number, compact: boolean, error?: FormError): Form {
+export function wipeForm(name: string, count: number, compact: boolean, error?: FormError): FormView {
   return {
     kind: "form", title: "Reset Vault", submitActionId: "wipe", submitLabel: "Continue",
     composition: compact ? { kind: "centered", icon: "trash" } : undefined,
@@ -81,7 +72,7 @@ export function wipeForm(name: string, count: number, compact: boolean, error?: 
 }
 
 const forgot = { id: "forgot", label: "Forgot Mastercode?" };
-export function deletionForm(ref: VaultRef, recoverable: boolean, compact: boolean, error?: FormError): Form {
+export function deletionForm(ref: VaultRef, recoverable: boolean, compact: boolean, error?: FormError): FormView {
   const label = recoverable ? "Mastercode or recovery token" : "Mastercode";
   const submit: ActionItem = {
     ...removeVault, id: "confirm-delete-vault",
@@ -103,7 +94,7 @@ export function deletionForm(ref: VaultRef, recoverable: boolean, compact: boole
 export type Gate = "create" | "unlock" | "change" | "reset";
 export function gate(mode: Gate, compact: boolean, error?: FormError, options: {
   ref?: VaultRef; vaults?: VaultRef[]; recoverable?: boolean; manage?: boolean; draftName?: string;
-} = {}): Form {
+} = {}): FormView {
   const { ref, vaults, recoverable, manage, draftName } = options;
   const unlock = mode === "unlock";
   const change = mode === "change";
@@ -138,7 +129,7 @@ export function gate(mode: Gate, compact: boolean, error?: FormError, options: {
 }
 
 export type TokenMode = "create" | "migrate" | "reset" | "wipe";
-export function tokenPrompt(mode: TokenMode, name: string, token: string, compact: boolean, copied: boolean, error?: string): Detail {
+export function tokenPrompt(mode: TokenMode, name: string, token: string, compact: boolean, copied: boolean, error?: string): DetailView {
   const intro = {
     create: "Keep this token to reset a forgotten Mastercode.",
     migrate: "Set up recovery for your existing vault. Your items will stay intact.",
@@ -170,7 +161,7 @@ export function tokenPrompt(mode: TokenMode, name: string, token: string, compac
   };
 }
 
-export function editor(item: Item, existing: boolean, compact: boolean, error?: FormError): Form {
+export function editor(item: Item, existing: boolean, compact: boolean, error?: FormError): FormView {
   return {
     kind: "form", title: (existing ? "Edit " : "New ") + categories[item.kind].label,
     composition: compact ? {
@@ -194,7 +185,7 @@ export function editor(item: Item, existing: boolean, compact: boolean, error?: 
   };
 }
 
-export function chooser(query: string, compact: boolean): ListView | (GridView & { compact: boolean }) {
+export function chooser(query: string, compact: boolean): ListView | GridView {
   const items = kinds.filter(k => categories[k].label.toLowerCase().includes(query.trim().toLowerCase()))
     .map(id => ({
       id, title: categories[id].label, leading: { kind: "icon" as const, icon: compact ? icons[id] : categories[id].icon },
@@ -231,7 +222,7 @@ function updated(time: number) {
     date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }));
 }
 
-export function detail(item: Item, preview: boolean, compact: boolean, feedback: Feedback): Detail {
+export function detail(item: Item, preview: boolean, compact: boolean, feedback: Feedback): DetailView {
   const primary = primaryField(item);
   const shown = fields(item.kind).filter(f => valueOf(item, f.id));
   const metadata = shown.map(f => ({
@@ -262,7 +253,7 @@ const identifiers: Record<Kind, string> = {
 };
 
 export function list(name: string, items: Item[], query: string, filter: string, selected: string | undefined,
-  compact: boolean, feedback: Feedback): List {
+  compact: boolean, feedback: Feedback): ListView {
   const term = query.trim().toLowerCase();
   const matches = items.filter(item => {
     if (filter === "favorites" ? !item.favorite : filter !== "all" && filter !== item.kind) return false;

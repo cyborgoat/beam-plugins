@@ -3,7 +3,7 @@
   "tools": true,
   "id": "todo",
   "name": "Todos",
-  "version": "0.0.7",
+  "version": "0.0.8",
   "description": "See today’s tasks and plan ahead with a calendar, reminders and subtasks. Requires Beam 0.1.17 or later.",
   "icon": "check-square",
   "entry": "dist/index.js",

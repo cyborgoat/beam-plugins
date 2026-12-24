@@ -1,4 +1,4 @@
-import { reviewField, type ReviewSection, type ToolReview } from "../../../shared/review.ts";
+import { reviewField, type ReviewSection, type ToolReview } from "@x21labs/beam-plugin-sdk";
 import { PRIORITY_COLOR, PRIORITY_LABEL, type TodoItem, type TodoList } from "./model.ts";
 
 // Treat dates and reminder wall times as civil values even during a daylight-saving transition.

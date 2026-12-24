@@ -1,4 +1,4 @@
-import type { CommandContext } from "@x21labs/beam-plugin-sdk";
+import type { ActionItem, CommandContext } from "@x21labs/beam-plugin-sdk";
 import type { ChatTransport, UIMessage } from "ai";
 import { Conversation } from "./chat.ts";
 
@@ -19,7 +19,7 @@ const actions = {
   delete: { id: "delete", label: "Delete chat", style: "destructive", confirmation: {
     title: "Delete this chat?", description: "This permanently removes the saved conversation from Beam.", confirmLabel: "Delete",
   } },
-};
+} satisfies Record<string, ActionItem>;
 
 export class Sessions {
   private items: Session[] = [];

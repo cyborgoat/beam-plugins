@@ -1,7 +1,6 @@
-import { readListPreference, saveListPreference } from "../../../shared/listPreference.ts";
 import { tools } from "./tools.ts";
 import {
-  defineCommand, definePlugin, parseTags, shortcuts,
+  defineCommand, definePlugin, parseTags, readListPreference, saveListPreference, shortcuts,
   type ActionItem, type CommandContext, type DetailView, type FormView,
   type ListFilter, type MarkdownDocument, type NoteItem, type NoteResults, type PluginEvent,
 } from "@x21labs/beam-plugin-sdk";

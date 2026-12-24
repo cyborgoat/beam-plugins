@@ -2,7 +2,7 @@
   "apiVersion": 1,
   "id": "color-picker",
   "name": "Color Picker",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "Sample a screen color and copy its HEX, RGB or HSL value. Requires Beam 0.1.17 or later.",
   "icon": "sun",
   "entry": "dist/index.js",

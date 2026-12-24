@@ -1,9 +1,10 @@
-import { readListPreference, saveListPreference } from "../../../shared/listPreference.ts";
 import {
   defineCommand,
   definePlugin,
   libraryFilter,
   matchesQuery,
+  readListPreference,
+  saveListPreference,
   shortcuts,
   type CommandContext,
   type DetailView,

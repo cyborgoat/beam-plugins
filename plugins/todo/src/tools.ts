@@ -1,6 +1,5 @@
-import { reviewField, toolReview, type ToolReview } from "../../../shared/review.ts";
 import { deletionReview, taskReview } from "./review.ts";
-import { parseTags, type ToolDefinition, type ToolField } from "@x21labs/beam-plugin-sdk";
+import { parseTags, reviewField, toolReview, type ToolDefinition, type ToolField, type ToolReview } from "@x21labs/beam-plugin-sdk";
 import { createDraft, newId, repeats, type Repeat, type TodoItem } from "./model.ts";
 import { anchor, scheduleErrors, toggleTask } from "./schedule.ts";
 import { STORAGE_KEY, readTodoSnapshot, snapshot } from "./storage.ts";

@@ -1,5 +1,7 @@
-import { parseTags, type MarkdownDocument, type NoteResults, type ToolDefinition, type ToolField } from "@x21labs/beam-plugin-sdk";
-import { reviewField, toolReview, type ReviewSection, type ToolReview } from "../../../shared/review.ts";
+import {
+  parseTags, reviewField, toolReview, type MarkdownDocument, type NoteResults,
+  type ReviewSection, type ToolDefinition, type ToolField, type ToolReview,
+} from "@x21labs/beam-plugin-sdk";
 
 const text = { type: "string" } as const;
 const folder = { ...text, description: "Relative group path as listed, empty for notebook root." };
