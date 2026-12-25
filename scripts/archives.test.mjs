@@ -17,17 +17,29 @@ for (const folder of readdirSync("plugins")) {
     const archive = unzipSync(read(spec.id + ".beam-plugin"));
     assert.deepEqual(Object.keys(archive).sort(), files.sort());
     for (const file of files) assert.deepEqual(Buffer.from(archive[file]), read(file));
+
+    // Check the actual packaged worker, including packages with no UI smoke test.
+    let ready;
+    runInNewContext(new TextDecoder().decode(archive[spec.entry]), {
+      crypto, navigator, URL, TextDecoder, TextEncoder, addEventListener() {},
+      postMessage(message) { if (message.type === "ready") ready = message; },
+    }, { timeout: 1000 });
+    assert.equal(ready?.protocolVersion, 1);
+    assert.equal(ready?.acknowledgesEvents, true);
   });
 }
 
 for (const [id, commandId] of [["quicklinks", "manage"], ["calculator", "evaluate"]]) {
   test(id + " handles Back in the launcher and stays embedded in Settings", async () => {
     const archive = unzipSync(readFileSync(`plugins/${id}/${id}.beam-plugin`));
-    let pops = 0, view;
+    let pops = 0, view, nextId = 0, acknowledged;
     const scope = {
       crypto, URL, setTimeout, clearTimeout, addEventListener() {},
       postMessage(message) {
-        if (message.type === "render") view = message.view;
+        if (message.type === "render") {
+          view = message.view;
+          acknowledged = message.eventId;
+        }
         if (message.type !== "rpc") return;
         if (message.method === "nav.pop") pops++;
         const value = message.method === "search.items" ? [] : undefined;
@@ -37,9 +49,11 @@ for (const [id, commandId] of [["quicklinks", "manage"], ["calculator", "evaluat
     runInNewContext(new TextDecoder().decode(archive["dist/index.js"]), scope);
     async function send(data) {
       view = undefined;
-      scope.onmessage({ data });
+      const eventId = data.type === "event" ? ++nextId : undefined;
+      scope.onmessage({ data: eventId ? { ...data, eventId } : { ...data, preferences: {} } });
       await new Promise(resolve => setImmediate(resolve));
       assert.ok(view);
+      assert.equal(acknowledged, eventId);
     }
     const back = { type: "event", event: { type: "pop" } };
     await send({ type: "mount", commandId });

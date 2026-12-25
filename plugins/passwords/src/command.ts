@@ -76,25 +76,25 @@ function navigate(state: Open, screen: Screen) {
   state.error = undefined;
 }
 
-function view(state: State, compact: boolean): PluginView {
+function view(state: State): PluginView {
   if ("blocked" in state) return { kind: "detail", title: "Passwords", metadata: [], body: state.blocked };
-  if ("pending" in state) return tokenPrompt(state.mode, state.ref.name, tokenText(state.pending.token), compact, state.pending.copied, state.error);
+  if ("pending" in state) return tokenPrompt(state.mode, state.ref.name, tokenText(state.pending.token), state.pending.copied, state.error);
   if ("stored" in state) {
     const mode = gateMode(state);
-    const form = mode === "delete" ? deletionForm(state.ref!, state.recoverable, compact, state.error)
-      : gate(mode, compact, state.error, state);
+    const form = mode === "delete" ? deletionForm(state.ref!, state.recoverable, state.error)
+      : gate(mode, state.error, state);
     // Remount masked inputs on every vault switch so another vault never inherits a credential.
     return { ...form, navigationKey: [mode, state.ref?.id, state.manage, state.attempt].join("-") };
   }
   const { screen, vault, ref, error } = state;
   switch (screen.kind) {
-    case "list": return list(ref.name, vault.items, state.query, state.filter, state.selected, compact, state);
-    case "settings": return vaultSettings(ref.name, vault.items.length, compact);
-    case "wipe": return wipeForm(ref.name, vault.items.length, compact, error);
-    case "change": return gate("change", compact, error, { ref });
-    case "choose": return chooser(screen.query, compact);
-    case "edit": return editor(screen.draft, screen.from !== "choose", compact, error);
-    case "detail": return detail(vault.items.find(i => i.id === screen.itemId)!, false, compact, state);
+    case "list": return list(ref.name, vault.items, state.query, state.filter, state.selected, state);
+    case "settings": return vaultSettings(ref.name, vault.items.length);
+    case "wipe": return wipeForm(ref.name, vault.items.length, error);
+    case "change": return gate("change", error, { ref });
+    case "choose": return chooser(screen.query);
+    case "edit": return editor(screen.draft, screen.from !== "choose", error);
+    case "detail": return detail(vault.items.find(i => i.id === screen.itemId)!, false, state);
   }
 }
 
@@ -348,8 +348,8 @@ export const command = defineCommand<State>({
     }
     return locked(ctx, undefined, ctx.commandId === "manage-vaults");
   },
-  render(state, ctx) {
-    const content = view(state, ctx.capabilities.includes("compactViews"));
+  render(state) {
+    const content = view(state);
     const canGoBack = "pending" in state || ("vault" in state
       ? state.screen.kind !== "list" : "stored" in state && !!(state.route || state.manage));
     return { ...content, canGoBack, sensitiveSession: !("blocked" in state),

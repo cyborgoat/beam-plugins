@@ -29,7 +29,7 @@ export function formActions(submitLabel: string, dirty: boolean): ActionItem[] {
   ];
 }
 
-export function renderFormView(state: TodoState, draft: TodoDraft, capabilities: readonly string[]): FormView {
+export function renderFormView(state: TodoState, draft: TodoDraft): FormView {
   const saved = !draft.conflict && state.todos.find(item => item.id === draft.editingId);
   const isEditing = draft.editingId !== null;
   const submitLabel = draft.conflict ? "Save a Copy" : isEditing ? "Save Changes" : "Add Todo";
@@ -48,7 +48,7 @@ export function renderFormView(state: TodoState, draft: TodoDraft, capabilities:
   return {
     kind: "form",
     ...(saved && { aiCurrent: { id: saved.id, title: saved.title }, aiPlaceholder: "Ask about this task…" }),
-    layout: capabilities.includes("composer") ? "composer" : undefined,
+    layout: "composer",
     dirty,
     notice: draft.conflict ? "This task changed or was removed. Save your edits as a copy or cancel to discard them." : undefined,
     title: isEditing ? "Edit Todo" : "Add Todo",
@@ -72,11 +72,9 @@ export function renderFormView(state: TodoState, draft: TodoDraft, capabilities:
         maxLength: 200,
         autoFocus: true,
       },
-      capabilities.includes("tags") ? {
+      {
         kind: "tags", id: "tags", label: "Tags", value: draft.tags,
         placeholder: "Add a tag…", suggestions: taskTags(state.todos).map(tag => tag.name),
-      } : {
-        kind: "text", id: "tags", label: "Tags", value: draft.tags, placeholder: "Separate tags with commas",
       },
       {
         kind: "select",

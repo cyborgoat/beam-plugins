@@ -261,9 +261,8 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView |
 
   const controls = [{ kind: "segmented" as const, id: "mode", label: "View", value: state.mode,
     options: [{ value: "today", label: "Today" }, { value: "upcoming", label: "Upcoming" }, { value: "all", label: "All Tasks" }] }];
-  const selection = ctx.capabilities.includes("batchActions") ? { batchActions } : {};
   const list: ListView = {
-    ...selection,
+    batchActions,
     kind: "list", controls,
     ...{ aiPlaceholder: "Ask about your tasks…" },
     title: "Todos",
@@ -301,7 +300,7 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView |
   if (state.mode !== "upcoming") return list;
   const tasks = new Map(filtered.map(todo => [todo.id, todo]));
   const calendar = {
-    ...selection,
+    batchActions,
     kind: "calendar" as const, title: "Upcoming", date: state.calendarDate, agenda: true, showCounts: true,
     controls, filter: list.filter, actions: list.actions, primaryAction: addTaskAction,
     events: sections.flatMap(section => section.items.map(row => {

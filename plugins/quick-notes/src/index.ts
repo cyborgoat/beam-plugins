@@ -337,7 +337,6 @@ async function readPins(ctx: CommandContext) {
 }
 
 async function initialize(ctx: CommandContext): Promise<State> {
-  if (!ctx.capabilities.includes("draftRecovery")) throw Error("Update Beam to use Quick Notes with draft recovery.");
   const s: State = {
     recovered: [],
     query: ctx.commandId === "list" ? (ctx.argument ?? "") : "",

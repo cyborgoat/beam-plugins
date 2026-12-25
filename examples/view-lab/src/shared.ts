@@ -6,7 +6,6 @@ export function item(title: string) {
 }
 
 export function handleItem(event: PluginEvent, ctx: CommandContext) {
-  if (event.type === "pop") return ctx.popToRoot();
   if (event.type === "action" && event.actionId === "pick" && event.itemId) {
     return ctx.showToast("Selected " + event.itemId);
   }

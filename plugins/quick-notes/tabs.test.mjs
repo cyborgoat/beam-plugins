@@ -28,7 +28,7 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
   };
   t.after(() => { delete globalThis.postMessage; delete globalThis.onmessage; });
   await import("./src/index.ts");
-  const mount = { type: "mount", commandId: "new", preferences: {}, capabilities: ["standaloneWindow", "draftRecovery"] };
+  const mount = { type: "mount", commandId: "new", preferences: {}, capabilities: ["standaloneWindow"] };
   const event = event => send({ type: "event", event });
   const field = (fieldId, value) => event({ type: "form_change", fieldId, value });
   const last = async () => {
@@ -87,9 +87,8 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
   event({ type: "pop" });
   await last();
   assert.equal(storage.size, 0);
-  send({ ...mount, capabilities: [] });
-  await new Promise(resolve => setImmediate(resolve));
-  assert.match(messages.at(-1).message, /Update Beam/);
+  send({ ...mount, presentation: "inline", capabilities: [] });
+  assert.equal((await last()).tab, undefined);
 
   // Keep one launcher worker open through a sequence of committed edits.
   item = undefined;

@@ -7,7 +7,7 @@ import { fields, kinds } from "./src/items.ts";
 import { copyToken, finish, prepare, recover, save, unlock, VaultFull, VaultChanged } from "./src/vault.ts";
 
 const master = "fictional passphrase for tests";
-const capabilities = ["maskedFields", "temporaryClipboard", "sensitiveSession", "compactViews", "passwordGenerator"];
+const capabilities = ["maskedFields", "temporaryClipboard", "sensitiveSession", "passwordGenerator"];
 function fixture() {
   const records = new Map();
   const data = {
@@ -353,18 +353,14 @@ test("version 1 migrates in place only after unlock, copy and Next", async () =>
   assert.equal(f.data.copies.length, 1);
 });
 
-test("hosts with protected forms can use the standard layouts without compactViews", async () => {
+test("the item type grid and grouped editor are available on protected surfaces", async () => {
   const f = fixture();
-  f.ctx.capabilities = capabilities.filter(c => c !== "compactViews");
-  assert.equal((await f.start()).composition, undefined);
+  assert.equal((await f.start()).composition.kind, "centered");
   const token = await f.submit("create", { master, confirm: master });
   assert.ok(token.metadata[0].value);
   await copyAndContinue(f);
-  assert.equal((await f.action("new")).kind, "list");
-  assert.equal((await f.action("choose", "login")).composition, undefined);
-  await f.change("title", "Test");
-  await f.submit("save", { password: "example" });
-  assert.equal((await f.action("reveal.password")).body, "example");
+  assert.equal((await f.action("new")).kind, "grid");
+  assert.equal((await f.action("choose", "login")).composition.kind, "grouped");
   await f.action("lock");
 });
 

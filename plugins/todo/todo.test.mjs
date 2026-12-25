@@ -45,7 +45,7 @@ async function worker(t, tasks = legacy) {
     failSave: reason => { saveError = reason; },
     saved: () => JSON.parse(store.get("todos:v2")),
     mount: async (commandId = "list", preferences = {}, argument = null, mode = "all") => {
-      const view = await render({ type: "mount", commandId, preferences, argument, capabilities: ["tags", "composer", "reminders", "checklist", "calendarAgenda", "batchActions"] });
+      const view = await render({ type: "mount", commandId, preferences, argument, capabilities: [] });
       return view.kind === "list" && mode === "all" ? event({ type: "control_change", controlId: "mode", value: "all" }) : view;
     },
     action: (actionId, itemId, confirmed) => event({ type: "action", actionId, itemId, confirmed }),

@@ -11,7 +11,6 @@ export const grid = defineCommand<{ query: string }>({
   render({ query }) {
     const items = icons.filter(icon => icon.title.toLowerCase().includes(query.trim().toLowerCase()));
     return {
-      canGoBack: false,
       kind: "grid",
       title: "Emoji",
       columns: 4,

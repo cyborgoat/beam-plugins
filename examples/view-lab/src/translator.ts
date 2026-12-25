@@ -32,7 +32,6 @@ export const translator = defineCommand<State>({
     const output = translate(state);
     const examples = phrases.map(pair => pair[source]).join(" · ");
     return {
-      canGoBack: false,
       kind: "transform",
       title: "Translator",
       badge: { icon: "globe", label: "Offline phrasebook" },
@@ -47,8 +46,7 @@ export const translator = defineCommand<State>({
       result: { body: output ?? (value.trim() ? "Try one of these phrases\n\n" + examples : "") },
     };
   },
-  onEvent(event, state, ctx) {
-    if (event.type === "pop") return ctx.popToRoot();
+  onEvent(event, state) {
     if (event.type === "transform_change" || event.type === "transform_submit") state.value = event.value;
     if (event.type === "control_change" && (event.value === "en" || event.value === "zh")) {
       if (event.controlId === "source" || event.controlId === "target") state[event.controlId] = event.value;

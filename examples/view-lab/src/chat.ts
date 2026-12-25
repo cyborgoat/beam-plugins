@@ -11,7 +11,6 @@ export const chat = defineCommand<State>({
   init: () => ({ messages: [], speed: "normal" }),
   render({ messages, speed, timer }) {
     return {
-      canGoBack: false,
       kind: "chat",
       title: "Chat",
       badge: { label: "Offline demo", icon: "message-circle" },
@@ -25,10 +24,6 @@ export const chat = defineCommand<State>({
     };
   },
   onEvent(event, state, ctx) {
-    if (event.type === "pop") {
-      stop(state);
-      return ctx.popToRoot();
-    }
     if (event.type === "action" && event.actionId === "stop") return stop(state);
     if (event.type === "control_change" && event.controlId === "speed") state.speed = event.value;
     if (event.type !== "chat_submit" || !event.value.trim() || state.timer !== undefined) return;

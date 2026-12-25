@@ -6,7 +6,6 @@ export const form = defineCommand<State>({
   init: () => ({ title: "", genre: "Adventure", favorite: "No", error: "", notice: "" }),
   render(state) {
     return {
-      canGoBack: false,
       kind: "form",
       title: "Add a book",
       fields: [
@@ -22,8 +21,7 @@ export const form = defineCommand<State>({
       submitActionId: "preview",
     };
   },
-  onEvent(event, state, ctx) {
-    if (event.type === "pop") return ctx.popToRoot();
+  onEvent(event, state) {
     if (event.type === "form_change") {
       return { ...state, [event.fieldId]: event.value, error: "", notice: "" };
     }

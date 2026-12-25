@@ -16,7 +16,6 @@ export const list = defineCommand<State>({
       book.title.toLowerCase().includes(query.trim().toLowerCase())
     );
     return {
-      canGoBack: false,
       kind: "list",
       title: "Reading list",
       searchPlaceholder: "Find a book",
@@ -38,8 +37,7 @@ export const list = defineCommand<State>({
       emptyState: { title: "No matching books", description: "Try another title or genre." },
     };
   },
-  onEvent(event, state, ctx) {
-    if (event.type === "pop") return ctx.popToRoot();
+  onEvent(event, state) {
     if (event.type === "search_change") return { ...state, query: event.value };
     if (event.type === "filter_change") return { ...state, genre: event.value };
     if (event.type === "action" && event.actionId === "save" && event.itemId) {

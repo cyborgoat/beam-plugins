@@ -26,7 +26,6 @@ definePlugin({
       },
       render(count, ctx) {
         return {
-          canGoBack: false,
           kind: "detail",
           title: ctx.preferences.label || "Count",
           metadata: [{ label: "Total", value: String(count) }],
@@ -35,10 +34,6 @@ definePlugin({
         };
       },
       async onEvent(event, count, ctx) {
-        if (event.type === "pop") {
-          await ctx.popToRoot();
-          return;
-        }
         if (event.type !== "action") return;
 
         let next: number;

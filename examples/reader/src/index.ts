@@ -32,7 +32,6 @@ definePlugin({
             ? { id: "markdown", label: "Read article" }
             : { id: "code", label: "View code" };
         return {
-          canGoBack: false,
           kind: "detail",
           title: "Reader",
           badge: { icon, label: "Demo" },
@@ -55,7 +54,6 @@ definePlugin({
         };
       },
       async onEvent(event, state, ctx) {
-        if (event.type === "pop" && state.page !== "settings") return ctx.popToRoot();
         if (event.type === "form_change") return { ...state, icon: event.value };
         if (event.type === "form_submit" || event.type === "pop") return { ...state, page: "markdown" };
         if (event.type !== "action") return;

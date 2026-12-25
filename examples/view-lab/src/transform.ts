@@ -4,7 +4,6 @@ export const transform = defineCommand<{ value: string; mode: string }>({
   init: ctx => ({ value: ctx.argument ?? "Hello Beam", mode: "upper" }),
   render({ value, mode }) {
     return {
-      canGoBack: false,
       kind: "transform",
       title: "Transform",
       layout: "split",
@@ -16,8 +15,7 @@ export const transform = defineCommand<{ value: string; mode: string }>({
       result: { body: mode === "upper" ? value.toUpperCase() : value.toLowerCase() },
     };
   },
-  onEvent(event, state, ctx) {
-    if (event.type === "pop") return ctx.popToRoot();
+  onEvent(event, state) {
     if (event.type === "control_change" && event.controlId === "mode") state.mode = event.value;
     if (event.type === "transform_change" || event.type === "transform_submit") state.value = event.value;
   },

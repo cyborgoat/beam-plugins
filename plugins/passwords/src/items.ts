@@ -14,15 +14,15 @@ function category<F extends Field>(label: string, icon: string, fields: F[]) {
 // The first protected field is the default copy target.
 export const categories = {
   login: category("Login", "globe", [text("website", "Website"), user, password]),
-  api: category("API Key", "code", [text("provider", "Provider"), text("endpoint", "Endpoint"),
+  api: category("API Key", "key", [text("provider", "Provider"), text("endpoint", "Endpoint"),
     secret("key", "API key"), text("expiration", "Expiration")]),
-  note: category("Secure Note", "book", [secret("body", "Private content", true)]),
-  card: category("Bank Card", "shopping-bag", [text("holder", "Cardholder"), secret("number", "Card number"),
+  note: category("Secure Note", "notebook", [secret("body", "Private content", true)]),
+  card: category("Bank Card", "credit-card", [text("holder", "Cardholder"), secret("number", "Card number"),
     text("expiration", "Expiration"), secret("cvv", "CVV"), secret("pin", "PIN")]),
-  account: category("Bank Account", "briefcase", [text("bank", "Bank"), text("holder", "Account holder"),
+  account: category("Bank Account", "landmark", [text("bank", "Bank"), text("holder", "Account holder"),
     secret("account", "Account number"), secret("routing", "Routing number"), secret("iban", "IBAN"), secret("swift", "SWIFT")]),
   server: category("Server", "server", [host, port, user, password, secret("privateKey", "Private key", true)]),
-  wifi: category("Wi-Fi", "cloud", [text("ssid", "Network name"), text("security", "Security type"), password]),
+  wifi: category("Wi-Fi", "wifi", [text("ssid", "Network name"), text("security", "Security type"), password]),
   database: category("Database", "database", [text("engine", "Engine"), host, port, text("database", "Database"),
     user, password, secret("connection", "Connection string")]),
 };

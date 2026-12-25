@@ -11,7 +11,6 @@ definePlugin({
       },
       render({ message, upper }) {
         return {
-          canGoBack: false,
           kind: "detail",
           title: "Greeting",
           metadata: [{ label: "Message", value: upper ? message.toUpperCase() : message }],
@@ -19,8 +18,7 @@ definePlugin({
           actions: [toggle],
         };
       },
-      async onEvent(event, state, ctx) {
-        if (event.type === "pop") return ctx.popToRoot();
+      onEvent(event, state) {
         if (event.type === "action" && event.actionId === toggle.id) {
           return { ...state, upper: !state.upper };
         }

@@ -3,7 +3,7 @@
   "id": "calculator",
   "name": "Calculator",
   "description": "Calculate expressions and copy answers from search.",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "icon": "calculator",
   "entry": "dist/index.js",
   "showcase": "showcase.json",

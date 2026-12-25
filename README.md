@@ -49,6 +49,8 @@ Press **⌘J** on macOS or **Ctrl+J** on Windows inside either plugin. Choose `@
 
 Start with **Views**. Try **View Lab** for the newer views, **Tally** for storage or **Reader** for navigation.
 
+Use the SDK to register commands. It handles the worker handshake and acknowledges events. Leave `canGoBack` out on root screens so Beam handles Escape. On nested screens, set `canGoBack` from your navigation stack and handle `pop` to return to the previous screen.
+
 | Example | What you’ll learn | Permissions |
 | --- | --- | --- |
 | [Views](examples/views/README.md) | Handle events in a searchable list, a form and a detail view | None |

@@ -6,7 +6,6 @@ export const detail = defineCommand<{ expanded: boolean }>({
     const summary = "A mysterious map sends Jim Hawkins to sea.";
     const action = { id: "toggle", label: expanded ? "Show summary" : "Read more" };
     return {
-      canGoBack: false,
       kind: "detail",
       title: "Treasure Island",
       metadata: [
@@ -21,8 +20,7 @@ export const detail = defineCommand<{ expanded: boolean }>({
       actions: [action],
     };
   },
-  onEvent(event, state, ctx) {
-    if (event.type === "pop") return ctx.popToRoot();
+  onEvent(event, state) {
     if (event.type === "action" && event.actionId === "toggle") return { expanded: !state.expanded };
   },
 });
