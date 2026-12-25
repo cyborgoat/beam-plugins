@@ -25,7 +25,9 @@ Use **Settings → Plugins → Todos → Commands** to change the main alias or 
 
 ## Today on your desktop
 
-In Beam 0.1.22 or later, turn on **Settings → Plugins → Todos → Settings → Desktop Widgets → Today**. Small shows three open tasks and Medium shows five. Overdue tasks come first, followed by tasks due today, across all lists. Tasks with only a reminder use the reminder date. Choose **Add task** to start a task due today or **View all** to open Today. Click a title to edit, or the circle to complete. Tasks with unfinished subtasks ask for confirmation. Recurring tasks advance just as they do in the launcher.
+Open **Settings → Widgets**, expand **Todos** and switch on **Today**. Expand **Today** to choose a size or reset the position. Pin the widget to keep it above apps, or hide it with the minus button. Search for **Toggle Today Widget** or **Toggle Always on Top**, or open **Actions** in Todos or on its launcher results. Hiding remembers your position, size and pin.
+
+In Beam 0.1.22, the widget is under **Settings → Plugins → Todos → Settings → Desktop Widgets**. Small shows three open tasks and Medium shows five. Overdue tasks come first, followed by tasks due today, across all lists. Tasks with only a reminder use the reminder date. Choose **Add task** to start a task due today or **View all** to open Today. Click a title to edit, or the circle to complete. Tasks with unfinished subtasks ask for confirmation. Recurring tasks advance just as they do in the launcher.
 
 ## Manage lists
 
