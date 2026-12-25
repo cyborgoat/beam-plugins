@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { destination, search } from "./src/links.ts";
+import { destination, linkFields } from "./src/links.ts";
 import spec from "./manifest.json" with { type: "json" };
 
 test("only expand one complete HTTP query value", () => {
@@ -9,12 +9,14 @@ test("only expand one complete HTTP query value", () => {
   assert.equal(destination("https://example.com?q={query}", "a&b #"), "https://example.com?q=a%26b%20%23");
 });
 
-test("resolve inline, prompted and pinned items", () => {
-  const run = (query, extra = {}) => search({ query, items: spec.initialItems,
-    preferences: Object.fromEntries(spec.preferences.map(p => [p.key, p.default])), ...extra })[0];
-  assert.equal(run("wiki").action.kind, "prompt");
-  assert.ok(run("wiki a b").action.url.endsWith("a%20b"));
-  assert.equal(run("", { itemId:"1" }).action.kind, "prompt");
-  assert.ok(run("wiki", { argument:"a&b" }).action.url.endsWith("a%26b"));
-  assert.equal(run("example"), undefined);
+test("saved links and starter commands use the same metadata without query access", () => {
+  assert.deepEqual(spec.permissions, ["storage", "open_url"]);
+  const [item] = spec.registeredCommands.initial;
+  const { url, prompt } = JSON.parse(item.data);
+  assert.deepEqual(linkFields(url, prompt), {
+    data: item.data, subtitle: item.subtitle, keywords: item.keywords, argumentPrompt: item.argumentPrompt,
+  });
+  assert.equal(linkFields(url, "Find").argumentPrompt, "Find");
+  assert.equal(linkFields("https://example.com", "").argumentPrompt, undefined);
+  assert.throws(() => linkFields("file:///tmp/test", ""));
 });

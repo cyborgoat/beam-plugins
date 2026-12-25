@@ -6,9 +6,9 @@ This repository contains the TypeScript plugins for [Beam](https://beam.x21labs.
 
 See the [future plugin memo](FUTURE_PLUGINS.md) for proposed workflows and SDK work.
 
-## Included with Beam
+## Install a plugin
 
-[Calculator](plugins/calculator) and [Quicklinks](plugins/quicklinks) ship as ordinary packages. Their live workers run locally with permission to read launcher queries.
+Every plugin in this repository is optional. In Beam, open **Settings → Plugins**, browse the catalog and choose **Install**. Beam AI is built into the app.
 
 ## Create a plugin
 
@@ -31,7 +31,7 @@ Follow the [developer guide](https://github.com/x21labs/beam/blob/main/docs/plug
 
 ## Finding a plugin
 
-Search for `todo` or `todos` to open **Todos** with Enter. **Add Todo** appears with **Todos** on the right. Search for `List Todo Items` to find the main command by its full title. Shortcuts such as `td new Buy milk` still go straight to a command.
+After installing [Todos](plugins/todo), search for `todo` or `todos` to open **Todos** with Enter. **Add Todo** appears with **Todos** on the right. Search for `List Todo Items` to find the main command by its full title. Shortcuts such as `td new Buy milk` still go straight to a command.
 
 Set `primaryCommand` in the plugin manifest to the command ID that opens the plugin. Beam uses the only command by default. For a plugin with several commands, omitting the field keeps each result under its own command title. Use `alternateNames` for additional exact names such as `["Todo"]`. See the [manifest guide](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#manifestjson).
 

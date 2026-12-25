@@ -74,3 +74,23 @@ for (const [id, commandId] of [["quicklinks", "manage"], ["calculator", "evaluat
     assert.equal(pops, 1);
   });
 }
+
+test("Quicklinks opens only the activated command with an encoded argument", async () => {
+  const archive = unzipSync(readFileSync("plugins/quicklinks/quicklinks.beam-plugin"));
+  const { registeredCommands: { commandId, initial: [item] } } = JSON.parse(new TextDecoder().decode(archive["manifest.json"]));
+  const calls = [];
+  const scope = {
+    crypto, URL, setTimeout, clearTimeout, addEventListener() {},
+    postMessage(message) {
+      if (message.type !== "rpc") return;
+      calls.push([message.method, message.params?.url]);
+      scope.onmessage({ data: { type: "rpc_result", id: message.id, ok: true } });
+    },
+  };
+  runInNewContext(new TextDecoder().decode(archive["dist/index.js"]), scope);
+  assert.deepEqual(calls, []);
+  const argument = JSON.stringify({ id: item.id, data: item.data, argument: "a&b c" });
+  scope.onmessage({ data: { type: "mount", commandId, argument, preferences: {} } });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(calls, [["url.open", "https://en.wikipedia.org/w/index.php?search=a%26b%20c"], ["nav.close", undefined]]);
+});

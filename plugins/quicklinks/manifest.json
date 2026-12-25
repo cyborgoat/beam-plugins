@@ -3,12 +3,11 @@
   "id": "quicklinks",
   "name": "Quicklinks",
   "description": "Open websites and search them by name or alias.",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "icon": "link",
   "entry": "dist/index.js",
   "showcase": "showcase.json",
   "permissions": [
-    "search:live",
     "storage",
     "open_url"
   ],
@@ -71,15 +70,30 @@
       "default": "true"
     }
   ],
-  "initialItems": [
-    {
-      "id": "1",
-      "name": "Search Wikipedia",
-      "alias": "wiki",
-      "enabled": true,
-      "icon": "book",
-      "version": 0,
-      "data": "{\"url\":\"https://en.wikipedia.org/w/index.php?search={query}\",\"prompt\":\"\"}"
-    }
-  ]
+  "registeredCommands": {
+    "commandId": "open",
+    "matchNames": "names",
+    "matchKeywords": "domains",
+    "fuzzy": "fuzzy",
+    "showSubtitle": "url",
+    "showIcons": "icons",
+    "prompt": "prompt",
+    "inlineArguments": "inline",
+    "initial": [
+      {
+        "id": "1",
+        "name": "Search Wikipedia",
+        "alias": "wiki",
+        "enabled": true,
+        "icon": "book",
+        "version": 0,
+        "data": "{\"url\":\"https://en.wikipedia.org/w/index.php?search={query}\",\"prompt\":\"\"}",
+        "subtitle": "https://en.wikipedia.org/w/index.php?search={query}",
+        "keywords": [
+          "en.wikipedia.org"
+        ],
+        "argumentPrompt": "Search term"
+      }
+    ]
+  }
 }

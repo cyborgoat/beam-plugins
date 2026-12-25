@@ -1,5 +1,5 @@
 {
-  "about": "Open websites and search them by name or alias. Enable live search in Settings to see results as you type.",
+  "about": "Open websites and search them by name or alias. Pin saved links to Favorites or run them with an alias. Beam only sends the argument when you open a link.",
   "examples": [
     {
       "input": "wiki lunar eclipse",

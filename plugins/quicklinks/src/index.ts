@@ -1,5 +1,5 @@
 import { defineCommand, definePlugin, iconPicker, type SearchItem } from "@x21labs/beam-plugin-sdk";
-import { destination, search } from "./links";
+import { destination, linkFields } from "./links";
 import { templates } from "./templates";
 
 type Draft = SearchItem & { url: string; prompt: string };
@@ -75,10 +75,9 @@ const editor = defineCommand<State>({
       try {
         const { id, name, alias, icon, version, enabled } = draft;
         const url = draft.url.trim();
-        destination(url);
         if (!name.trim()) throw Error("Enter a name.");
-        const data = JSON.stringify({ url, prompt: draft.prompt.trim() });
-        state.items = await ctx.searchItems.save({ id, name: name.trim(), alias: alias.trim().toLowerCase(), icon, version, enabled, data });
+        state.items = await ctx.searchItems.save({ id, name: name.trim(), alias: alias.trim().toLowerCase(), icon, version, enabled,
+          ...linkFields(url, draft.prompt.trim()) });
         state.draft = undefined;
         state.query = "";
       } catch (error) { state.error = (error as Error).message; }
@@ -100,4 +99,18 @@ const editor = defineCommand<State>({
     }
   },
 });
-definePlugin({ onSearch: search, commands: { manage: editor, settings: editor } });
+
+const open = defineCommand<void>({
+  async init(ctx) {
+    const { data, argument } = JSON.parse(ctx.argument ?? "{}");
+    const { url } = JSON.parse(data);
+    const target = destination(url, argument);
+    if (!target) throw Error("This link needs a search term. Edit and save it in Manage Quicklinks.");
+    await ctx.openUrl(target);
+    await ctx.closeLauncher();
+  },
+  render: () => ({ kind: "detail", title: "Opening Quicklink", metadata: [] }),
+  onEvent() {},
+});
+
+definePlugin({ commands: { manage: editor, settings: editor, open } });
