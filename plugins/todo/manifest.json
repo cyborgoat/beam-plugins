@@ -5,12 +5,20 @@
   "name": "Todos",
   "primaryCommand": "list",
   "alternateNames": ["Todo"],
-  "version": "0.0.10",
-  "description": "See today’s tasks and plan ahead with a calendar, reminders and subtasks. Requires Beam 0.1.17 or later.",
+  "version": "0.0.11",
+  "description": "Plan tasks with a calendar, reminders and subtasks. The Today desktop widget and new editor controls require Beam 0.1.22 or later.",
   "icon": "check-square",
   "entry": "dist/index.js",
   "showcase": "showcase.json",
   "permissions": ["storage", "clipboard", "reminders"],
+  "widgets": [
+    {
+      "id": "today",
+      "title": "Today",
+      "description": "See overdue tasks and tasks due today. Check them off on your desktop.",
+      "storageKey": "todos:v2"
+    }
+  ],
   "preferences": [
     {
       "group": "Defaults",

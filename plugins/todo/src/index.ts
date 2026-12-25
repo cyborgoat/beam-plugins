@@ -1,3 +1,4 @@
+import "./widget.ts";
 import { renderBatch } from "./batch.ts";
 import { tools } from "./tools.ts";
 import { defineCommand, definePlugin, readListPreference, saveListPreference } from "@x21labs/beam-plugin-sdk";
@@ -17,16 +18,21 @@ const command = defineCommand<TodoState>({
       data.todos.some(t => t.tags.some(tag => saved.filter === "tag:" + tag)) ||
       ["priority:high", "priority:medium", "priority:low"].includes(saved.filter);
     const adding = ctx.commandId === "add";
-    const reminder = !adding && ctx.argument?.startsWith("beam:reminder:");
-    const task = reminder && data.todos.find(t => t.id === ctx.argument?.slice("beam:reminder:".length));
+    const fromWidget = ctx.argument === "beam:today";
+    const openId = !adding && ctx.argument?.match(/^beam:(?:reminder|task):(.+)$/)?.[1];
+    const task = openId && data.todos.find(t => t.id === openId);
+    const draft = adding
+      ? createDraft(ctx.preferences, data.defaultListId, fromWidget ? "" : ctx.argument ?? "")
+      : task ? editDraft(task) : null;
+    if (adding && fromWidget && draft) draft.dueDate = todayIso();
     return {
       ...data,
-      mode: ctx.argument || adding ? "all" : "today", calendarDate: todayIso(),
+      mode: fromWidget || (!ctx.argument && !adding) ? "today" : "all", calendarDate: todayIso(),
       startedInForm: adding,
-      search: adding || reminder ? "" : ctx.argument ?? "",
-      filter: valid ? saved.filter : "all",
+      search: adding || openId || fromWidget ? "" : ctx.argument ?? "",
+      filter: !fromWidget && valid ? saved.filter : "all",
       showCompleted: saved.defaultCompleted === ctx.preferences.show_completed && typeof saved.showCompleted === "boolean" ? saved.showCompleted : null,
-      draft: adding ? createDraft(ctx.preferences, data.defaultListId, ctx.argument ?? "") : task ? editDraft(task) : null,
+      draft,
     };
   },
   render(state, ctx) {

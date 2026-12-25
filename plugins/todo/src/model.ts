@@ -6,13 +6,13 @@ export const repeats = ["never", "daily", "weekdays", "weekly", "monthly", "year
 export type Repeat = typeof repeats[number];
 
 interface TaskDetails {
-  completed: boolean;
   repeat: Repeat;
   reminder: string;
   subtasks: ChecklistItem[];
 }
 
 export interface TodoItem extends TaskDetails {
+  completed: boolean;
   // Keep the original day across short months and non-leap years.
   anchorDate?: string;
   id: string;
@@ -42,7 +42,7 @@ export interface TodoDraft extends TaskDetails {
 export function isDraftDirty(state: TodoState, draft: TodoDraft) {
   const initial = state.initialDraft;
   return !!draft.conflict || (!!initial && (
-    (["title", "notes", "priority", "dueDate", "listId", "repeat", "reminder", "completed"] as const).some(key => initial[key] !== draft[key]) ||
+    (["title", "notes", "priority", "dueDate", "listId", "repeat", "reminder"] as const).some(key => initial[key] !== draft[key]) ||
     JSON.stringify(initial.subtasks) !== JSON.stringify(draft.subtasks) ||
     parseTags(initial.tags).join(",") !== parseTags(draft.tags).join(",")
   ));
@@ -262,6 +262,12 @@ export function compareTodos(a: TodoItem, b: TodoItem): number {
   return b.createdAt - a.createdAt;
 }
 
+export function compareGroup(a: TodoItem, b: TodoItem, order: string) {
+  if (order === "Title") return a.title.localeCompare(b.title) || compareTodos(a, b);
+  if (order === "Newest first") return b.createdAt - a.createdAt || compareTodos(a, b);
+  return compareTodos(a, b);
+}
+
 export function createDraft(
   preferences: Record<string, string>,
   listId: string,
@@ -269,7 +275,7 @@ export function createDraft(
   tag = "",
 ): TodoDraft {
   return {
-    editingId: null, completed: false,
+    editingId: null,
     repeat: "never", reminder: "", subtasks: [],
     title: initialTitle,
     tags: tag ? tag + "," : "",
@@ -283,6 +289,6 @@ export function createDraft(
   };
 }
 
-export function editDraft({ id, title, notes, tags, priority, dueDate, listId, completed, repeat, reminder, subtasks }: TodoItem): TodoDraft {
-  return { editingId: id, title, notes, tags: tags.length ? tags.join(",") + "," : "", priority, dueDate, listId, completed, repeat, reminder, subtasks, errors: {} };
+export function editDraft({ id, title, notes, tags, priority, dueDate, listId, repeat, reminder, subtasks }: TodoItem): TodoDraft {
+  return { editingId: id, title, notes, tags: tags.length ? tags.join(",") + "," : "", priority, dueDate, listId, repeat, reminder, subtasks, errors: {} };
 }

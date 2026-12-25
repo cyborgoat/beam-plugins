@@ -66,7 +66,7 @@ export async function loadTodos(ctx: CommandContext): Promise<TodoData> {
   return data;
 }
 
-function decodeTodos(raw: string): TodoData {
+export function decodeTodos(raw: string): TodoData {
   // Never fall back to a stale v1 snapshot if the current record is damaged.
   const saved = JSON.parse(raw);
   if (!Array.isArray(saved?.lists) || saved.lists.some((list: TodoList) =>

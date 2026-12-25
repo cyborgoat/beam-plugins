@@ -100,8 +100,6 @@ function changeDraft(draft: TodoDraft, fieldId: string, value: string): TodoDraf
     case "tags":
     case "dueDate":
       return { ...draft, [fieldId]: value, errors };
-    case "completed":
-      return draft.editingId ? { ...draft, completed: value === "true", errors } : draft;
     case "reminder":
       // Some native date-time inputs include seconds even with a minute step.
       return { ...draft, reminder: value.replace(/^(\d{4}-\d\d-\d\dT\d\d:\d\d):\d\d(?:\.\d+)?$/, "$1"), errors };
@@ -119,16 +117,21 @@ function changeDraft(draft: TodoDraft, fieldId: string, value: string): TodoDraf
   }
 }
 
-async function saveToggle(ctx: CommandContext, state: TodoState, todo: TodoItem, confirmed?: boolean, editor?: TodoState) {
-  if (!confirmed && !todo.completed && completionConfirmation(todo.title, todo.subtasks)) return editor ?? state;
+async function saveToggle(ctx: CommandContext, state: TodoState, todo: TodoItem, confirmed?: boolean) {
+  if (!confirmed && !todo.completed && completionConfirmation(todo.title, todo.subtasks)) return state;
   const { item, next } = toggleTask(todo, Date.now());
   const todos = state.todos.map(t => t.id === todo.id ? item : t);
   if (next) todos.unshift(next);
-  return saveChange(ctx, { ...state, todos },
-    next ? "Next occurrence · " + next.dueDate : item.completed ? "Task completed" : "Task reopened", editor);
+  const updated = { ...state, todos };
+  if (state.draft?.editingId === item.id) {
+    updated.draft = editDraft(item);
+    updated.initialDraft = null;
+  }
+  return saveChange(ctx, updated,
+    next ? "Next occurrence · " + next.dueDate : item.completed ? "Task completed" : "Task reopened", state);
 }
 
-async function submitDraft(ctx: CommandContext, state: TodoState, confirmed?: boolean): Promise<TodoState> {
+async function submitDraft(ctx: CommandContext, state: TodoState, toggle = false, confirmed?: boolean): Promise<TodoState> {
   const { draft } = state;
   if (!draft) return state;
   const errors = scheduleErrors(draft);
@@ -139,7 +142,7 @@ async function submitDraft(ctx: CommandContext, state: TodoState, confirmed?: bo
   if (!state.lists.some(list => list.id === draft.listId)) return state;
   const editing = draft.editingId !== null;
   const previous = state.todos.find(todo => todo.id === draft.editingId);
-  if (editing && !previous) return state;
+  if ((editing || toggle) && !previous) return state;
   const now = Date.now();
   const changes = {
     title,
@@ -154,10 +157,10 @@ async function submitDraft(ctx: CommandContext, state: TodoState, confirmed?: bo
     listId: draft.listId,
     updatedAt: now,
   };
-  const list = { ...state, startedInForm: false, draft: null, initialDraft: null };
-  if (previous && previous.completed !== draft.completed) {
-    return saveToggle(ctx, list, { ...previous, ...changes }, confirmed, state);
+  if (previous && toggle) {
+    return saveToggle(ctx, state, { ...previous, ...changes }, confirmed);
   }
+  const list = { ...state, startedInForm: false, draft: null, initialDraft: null };
   const todos = editing
     ? state.todos.map((todo) => todo.id === draft.editingId ? { ...todo, ...changes } : todo)
     : [{ ...changes, id: newId(), completed: false, completedAt: null, createdAt: now }, ...state.todos];
@@ -261,7 +264,7 @@ export async function handleTodoEvent(event: PluginEvent, state: TodoState, ctx:
         draft: changeDraft(state.draft, event.fieldId, event.value),
       };
     case "form_submit":
-      return submitDraft(ctx, state, event.confirmed);
+      return submitDraft(ctx, state);
     case "action":
       break;
     default:
@@ -277,8 +280,10 @@ export async function handleTodoEvent(event: PluginEvent, state: TodoState, ctx:
       if (state.mode === "today") draft.dueDate = todayIso();
       return { ...state, draft };
     }
+    case "form.toggle":
+      return submitDraft(ctx, state, true, event.confirmed);
     case "form.submit":
-      return submitDraft(ctx, state, event.confirmed);
+      return submitDraft(ctx, state);
     case "form.cancel":
       return closeScreen(ctx, state);
   }
@@ -298,9 +303,9 @@ export async function handleTodoEvent(event: PluginEvent, state: TodoState, ctx:
       await ctx.showToast("Title copied");
       return state;
     case "todo.delete": {
-      if (!event.confirmed) return state;
+      if (!event.confirmed || (state.draft && state.draft.editingId !== todo.id)) return state;
       const todos = state.todos.filter((item) => item.id !== todo.id);
-      return saveChange(ctx, { ...state, todos }, "Task deleted");
+      return saveChange(ctx, { ...state, todos, draft: null, initialDraft: null }, "Task deleted", state);
     }
     default:
       return state;

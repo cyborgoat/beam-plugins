@@ -23,6 +23,10 @@ The panel fits its content up to 820 px or the available screen height, then scr
 
 Use **Settings → Plugins → Todos → Commands** to change the main alias or edit the comma-separated subcommands. To create a task, include `new` before the title. Unrecognized text after `td` never becomes a task title.
 
+## Today on your desktop
+
+In Beam 0.1.22 or later, turn on **Settings → Plugins → Todos → Settings → Desktop Widgets → Today**. Small shows three open tasks and Medium shows five. Overdue tasks come first, followed by tasks due today, across all lists. Tasks with only a reminder use the reminder date. Choose **Add task** to start a task due today or **View all** to open Today. Click a title to edit, or the circle to complete. Tasks with unfinished subtasks ask for confirmation. Recurring tasks advance just as they do in the launcher.
+
 ## Manage lists
 
 In **Add Todo** or **Edit Todo**, open **List → New List…**. Enter a name and choose **Create List**. The new list is saved and selected in your draft. Save the task to apply the assignment.
@@ -65,7 +69,7 @@ The reminders permission lets Beam show the task title, list and due date on scr
 
 Beam asks before discarding changes when you use Back, Esc or Cancel. Restoring the original values clears that prompt.
 
-In **Todos**, click a row to select it or double-click it to open **Edit Todo**. The row checkbox changes completion immediately. In **Edit Todo**, check **Done** to complete the task or uncheck it to reopen it. Choose **Save Changes** to apply the status together with your edits. Set priority and due date in the same editor. Completed tasks move to **Completed** by default, and **All Lists → Show Completed** controls their visibility. Enter opens the editor by default and follows any saved **Primary Enter action** preference.
+In **Todos**, click a row to select it or double-click it to open **Edit Todo**. The row checkbox changes completion immediately. In **Edit Todo**, choose **Mark as Done** or **Reopen** in the footer to save your edits and change the task’s status. The editor stays open. A blue circle beside the title means **Open**. A green check means **Completed**. For a repeating task, you stay on the occurrence you completed. **Save Changes** keeps the current status and returns to the list. To delete the task, click the trash icon beside the completion button in the footer and confirm. Set priority and due date in the same editor. Completed tasks move to **Completed** by default, and **All Lists → Show Completed** controls their visibility. Enter opens the editor by default and follows any saved **Primary Enter action** preference.
 
 | Shortcut in Todos | Action |
 | --- | --- |
@@ -74,7 +78,7 @@ In **Todos**, click a row to select it or double-click it to open **Edit Todo**.
 | ⌘E / Ctrl+E | Edit task |
 | ⌘C / Ctrl+C | Copy task title when no text is selected |
 | ⌘S / Ctrl+S | Save a new or edited task |
-| ⌘Enter / Ctrl+Enter | Toggle completion in the list or save a form |
+| ⌘Enter / Ctrl+Enter | Complete or reopen the selected or edited task, or save a new task |
 | ⌘⌫ / Delete | Open delete confirmation from the list |
 | Esc | Dismiss a popup or return to the previous screen |
 

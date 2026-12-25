@@ -46,20 +46,24 @@ export function taskActions(todo: TodoItem, toggleFirst: boolean) {
     group: 1,
     payload: { id: todo.id },
   });
-  actions.push({
+  actions.push(deleteTaskAction(todo));
+
+  return { actions, openAction: edit, primaryAction: actions[0], toggle };
+}
+
+export function deleteTaskAction(todo: TodoItem, editing = false): ActionItem {
+  return {
     id: "todo.delete",
     label: "Delete Task",
     icon: "trash",
     style: "destructive",
     group: 2,
-    keybinding: shortcuts.delete,
+    keybinding: editing ? undefined : shortcuts.delete,
     confirmation: {
       title: `Delete “${todo.title}”?`,
       description: todo.repeat !== "never" ? "This deletes the task and stops future occurrences. Completed tasks stay in history." : "This permanently removes the task from your lists.",
       confirmLabel: "Delete Task",
     },
     payload: { id: todo.id },
-  });
-
-  return { actions, openAction: edit, primaryAction: actions[0], toggle };
+  };
 }

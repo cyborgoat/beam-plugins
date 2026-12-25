@@ -1,5 +1,5 @@
 import { shortcuts, type FormView, type ActionItem } from "@x21labs/beam-plugin-sdk";
-import { completionConfirmation, newListOption } from "../actions.ts";
+import { completionConfirmation, deleteTaskAction, newListOption } from "../actions.ts";
 import {
   addDaysIso,
   isDraftDirty,
@@ -12,9 +12,9 @@ import {
   type TodoState,
 } from "../model.ts";
 
-export function formActions(submitLabel: string, dirty: boolean, confirmation?: ActionItem["confirmation"]): ActionItem[] {
+export function formActions(submitLabel: string, dirty: boolean): ActionItem[] {
   return [
-    { id: "form.submit", label: submitLabel, keybinding: shortcuts.save, confirmation },
+    { id: "form.submit", label: submitLabel, keybinding: shortcuts.save },
     {
       id: "form.cancel",
       label: "Cancel",
@@ -34,6 +34,16 @@ export function renderFormView(state: TodoState, draft: TodoDraft, capabilities:
   const isEditing = draft.editingId !== null;
   const submitLabel = draft.conflict ? "Save a Copy" : isEditing ? "Save Changes" : "Add Todo";
   const dirty = isDraftDirty(state, draft);
+  const actions = formActions(submitLabel, dirty);
+  if (saved) {
+    actions.push({
+      id: "form.toggle",
+      label: saved.completed ? "Reopen" : "Mark as Done",
+      icon: saved.completed ? "undo" : "check",
+      keybinding: shortcuts.submit,
+      confirmation: saved.completed ? undefined : completionConfirmation(draft.title.trim(), draft.subtasks),
+    }, deleteTaskAction(saved, true));
+  }
 
   return {
     kind: "form",
@@ -42,8 +52,13 @@ export function renderFormView(state: TodoState, draft: TodoDraft, capabilities:
     dirty,
     notice: draft.conflict ? "This task changed or was removed. Save your edits as a copy or cancel to discard them." : undefined,
     title: isEditing ? "Edit Todo" : "Add Todo",
+    statusBadge: saved ? (saved.completed
+      ? { label: "Completed", icon: "circle-check", color: "green" }
+      : { label: "Open", icon: "circle", color: "blue" }) : undefined,
     badge: { icon: "check-square", label: isEditing ? "Edit Todo" : "Add Todo" },
     submitLabel,
+    actions,
+    footerActionIds: saved ? ["form.toggle", "todo.delete"] : undefined,
     submitActionId: "form.submit",
     errors: draft.errors.save ? { title: draft.errors.save } : draft.errors,
     fields: [
@@ -111,9 +126,6 @@ export function renderFormView(state: TodoState, draft: TodoDraft, capabilities:
         },
         { kind: "datetime" as const, id: "reminder", label: "Reminder", value: draft.reminder },
       ] : []),
-      ...(saved ? [{
-        kind: "checkbox", id: "completed", label: "Done", value: draft.completed ? "true" : "false",
-      } as const] : []),
       {
         kind: "checklist", id: "subtasks", label: "Subtasks", placeholder: "Add subtask",
         value: JSON.stringify(draft.subtasks),
@@ -128,7 +140,5 @@ export function renderFormView(state: TodoState, draft: TodoDraft, capabilities:
         maxLength: 4000,
       },
     ],
-    actions: formActions(submitLabel, dirty, saved && !saved.completed && draft.completed
-      ? completionConfirmation(draft.title.trim(), draft.subtasks) : undefined),
   };
 }
