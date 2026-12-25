@@ -4,7 +4,7 @@
   "name": "Passwords",
   "primaryCommand": "open",
   "alternateNames": ["Password"],
-  "version": "0.0.6",
+  "version": "0.0.7",
   "description": "Generate passwords and store credentials in encrypted local vaults. Requires Beam 0.1.17 or later.",
   "entry": "dist/index.js",
   "icon": "database",

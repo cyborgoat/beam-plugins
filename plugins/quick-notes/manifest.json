@@ -5,7 +5,7 @@
   "name": "Quick Notes",
   "primaryCommand": "list",
   "alternateNames": ["Quick Note"],
-  "version": "0.0.8",
+  "version": "0.0.9",
   "description": "Edit Markdown files, search your notebook and recover unfinished drafts. Requires Beam 0.1.17 or later.",
   "icon": "book",
   "entry": "dist/index.js",

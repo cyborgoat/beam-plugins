@@ -32,6 +32,7 @@ export const translator = defineCommand<State>({
     const output = translate(state);
     const examples = phrases.map(pair => pair[source]).join(" · ");
     return {
+      canGoBack: false,
       kind: "transform",
       title: "Translator",
       badge: { icon: "globe", label: "Offline phrasebook" },

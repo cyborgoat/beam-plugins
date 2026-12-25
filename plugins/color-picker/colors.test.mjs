@@ -38,6 +38,7 @@ test("launch text never replaces the configured color, even on older hosts", asy
   };
   for (const argument of [undefined, "pi", "picker", "#fff"]) {
     const form = await send({ type: "mount", commandId: "open", capabilities: ["screenColor"], argument, preferences: { start_color: "#abc" } });
+    assert.equal(form.canGoBack, false);
     assert.equal(form.fields[0].value, "#AABBCC");
     assert.equal(form.fields[1].value, "#AABBCC");
     assert.equal(form.errors, undefined);

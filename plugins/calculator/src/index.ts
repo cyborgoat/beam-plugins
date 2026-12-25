@@ -36,7 +36,7 @@ const editor = defineCommand({
     let value = "";
     let errors;
     try { value = preview(input, preferences); } catch (e) { errors = { input: (e as Error).message }; }
-    return { kind: "form", title: "Formatting preview", submitLabel: "Copy result", submitActionId: "copy",
+    return { canGoBack: false, kind: "form", title: "Formatting preview", submitLabel: "Copy result", submitActionId: "copy",
       fields: [{ kind: "text", id: "input", label: "Expression", value: input, maxLength: 256 }],
       notice: preferences.prefix !== prefix(preferences) ? "Choose one punctuation mark such as = or #. Using = for now." : undefined,
       errors, outputs: [{ label: "Result", value, highlighted: true }] };

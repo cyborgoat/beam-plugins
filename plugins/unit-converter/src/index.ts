@@ -40,7 +40,7 @@ const open = defineCommand<State>({
     const copy = { id: "copy", label: "Copy Result" };
     const numberOnly = { id: "number", label: "Copy Number Only" };
     return {
-      kind: "list", title: "Units", badge: { label: "Units", icon: "calculator" },
+      canGoBack: false, kind: "list", title: "Units", badge: { label: "Units", icon: "calculator" },
       searchValue: state.input, searchPlaceholder: "Enter an amount or try 180 cm to ft…",
       controls: controls(state),
       sections: conversion ? [{

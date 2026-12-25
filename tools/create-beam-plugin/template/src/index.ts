@@ -11,6 +11,7 @@ definePlugin({
       },
       render({ message, upper }) {
         return {
+          canGoBack: false,
           kind: "detail",
           title: "Greeting",
           metadata: [{ label: "Message", value: upper ? message.toUpperCase() : message }],

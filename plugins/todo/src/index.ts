@@ -30,10 +30,12 @@ const command = defineCommand<TodoState>({
     };
   },
   render(state, ctx) {
-    if (state.batch) return renderBatch(state, state.batch);
-    if (state.manager) return renderManager(state, state.manager);
-    if (state.draft) return renderFormView(state, state.draft, ctx.capabilities);
-    return renderListView(state, ctx);
+    if (state.batch) return { ...renderBatch(state, state.batch), canGoBack: true, navigationKey: "batch" };
+    if (state.manager) return { ...renderManager(state, state.manager), canGoBack: true,
+      navigationKey: state.manager.draft ? "edit-list" : "lists" };
+    if (state.draft) return { ...renderFormView(state, state.draft, ctx.capabilities),
+      canGoBack: !state.startedInForm, navigationKey: "edit-task" };
+    return { ...renderListView(state, ctx), canGoBack: false, navigationKey: state.mode };
   },
   async onEvent(event, state, ctx) {
     const next = await handleTodoEvent(event, state, ctx);

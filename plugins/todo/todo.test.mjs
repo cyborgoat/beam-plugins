@@ -35,7 +35,8 @@ async function worker(t, tasks = legacy) {
     assert.equal(last?.type, "render", last?.message);
     assert.ok(validMessage(last), viewError(last.view));
     assert.equal(last.view.preferredHeight, 820);
-    assert.equal(last.view.navigationKey, undefined, "Keep list and form renders compatible with Beam 0.1.8");
+    assert.ok(last.view.navigationKey);
+    assert.equal(typeof last.view.canGoBack, "boolean");
     return last.view;
   }
   const event = event => render({ type: "event", event });

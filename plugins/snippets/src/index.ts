@@ -133,7 +133,7 @@ const command = defineCommand<State>({
   render(s, ctx) {
     if (s.prompt)
       return {
-        kind: "form",
+        kind: "form", canGoBack: true, navigationKey: "fill",
         title: s.prompt.item.title,
         submitLabel: "Copy Snippet",
         submitActionId: "copy",
@@ -147,11 +147,11 @@ const command = defineCommand<State>({
           required: true,
         })),
       };
-    if (s.full) return detail(s.full);
+    if (s.full) return { ...detail(s.full), canGoBack: true, navigationKey: "preview" };
     const d = s.draft;
     if (d)
       return {
-        kind: "form",
+        kind: "form", canGoBack: ctx.commandId !== "new", navigationKey: "edit",
         editor: true,
         layout: "composer",
         dirty: s.original !== JSON.stringify(d),
@@ -212,7 +212,7 @@ const command = defineCommand<State>({
     const sidePreview = ctx.preferences.side_preview !== "false";
     const selected = matches.find((x) => x.id === s.selected) ?? matches.find(x => x.pinned) ?? matches[0];
     return {
-      kind: "list",
+      kind: "list", canGoBack: false, navigationKey: "list",
       title: "Snippets",
       searchPlaceholder: "Search snippets, categories or content…",
       searchValue: s.query,

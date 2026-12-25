@@ -26,6 +26,7 @@ definePlugin({
       },
       render(count, ctx) {
         return {
+          canGoBack: false,
           kind: "detail",
           title: ctx.preferences.label || "Count",
           metadata: [{ label: "Total", value: String(count) }],

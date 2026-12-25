@@ -14,6 +14,7 @@ export const calendar = defineCommand<{ date: string; today: string }>({
   },
   render({ date, today }) {
     return {
+      canGoBack: false,
       kind: "calendar",
       title: "Sample agenda",
       date,

@@ -11,6 +11,7 @@ export const chat = defineCommand<State>({
   init: () => ({ messages: [], speed: "normal" }),
   render({ messages, speed, timer }) {
     return {
+      canGoBack: false,
       kind: "chat",
       title: "Chat",
       badge: { label: "Offline demo", icon: "message-circle" },

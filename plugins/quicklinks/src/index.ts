@@ -20,7 +20,7 @@ const editor = defineCommand<State>({
       try { value = destination(draft.url.trim(), "beam")!; }
       catch (e) { errors = { url: (e as Error).message }; }
       return {
-        kind: "form", title: items.some(i => i.id === draft.id) ? "Edit Quicklink" : "New Quicklink",
+        kind: "form", canGoBack: true, navigationKey: "editor", title: items.some(i => i.id === draft.id) ? "Edit Quicklink" : "New Quicklink",
         submitActionId: "save", submitLabel: "Save Quicklink", notice: error, errors,
         fields: [
           { kind: "text", id: "name", label: "Name", value: draft.name, required: true, maxLength: 100 },
@@ -37,7 +37,7 @@ const editor = defineCommand<State>({
     const filtered = items.filter(item => [item.name, item.alias, item.data].some(s =>
       s.toLowerCase().includes(query.toLowerCase()))).sort((a,b) => a.name.localeCompare(b.name));
     return {
-      kind: "list", title: "Saved links", searchPlaceholder: "Search Quicklinks", searchValue: query,
+      kind: "list", canGoBack: false, navigationKey: "links", title: "Saved links", searchPlaceholder: "Search Quicklinks", searchValue: query,
       headerActions: [add], actions: [add], emptyState: { title: "No matching links", action: add },
       sections: [
         { id: "links", title: "Saved links", items: filtered.map(item => ({

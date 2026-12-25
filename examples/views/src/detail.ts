@@ -6,6 +6,7 @@ export const detail = defineCommand<{ expanded: boolean }>({
     const summary = "A mysterious map sends Jim Hawkins to sea.";
     const action = { id: "toggle", label: expanded ? "Show summary" : "Read more" };
     return {
+      canGoBack: false,
       kind: "detail",
       title: "Treasure Island",
       metadata: [

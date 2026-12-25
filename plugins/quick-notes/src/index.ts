@@ -1,21 +1,11 @@
+import { detail, folder, fromFile, groupName, invalid, stem, tagValue, type Draft } from "./draft.ts";
 import { tools } from "./tools.ts";
 import {
   defineCommand, definePlugin, parseTags, readListPreference, saveListPreference, shortcuts,
   type ActionItem, type CommandContext, type DetailView, type FormView,
-  type ListFilter, type MarkdownDocument, type NoteItem, type NoteResults, type PluginEvent,
+  type ListFilter, type NoteItem, type NoteResults, type PluginEvent,
 } from "@x21labs/beam-plugin-sdk";
 
-interface Draft {
-  id?: string;
-  revision?: string;
-  title: string;
-  extension: string;
-  body: string;
-  header: string;
-  folder: string;
-  tags: string;
-  modified?: number;
-}
 interface Recovery {
   notebook: string;
   draft: Draft;
@@ -54,16 +44,9 @@ const reload = {
   confirmation: { title: "Reload from disk?", description: "Your edits in Beam will be discarded.", confirmLabel: "Reload" },
 };
 const duplicate = { id: "duplicate", label: "Save a Copy", keybinding: shortcuts.duplicate };
-const filename = (path: string) => path.split(/[\\/]/).pop()!;
-const folder = (path: string) => path.slice(0, Math.max(0, path.length - filename(path).length - 1));
-const stem = (path: string) => filename(path).replace(/\.(md|markdown)$/i, "");
-const groupName = (path: string) => path.replaceAll("\\", "/") || "Ungrouped";
 const selectedFolder = (s: State) => s.filter.startsWith("group:") ? s.filter.slice(6) : "";
-const tagValue = (tags: string[]) => tags.length ? tags.join(",") + "," : "";
 const find = (s: State, id?: string) => s.data?.items.find(item => item.id === id);
 const dirty = (s: State) => JSON.stringify(s.draft) !== JSON.stringify(s.original);
-const invalid = (name: string) => !name.trim() || /^\.|\.$|[\\/:*?"<>|\x00-\x1f]/.test(name.trim());
-
 function start(s: State, draft?: Draft, focus?: string) {
   s.draftKey = draft ? "draft:" + s.data!.notebook + ":" + crypto.randomUUID() : undefined;
   s.editedAt = Date.now();
@@ -82,27 +65,6 @@ function copyDraft(s: State, d: Draft) {
   if (key) s.draftKey = key;
   s.original = undefined;
 }
-function fromFile(item: NoteItem, doc: MarkdownDocument): Draft {
-  const title = stem(item.path);
-  return {
-    id: item.id, title, extension: filename(item.path).slice(title.length), folder: folder(item.path),
-    modified: item.modified, ...doc, tags: tagValue(doc.tags),
-  };
-}
-function detail(d: Draft): DetailView {
-  const tags = parseTags(d.tags);
-  return {
-    kind: "detail", title: d.title || "Preview", body: d.body, bodyFormat: "markdown",
-    metadataStyle: "inline",
-    metadata: [
-      { label: "Group", value: groupName(d.folder) },
-      ...(d.modified ? [{ label: "Modified", value: new Date(d.modified).toLocaleDateString() }] : []),
-      ...(tags.length ? [{ label: "Tags", value: tags.map(tag => "#" + tag).join("  "), color: "blue" as const }] : []),
-    ],
-    status: d.body ? undefined : { kind: "empty", message: "Empty note" },
-  };
-}
-
 async function preview(s: State, ctx: CommandContext) {
   const item = find(s, s.selected);
   s.preview = undefined;
@@ -413,7 +375,7 @@ const command = defineCommand<State>({
   render(s, ctx) {
     const data = s.data;
     if (!data) return {
-      kind: "list", title: "Quick Notes", searchValue: s.query, sections: [], primaryAction: choose,
+      kind: "list", canGoBack: false, navigationKey: "notes", title: "Quick Notes", searchValue: s.query, sections: [], primaryAction: choose,
       emptyState: { title: "Connect a notes folder", action: choose,
         description: "Choose a folder to browse Markdown files and use its subfolders as groups." },
     };
@@ -424,7 +386,7 @@ const command = defineCommand<State>({
     const recovery = recoveryFor(s);
     if (s.group) return {
       recovery, tab: ctx.presentation === "tab" ? tab : undefined,
-      kind: "form", title: "New Group", submitLabel: "Create Group", submitActionId: "createGroup",
+      kind: "form", canGoBack: true, navigationKey: "group", title: "New Group", submitLabel: "Create Group", submitActionId: "createGroup",
       notice: s.group.error, dirty: !!s.group.name,
       fields: [
         { kind: "text", id: "name", label: "Group name", value: s.group.name, placeholder: "Design", required: true },
@@ -436,14 +398,15 @@ const command = defineCommand<State>({
       const context = !s.conflict && s.original?.id ? {
         aiCurrent: { id: s.original.id, title: s.original.title }, aiPlaceholder: "Ask about this note…",
       } : {};
-      if (s.reading) return { ...detail(s.draft), ...context, recovery, tab: ctx.presentation === "tab" ? tab : undefined, primaryAction: { id: "back", label: "Keep Editing" } };
-      return { ...editor(s, s.draft), ...context, recovery, tab };
+      if (s.reading) return { ...detail(s.draft), ...context, canGoBack: true, navigationKey: "read", recovery, tab: ctx.presentation === "tab" ? tab : undefined, primaryAction: { id: "back", label: "Keep Editing" } };
+      return { ...editor(s, s.draft), ...context, recovery, tab,
+        canGoBack: ctx.presentation !== "tab" && ctx.commandId !== "new", navigationKey: "editor" };
     }
     if (ctx.presentation === "picker") {
       const candidates = data.items.filter(item => !item.problem && !item.metadataError);
       const select = { id: "pick", label: "Open Note" };
       return {
-        kind: "list", title: "Open Note", searchValue: s.query, searchPlaceholder: "Search notes, groups, or #tags…",
+        kind: "list", canGoBack: false, title: "Open Note", searchValue: s.query, searchPlaceholder: "Search notes, groups, or #tags…",
         emptyState: { title: "No matching notes" },
         sections: [true, false].map(pinned => ({
           id: String(pinned), title: pinned ? "Pinned" : "Recently modified",
@@ -456,7 +419,7 @@ const command = defineCommand<State>({
       };
     }
     if (s.full && s.preview) return {
-      ...s.preview.detail, aiCurrent: { id: s.preview.itemId, title: s.preview.detail.title },
+      ...s.preview.detail, canGoBack: true, navigationKey: "preview", aiCurrent: { id: s.preview.itemId, title: s.preview.detail.title },
       primaryAction: edit, actions: [edit, open, reveal],
     };
     const filter = filterFor(data, s.filter);
@@ -476,7 +439,7 @@ const command = defineCommand<State>({
     const discard: ActionItem = { id: "forget", label: "Discard Draft", style: "destructive", group: 4,
       confirmation: { title: "Discard this draft?", description: "Only the unsaved recovery copy will be removed.", confirmLabel: "Discard" } };
     return {
-      kind: "list", title: "Quick Notes", searchValue: s.query,
+      kind: "list", canGoBack: false, navigationKey: "notes", title: "Quick Notes", searchValue: s.query,
       aiPlaceholder: "Ask about your notes…",
       searchPlaceholder: "Search notes, groups, or #tags…", filter,
       split: sidePreview, trackSelection: !sidePreview, preview: sidePreview ? s.preview : undefined,

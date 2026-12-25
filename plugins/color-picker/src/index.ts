@@ -26,7 +26,7 @@ const open = defineCommand<State>({
     ];
     const actions = options.map(value => ({ id: value, label: "Copy " + value, icon: "copy" }));
     return {
-      kind: "form", title: "Color Picker", fields,
+      canGoBack: false, kind: "form", title: "Color Picker", fields,
       outputs: values ? actions.map(action => ({
         label: action.id, value: values[action.id], action, highlighted: action.id === output,
       })) : undefined,

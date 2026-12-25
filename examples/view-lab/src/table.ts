@@ -12,6 +12,7 @@ export const table = defineCommand({
   init: () => ({}),
   render() {
     return {
+      canGoBack: false,
       kind: "table",
       title: "Color samples",
       pageSize: 4,

@@ -4,7 +4,7 @@
   "name": "Snippets",
   "primaryCommand": "list",
   "alternateNames": ["Snippet"],
-  "version": "0.0.6",
+  "version": "0.0.7",
   "description": "Save text and code, fill in templates and copy the result.",
   "icon": "code",
   "entry": "dist/index.js",

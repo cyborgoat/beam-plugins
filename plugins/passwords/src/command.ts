@@ -350,7 +350,9 @@ export const command = defineCommand<State>({
   },
   render(state, ctx) {
     const content = view(state, ctx.capabilities.includes("compactViews"));
-    return { ...content, sensitiveSession: !("blocked" in state),
+    const canGoBack = "pending" in state || ("vault" in state
+      ? state.screen.kind !== "list" : "stored" in state && !!(state.route || state.manage));
+    return { ...content, canGoBack, sensitiveSession: !("blocked" in state),
       navigationKey: "vault" in state ? state.screen.kind : content.navigationKey };
   },
   async onEvent(event, state, ctx) {

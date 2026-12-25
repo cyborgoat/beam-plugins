@@ -6,6 +6,7 @@ export const form = defineCommand<State>({
   init: () => ({ title: "", genre: "Adventure", favorite: "No", error: "", notice: "" }),
   render(state) {
     return {
+      canGoBack: false,
       kind: "form",
       title: "Add a book",
       fields: [

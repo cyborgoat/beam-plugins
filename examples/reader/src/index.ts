@@ -9,6 +9,7 @@ definePlugin({
       render({ icon, page }) {
         if (page === "settings")
           return {
+            canGoBack: true,
             kind: "form",
             title: "Reader appearance",
             fields: [iconPicker("icon", "Badge icon", icon)],
@@ -31,6 +32,7 @@ definePlugin({
             ? { id: "markdown", label: "Read article" }
             : { id: "code", label: "View code" };
         return {
+          canGoBack: false,
           kind: "detail",
           title: "Reader",
           badge: { icon, label: "Demo" },

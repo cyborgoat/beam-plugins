@@ -16,6 +16,7 @@ export const list = defineCommand<State>({
       book.title.toLowerCase().includes(query.trim().toLowerCase())
     );
     return {
+      canGoBack: false,
       kind: "list",
       title: "Reading list",
       searchPlaceholder: "Find a book",

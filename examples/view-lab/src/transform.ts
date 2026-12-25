@@ -4,6 +4,7 @@ export const transform = defineCommand<{ value: string; mode: string }>({
   init: ctx => ({ value: ctx.argument ?? "Hello Beam", mode: "upper" }),
   render({ value, mode }) {
     return {
+      canGoBack: false,
       kind: "transform",
       title: "Transform",
       layout: "split",

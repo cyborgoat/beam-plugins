@@ -43,11 +43,14 @@ for (const [id, commandId] of [["quicklinks", "manage"], ["calculator", "evaluat
     }
     const back = { type: "event", event: { type: "pop" } };
     await send({ type: "mount", commandId });
+    assert.equal(view.canGoBack, false);
     if (id === "quicklinks") {
       await send({ type: "event", event: { type: "action", actionId: "add" } });
       assert.equal(view.kind, "form");
+      assert.equal(view.canGoBack, true);
       await send(back);
       assert.equal(view.kind, "list");
+      assert.equal(view.canGoBack, false);
       assert.equal(pops, 0);
     }
     await send(back);

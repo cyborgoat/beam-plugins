@@ -4,7 +4,7 @@
   "name": "Color Picker",
   "primaryCommand": "open",
   "alternateNames": ["ColorPicker"],
-  "version": "0.0.5",
+  "version": "0.0.6",
   "description": "Sample a screen color and copy its HEX, RGB or HSL value. Requires Beam 0.1.17 or later.",
   "icon": "sun",
   "entry": "dist/index.js",
