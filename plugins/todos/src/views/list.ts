@@ -15,6 +15,7 @@ import {
   formatTodayLabel,
   greetingTitle,
   hasTag,
+  inToday,
   taskTags,
   listColor,
   scheduledDate,
@@ -114,9 +115,8 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView |
   const filtered = state.todos.filter((t) => matchesFilter(t, state, showCompleted, names));
   const grouped = new Map<DateBucket, TodoItem[]>();
   for (const todo of filtered) {
-    const date = scheduledDate(todo);
-    if (state.mode === "today" && (!date || date > today || (todo.completed && date !== today))) continue;
-    if (state.mode === "upcoming" && !date) continue;
+    if (state.mode === "today" && !inToday(todo, today)) continue;
+    if (state.mode === "upcoming" && !scheduledDate(todo)) continue;
     const bucket = bucketForTodo(todo, dates);
     const list = grouped.get(bucket) ?? [];
     list.push(todo);
@@ -172,8 +172,7 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView |
         return {
           id: todo.id,
           ...{ batchNote: [todo.repeat !== "never" && "Repeats " + todo.repeat,
-            todo.subtasks.some(step => !step.completed) && "Unfinished subtasks"].filter(Boolean).join(" · ") || undefined,
-            aiCurrent: { id: todo.id, title: todo.title } },
+            todo.subtasks.some(step => !step.completed) && "Unfinished subtasks"].filter(Boolean).join(" · ") || undefined },
           title: todo.title,
           subtitle: todo.notes ? todo.notes.split("\n")[0] : undefined,
           meta: state.mode === "upcoming" ? undefined : date && bucket !== "today" && bucket !== "tomorrow" ? formatShortDate(date) : undefined,

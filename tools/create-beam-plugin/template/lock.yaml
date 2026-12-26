@@ -9,8 +9,8 @@ importers:
   .:
     devDependencies:
       '@x21labs/beam-plugin-sdk':
-        specifier: 0.1.24
-        version: 0.1.24
+        specifier: 0.1.26
+        version: 0.1.26
       fflate:
         specifier: ^0.8.4
         version: 0.8.4
@@ -325,8 +325,8 @@ packages:
   '@types/estree@1.0.11':
     resolution: {integrity: sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==}
 
-  '@x21labs/beam-plugin-sdk@0.1.24':
-    resolution: {integrity: sha512-ki7pPqsLxFbViIhRfKXxUjKd2scFceMzBInYFZtHaXjh5Kf7rsa5OABRz15brE97GZoDpPMM6LeNJRp4mt3t/g==}
+  '@x21labs/beam-plugin-sdk@0.1.26':
+    resolution: {integrity: sha512-UxuPXRwt8T+3MT2kUCkwLm4cdytJqgOTPvz/6cCDaSqHaC1th4//CqR4WWnk+CW8NcWvnf8WzFY4M6+KAeH1xA==}
 
   esbuild@0.28.2:
     resolution: {integrity: sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA==}
@@ -584,7 +584,7 @@ snapshots:
 
   '@types/estree@1.0.11': {}
 
-  '@x21labs/beam-plugin-sdk@0.1.24': {}
+  '@x21labs/beam-plugin-sdk@0.1.26': {}
 
   esbuild@0.28.2:
     optionalDependencies:

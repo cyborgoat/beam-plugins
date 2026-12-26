@@ -46,7 +46,7 @@ async function worker(t, tasks = legacy) {
     saved: () => JSON.parse(store.get("todos:v2")),
     mount: async (commandId = "list", preferences = {}, argument = null, mode = "all") => {
       const view = await render({ type: "mount", commandId, preferences, argument, capabilities: [] });
-      return view.kind === "list" && mode === "all" ? event({ type: "control_change", controlId: "mode", value: "all" }) : view;
+      return (view.kind === "list" || view.kind === "calendar") && mode === "all" ? event({ type: "control_change", controlId: "mode", value: "all" }) : view;
     },
     action: (actionId, itemId, confirmed) => event({ type: "action", actionId, itemId, confirmed }),
     field: (fieldId, value) => event({ type: "form_change", fieldId, value }),
@@ -68,9 +68,13 @@ test("agenda uses local dates, reminder fallback and the selected date for new t
   w.store.set("todos:v2", JSON.stringify(data));
   const today = await w.mount("list", {}, null, "default");
   assert.equal(today.controls[0].value, "today");
-  assert.deepEqual(rows(today).map(x => x.id), ["old", "now"]);
+  assert.deepEqual(today.controls[0].options.map(o => o.value), ["today", "upcoming", "all"]);
+  assert.deepEqual(today.sections.map(s => s.title), ["Overdue", "Today", "Backlog"]);
+  assert.deepEqual(rows(today).map(x => x.id), ["old", "now", "none"]);
   const upcoming = await w.event({ type: "control_change", controlId: "mode", value: "upcoming" });
   assert.equal(upcoming.kind, "calendar");
+  assert.equal(upcoming.date, "2026-12-21");
+  assert.ok(!upcoming.events.some(e => e.id === "none"));
   assert.equal(upcoming.events.find(x => x.id === "now").time, "16:00");
   await w.event({ type: "date_change", value: "2026-12-26" });
   assert.equal((await w.action("todo.new")).fields.find(f => f.id === "dueDate").value, "2026-12-26");
@@ -83,9 +87,13 @@ test("widget links open Today, the selected task or a draft due today", async t 
   const list = await w.mount("list", {}, "beam:today", "default");
   assert.equal(list.controls[0].value, "today");
   assert.equal(rows(list)[0].title, "Review");
+  const upcoming = await w.mount("list", {}, "beam:upcoming", "default");
+  assert.equal(upcoming.kind, "calendar");
+  assert.equal(upcoming.date, "2026-12-21");
+  assert.equal(upcoming.events[0].title, "Review");
   const edit = await w.mount("list", {}, "beam:task:task");
   assert.equal(edit.fields[0].value, "Review");
-  const add = await w.mount("add", { default_due: "Tomorrow" }, "beam:today");
+  const add = await w.mount("add", { default_due: "Tomorrow" }, "beam:upcoming");
   assert.equal(add.fields[0].value, "");
   assert.equal(add.fields.find(f => f.id === "dueDate").value, "2026-12-21");
 });
@@ -103,6 +111,7 @@ test("AI creates appear immediately even when the date view would hide them", as
     w.store.set(key, after);
     return w.event({ type: "agent_data_change", changeType, affectedIds });
   }
+  await w.event({ type: "control_change", controlId: "mode", value: "upcoming" });
   const added = await create("Backlog", "");
   assert.equal(added.controls[0].value, "all");
   assert.equal(rows(added)[0].title, "Backlog");
@@ -112,6 +121,9 @@ test("AI creates appear immediately even when the date view would hide them", as
   assert.ok(agenda.batchActions.length);
   assert.equal(agenda.events[0].title, "Scheduled");
   await w.event({ type: "control_change", controlId: "mode", value: "today" });
+  const undated = await create("Remember this", "");
+  assert.equal(undated.controls[0].value, "today");
+  assert.ok(rows(undated).some(row => row.title === "Remember this"));
   await w.event({ type: "search_change", value: "specific" });
   const filtered = await create("Other", "");
   assert.equal(filtered.controls[0].value, "today");
@@ -532,12 +544,12 @@ test("completing from a reminder confirms edited steps and advances the edited s
   assert.equal(next.dueDate, "2096-02-29");
   assert.equal(next.subtasks[0].completed, false);
   assert.deepEqual(w.saved().$beamReminders.map(r => r.at), ["2096-02-28T10:00"]);
-  assert.equal(completed.aiCurrent.id, done.id);
+  assert.equal(completed.fields.find(f => f.id === "title").value, done.title);
   assert.deepEqual(completed.statusBadge, { label: "Completed", icon: "circle-check", color: "green" });
   assert.equal(completed.dirty, false);
   assert.equal(JSON.parse(completed.fields.find(f => f.id === "subtasks").value)[0].completed, true);
   const reopened = await w.action(completed.footerActionIds[0]);
-  assert.equal(reopened.aiCurrent.id, done.id);
+  assert.equal(reopened.statusBadge.label, "Open");
   assert.equal((await w.submit()).kind, "list");
   assert.equal(w.saved().todos.length, 2);
   assert.equal(w.saved().todos.filter(todo => todo.repeat !== "never").length, 1);

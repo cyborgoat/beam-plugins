@@ -1,5 +1,5 @@
 {
-  "about": "Start with overdue and current tasks in Today. Turn on the Today desktop widget in Settings to complete tasks from your desktop. Open the editor to see task status, edit reminders or reopen a task.",
+  "about": "Start in Today with overdue tasks, today’s tasks and your undated Backlog. Plan ahead in Upcoming. Add either desktop widget in Settings to check off tasks as you work. Open the editor to see task status, edit reminders or reopen a task.",
   "examples": [
     { "input": "td new Buy groceries", "preview": { "kind": "task", "text": "Buy groceries" }, "description": "Add subtasks, choose a due date and repeat weekly. Set a reminder before saving." },
     { "input": "td show groceries", "description": "Find tasks that mention groceries." },

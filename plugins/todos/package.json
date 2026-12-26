@@ -1,6 +1,6 @@
 {
-  "name": "@beam/plugin-todo",
-  "version": "0.0.12",
+  "name": "@beam/plugin-todos",
+  "version": "0.0.13",
   "private": true,
   "type": "module",
   "scripts": {

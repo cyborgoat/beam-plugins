@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { tools } from "./src/tools.ts";
+import { tools, mentionItems } from "./src/tools.ts";
 
 const ctx = {
   notes: async (req) => {
@@ -34,4 +34,9 @@ test("notes offer revision-bound changes and disclose content only on read", asy
   assert.equal(trash.change.effect.revision, "r2");
   await assert.rejects(tools.trash_folder.execute({ folder: "" }, ctx));
   await assert.rejects(tools.create_note.execute({ title: "../bad", body: "" }, ctx));
+});
+
+test("mention suggestions distinguish groups without reading note contents", async () => {
+  assert.deepEqual(await mentionItems({query:"Work N"}, ctx), [{id:"a",title:"N",detail:"Work"}]);
+  assert.deepEqual(await mentionItems({query:"",ids:["missing"]}, ctx), []);
 });

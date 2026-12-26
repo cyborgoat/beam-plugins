@@ -1,5 +1,5 @@
 import { deletionReview, taskReview } from "./review.ts";
-import { parseTags, reviewField, toolReview, type ToolDefinition, type ToolField, type ToolReview } from "@x21labs/beam-plugin-sdk";
+import { parseTags, reviewField, toolReview, type MentionItems, type ToolDefinition, type ToolField, type ToolReview } from "@x21labs/beam-plugin-sdk";
 import { createDraft, newId, repeats, type Repeat, type TodoItem } from "./model.ts";
 import { anchor, scheduleErrors, toggleTask } from "./schedule.ts";
 import { STORAGE_KEY, readTodoSnapshot, snapshot } from "./storage.ts";
@@ -88,7 +88,10 @@ function tool(
       }
       if (op === "read") {
         if (!task) throw Error("Task no longer available.");
-        return { data: task };
+        const { id, title, dueDate, priority, tags, completed, repeat, reminder, notes, subtasks } = task;
+        return { data: { id, title, dueDate, priority, tags, completed, repeat, reminder, notes,
+          list: data.lists.find(l => l.id === task.listId)?.name,
+          subtasks: subtasks.map(({ title, completed }) => ({ title, completed })) } };
       }
       if (op === "newList" || op === "renameList") {
         const name = str("name");
@@ -185,12 +188,26 @@ function tool(
   };
 }
 
+export const mentionItems: MentionItems = async ({ query, ids }, ctx) => {
+  const { data } = await readTodoSnapshot(ctx, ctx.preferences.default_list ?? "");
+  const names = new Map(data.lists.map(list => [list.id, list.name]));
+  const terms = query.trim().toLowerCase().split(/\s+/);
+  const items = data.todos.map(task => ({
+    id: task.id, title: task.title,
+    detail: [names.get(task.listId), task.dueDate || task.reminder.slice(0, 10), task.completed && "Completed"].filter(Boolean).join(" · "),
+  }));
+  if (ids) return items.filter(item => ids.includes(item.id));
+  return items.filter(item => terms.every(term => (item.title + " " + item.detail).toLowerCase().includes(term)))
+    .sort((a, b) => Number(b.title.toLowerCase().startsWith(query.toLowerCase())) -
+      Number(a.title.toLowerCase().startsWith(query.toLowerCase()))).slice(0, 40);
+};
+
 export const tools = {
   search_tasks: tool(
     "search",
     "List todos",
     ["find todos", "search todos", "list tasks"],
-    "Show available lists and find tasks by title, tag or filters. Returns up to 30 tasks with IDs.",
+    "Show available lists and find tasks by title, tag or filters. Returns up to 30 matching tasks.",
     { query: text, list, completed: fields.completed, dueDate: text, priority: fields.priority },
     [],
     "search",
@@ -205,7 +222,7 @@ export const tools = {
     { id: text, ...fields },
     ["id"],
   ),
-  delete_task: tool("delete","Delete todo",["remove todo"], "Permanently delete a task by ID. For multiple tasks, submit all independent delete calls together for review.", { id: text }, ["id"], "destructive"),
+  delete_task: tool("delete","Delete todo",["remove todo"], "Permanently delete a task. For multiple tasks, submit all independent delete calls together for review.", { id: text }, ["id"], "destructive"),
   create_list: tool("newList","Add list",["new list"], "Create a named list.", { name: text }, ["name"]),
   rename_list: tool("renameList","Rename list",["edit list"], "Rename an existing list.", { list, name: text }, ["list", "name"]),
   set_default_list: tool("default","Set default list",[], "Change the default list.", { list }, ["list"]),

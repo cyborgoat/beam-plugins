@@ -14,7 +14,7 @@ for (const folder of readdirSync("plugins")) {
     const spec = validateManifest(JSON.parse(read("manifest.json")), folder);
     const showcase = spec.showcase && JSON.parse(read(spec.showcase));
     const files = packageFiles(spec, showcase);
-    const archive = unzipSync(read(spec.id + ".beam-plugin"));
+    const archive = unzipSync(read(folder + ".beam-plugin"));
     assert.deepEqual(Object.keys(archive).sort(), files.sort());
     for (const file of files) assert.deepEqual(Buffer.from(archive[file]), read(file));
 

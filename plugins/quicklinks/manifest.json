@@ -3,7 +3,7 @@
   "id": "quicklinks",
   "name": "Quicklinks",
   "description": "Open websites and search them by name or alias.",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "icon": "link",
   "entry": "dist/index.js",
   "showcase": "showcase.json",

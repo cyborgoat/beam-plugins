@@ -76,3 +76,7 @@ Type `@` in chat and choose **Quick Notes** or a specific action such as **List 
 Connect your Markdown folder in Quick Notes. Enable **Allow agent tool calls** and **Quick Notes** under **Settings → Beam AI → Tools**. Choose **Quick AI** or press ⌘J / Ctrl+J in the launcher or editor. Esc collapses the panel. Each editor tab keeps its own conversation. You can ask the assistant to search, read, create, edit, move, duplicate, tag, pin or trash notes. For example, try “Find my project kickoff note and append a section for open questions.”
 
 The model can receive saved note bodies. If an approved edit overlaps an unsaved change, Quick Notes keeps your draft and flags the conflict. You choose which edits to apply. Folder operations include creating, renaming, moving and sending folders to Trash. Review every affected note before confirming a folder removal. Mixed folders and symbolic links block moves and removals. Reconnect the folder if Beam asks after a plugin update.
+
+### Referencing saved notes
+
+In Quick AI, type `@` and search by title or group to reference a saved note, even when it is outside the current filter. Unsaved edits stay in the editor. Right-click a note in the list to see its available actions.

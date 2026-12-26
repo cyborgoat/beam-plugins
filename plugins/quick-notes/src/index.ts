@@ -1,5 +1,5 @@
 import { detail, folder, fromFile, groupName, invalid, stem, tagValue, type Draft } from "./draft.ts";
-import { tools } from "./tools.ts";
+import { tools, mentionItems } from "./tools.ts";
 import {
   defineCommand, definePlugin, parseTags, readListPreference, saveListPreference, shortcuts,
   type ActionItem, type CommandContext, type DetailView, type FormView,
@@ -395,7 +395,7 @@ const command = defineCommand<State>({
     };
     if (s.draft) {
       const context = !s.conflict && s.original?.id ? {
-        aiCurrent: { id: s.original.id, title: s.original.title }, aiPlaceholder: "Ask about this note…",
+        aiPlaceholder: "Type @ to reference a saved note…",
       } : {};
       if (s.reading) return { ...detail(s.draft), ...context, canGoBack: true, navigationKey: "read", recovery, tab: ctx.presentation === "tab" ? tab : undefined, primaryAction: { id: "back", label: "Keep Editing" } };
       return { ...editor(s, s.draft), ...context, recovery, tab,
@@ -418,7 +418,7 @@ const command = defineCommand<State>({
       };
     }
     if (s.full && s.preview) return {
-      ...s.preview.detail, canGoBack: true, navigationKey: "preview", aiCurrent: { id: s.preview.itemId, title: s.preview.detail.title },
+      ...s.preview.detail, canGoBack: true, navigationKey: "preview",
       primaryAction: edit, actions: [edit, open, reveal],
     };
     const filter = filterFor(data, s.filter);
@@ -458,7 +458,6 @@ const command = defineCommand<State>({
           const tags = item.tags ?? [];
           return {
             id: item.id, title: stem(item.path),
-            aiCurrent: { id: item.id, title: stem(item.path) },
             subtitle: groupName(folder(item.path)) + (item.problem || item.metadataError ? " · Read only" : ""),
             leading: { kind: "icon" as const, icon: pinned ? "star" : "file", color: pinned ? "amber" as const : "muted" as const },
             accessories: tags.length ? [
@@ -611,4 +610,4 @@ const command = defineCommand<State>({
     if (e.actionId === edit.id || e.actionId === "title") start(s, draft, e.actionId);
   },
 });
-definePlugin({ tools, preferredHeight: 820, commands: { list: command, new: command } });
+definePlugin({ tools, mentionItems, preferredHeight: 820, commands: { list: command, new: command } });

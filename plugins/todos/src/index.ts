@@ -1,6 +1,6 @@
 import "./widget.ts";
 import { renderBatch } from "./batch.ts";
-import { tools } from "./tools.ts";
+import { tools, mentionItems } from "./tools.ts";
 import { defineCommand, definePlugin, readListPreference, saveListPreference } from "@x21labs/beam-plugin-sdk";
 import { handleTodoEvent } from "./events.ts";
 import { todayIso, createDraft, editDraft, type TodoState } from "./model.ts";
@@ -17,19 +17,19 @@ const command = defineCommand<TodoState>({
       data.todos.some(t => t.tags.some(tag => saved.filter === "tag:" + tag)) ||
       ["priority:high", "priority:medium", "priority:low"].includes(saved.filter);
     const adding = ctx.commandId === "add";
-    const fromWidget = ctx.argument === "beam:today";
+    const widgetMode = ctx.argument === "beam:today" ? "today" : ctx.argument === "beam:upcoming" ? "upcoming" : null;
     const openId = !adding && ctx.argument?.match(/^beam:(?:reminder|task):(.+)$/)?.[1];
     const task = openId && data.todos.find(t => t.id === openId);
     const draft = adding
-      ? createDraft(ctx.preferences, data.defaultListId, fromWidget ? "" : ctx.argument ?? "")
+      ? createDraft(ctx.preferences, data.defaultListId, widgetMode ? "" : ctx.argument ?? "")
       : task ? editDraft(task) : null;
-    if (adding && fromWidget && draft) draft.dueDate = todayIso();
+    if (adding && widgetMode && draft) draft.dueDate = todayIso();
     return {
       ...data,
-      mode: fromWidget || (!ctx.argument && !adding) ? "today" : "all", calendarDate: todayIso(),
+      mode: widgetMode ?? (!ctx.argument && !adding ? "today" : "all"), calendarDate: todayIso(),
       startedInForm: adding,
-      search: adding || openId || fromWidget ? "" : ctx.argument ?? "",
-      filter: !fromWidget && valid ? saved.filter : "all",
+      search: adding || openId || widgetMode ? "" : ctx.argument ?? "",
+      filter: !widgetMode && valid ? saved.filter : "all",
       showCompleted: saved.defaultCompleted === ctx.preferences.show_completed && typeof saved.showCompleted === "boolean" ? saved.showCompleted : null,
       draft,
     };
@@ -53,7 +53,7 @@ const command = defineCommand<TodoState>({
 });
 
 definePlugin({
-  tools,
+  tools, mentionItems,
   preferredHeight: 820,
   commands: { list: command, add: command },
 });

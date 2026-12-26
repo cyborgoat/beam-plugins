@@ -24,8 +24,12 @@ if (extra.length || !sources.length) {
 const ids = new Set();
 for (const dir of sources) {
   const read = (file) => readFileSync(path.join(dir, file));
-  const manifest = validateManifest(JSON.parse(read("manifest.json")), path.basename(dir));
+  const folder = path.basename(dir);
+  const manifest = validateManifest(JSON.parse(read("manifest.json")), folder);
   const { id, version, entry } = manifest;
+  if (folder !== id && (folder !== manifest.name.toLowerCase() || !/^[a-z][a-z0-9_-]{0,63}$/.test(folder))) {
+    throw new Error("Expected a plugin ID or filename-safe display name for " + folder);
+  }
   if (!semver.valid(version) || version.startsWith("v")) throw new Error(id + " requires a semantic version.");
   if (ids.has(id)) throw new Error("Duplicate plugin ID: " + id);
   ids.add(id);
@@ -65,7 +69,7 @@ for (const dir of sources) {
   // Fixed ZIP timestamps keep a rebuild of the same inputs byte-identical.
   const archive = zipSync(contents, { mtime: new Date(2000, 0, 1) });
   if (archive.length > 32 * 1024 * 1024) throw new Error(id + " exceeds Beam's 32 MiB archive limit.");
-  const output = path.join(dir, id + ".beam-plugin");
+  const output = path.join(dir, folder + ".beam-plugin");
   writeFileSync(output, archive);
   console.log(`Built ${id} ${version} → ${output}`);
 }

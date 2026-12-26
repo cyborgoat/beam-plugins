@@ -235,6 +235,11 @@ export function scheduledDate(todo: TodoItem) {
   return todo.dueDate || todo.reminder.slice(0, 10);
 }
 
+export function inToday(todo: TodoItem, today: string) {
+  const date = scheduledDate(todo);
+  return todo.completed ? date === today : !date || date <= today;
+}
+
 export function bucketForTodo(todo: TodoItem, dates: ReturnType<typeof dateBoundaries>): DateBucket {
   const date = scheduledDate(todo);
   if (todo.completed) return "completed";

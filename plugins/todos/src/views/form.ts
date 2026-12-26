@@ -47,7 +47,7 @@ export function renderFormView(state: TodoState, draft: TodoDraft): FormView {
 
   return {
     kind: "form",
-    ...(saved && { aiCurrent: { id: saved.id, title: saved.title }, aiPlaceholder: "Ask about this task…" }),
+    ...(saved && { aiPlaceholder: "Type @ to reference a saved task…" }),
     layout: "composer",
     dirty,
     notice: draft.conflict ? "This task changed or was removed. Save your edits as a copy or cancel to discard them." : undefined,

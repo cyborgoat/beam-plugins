@@ -1,6 +1,6 @@
 import { parseChecklist, parseTags, type CommandContext, type PluginEvent } from "@x21labs/beam-plugin-sdk";
 import { completionConfirmation, manageListsOption, newListOption } from "./actions.ts";
-import { todayIso, scheduledDate, repeats, type Repeat, createDraft, editDraft, hasTag, isDraftDirty, newId, normalizePriority, showsCompleted, type ListManager, type TodoDraft, type TodoItem, type TodoState } from "./model.ts";
+import { todayIso, inToday, scheduledDate, repeats, type Repeat, createDraft, editDraft, hasTag, isDraftDirty, newId, normalizePriority, showsCompleted, type ListManager, type TodoDraft, type TodoItem, type TodoState } from "./model.ts";
 import { anchor, scheduleErrors, toggleTask } from "./schedule.ts";
 import { handleBatch } from "./batch.ts";
 import { loadTodos, saveTodos } from "./storage.ts";
@@ -22,14 +22,12 @@ async function refreshAfterAgent(state: TodoState, ctx: CommandContext, created?
     }
     return next;
   }
-  // A new undated or future task can be absent from the current day even after a successful refresh.
+  // Only leave an unfiltered date view when a new task would be hidden.
   if (created?.length && !state.draft && !state.manager && !state.search && next.filter === "all" && state.mode !== "all") {
     const today = todayIso();
     if (data.todos.some(todo => {
       if (!created.includes(todo.id) || (todo.completed && !showsCompleted(next, ctx))) return false;
-      const date = scheduledDate(todo);
-      return state.mode === "upcoming" ? !date || date < state.calendarDate :
-        !date || date > today || (todo.completed && date !== today);
+      return state.mode === "upcoming" ? scheduledDate(todo) < state.calendarDate : !inToday(todo, today);
     })) next.mode = "all";
   }
 

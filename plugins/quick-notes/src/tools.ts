@@ -1,6 +1,7 @@
+import { folder as parentFolder, stem, groupName } from "./draft.ts";
 import {
   parseTags, reviewField, toolReview, type MarkdownDocument, type NoteResults,
-  type ReviewSection, type ToolDefinition, type ToolField, type ToolReview,
+  type ReviewSection, type MentionItems, type ToolDefinition, type ToolField, type ToolReview,
 } from "@x21labs/beam-plugin-sdk";
 
 const text = { type: "string" } as const;
@@ -155,12 +156,24 @@ function tool(
   };
 }
 
+export const mentionItems: MentionItems = async ({ query, ids }, ctx) => {
+  const book = await ctx.notes<NoteResults | null>({ kind: "search", query: "", refresh: !!ids });
+  const terms = query.trim().toLowerCase().split(/\s+/);
+  const notes = (book?.items ?? []).filter(item => !item.problem &&
+    (ids ? ids.includes(item.id) : terms.every(term => item.path.toLowerCase().includes(term))));
+  if (!ids) notes.sort((a, b) => Number(stem(b.path).toLowerCase().startsWith(query.toLowerCase())) -
+    Number(stem(a.path).toLowerCase().startsWith(query.toLowerCase())));
+  return notes.slice(0, ids?.length ?? 40).map(({ id, path }) => ({
+    id, title: stem(path), detail: groupName(parentFolder(path)),
+  }));
+};
+
 export const tools = {
   search_notes: tool(
     "search",
     "List notes",
     ["find notes", "search notes"],
-    "Search Markdown, titles or #tags. Returns folders and recent matching note IDs.",
+    "Search Markdown, titles or #tags. Returns folders and recent matching notes.",
     { query: text },
     [],
     "search",

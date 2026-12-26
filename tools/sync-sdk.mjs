@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import semver from "semver";
 
 process.chdir(join(import.meta.dirname, ".."));
@@ -21,7 +21,7 @@ if (extra.length || !target || semver.valid(target) !== target || semver.prerele
 }
 const pin = sdk + "@" + target;
 const files = new Map();
-const archive = (root, dir) => readFileSync(join(root, dir, json(join(dir, "manifest.json")).id + ".beam-plugin"));
+const archive = (root, dir) => readFileSync(join(root, dir, basename(dir) + ".beam-plugin"));
 const changed = new Set();
 const temp = mkdtempSync(join(tmpdir(), "beam-sdk-"));
 try {

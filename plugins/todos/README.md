@@ -1,10 +1,12 @@
 # Todos
 
-Open **Today** to see overdue tasks followed by today's tasks. **Upcoming** groups tasks from the selected day onward. Select a date before adding a task to use it as the due date. The Today button on the calendar returns to the current date.
+Todos opens in **Today**. Overdue tasks come first, followed by today’s tasks and a **Backlog** group for open tasks without a date. Backlog tasks keep their dates unset and also appear in **All Tasks**.
+
+In **Upcoming**, the calendar stays in place while you scroll tasks from the selected day onward. Select a date before adding a task to use it as the due date. Choose **Today** beside the month arrows to return to the current date.
 
 A blue dot marks each day with tasks. The shade changes at 3 and 6 tasks. Hover over a date or move to it with the arrow keys to see the exact count.
 
-A due date takes precedence over a reminder. A task with only a reminder appears on its reminder day. Choose **All Tasks** to see undated tasks too. Launcher searches open All Tasks. Use the upper-right filter to narrow any view by list, priority or tag.
+A due date takes precedence over a reminder. A task with only a reminder appears on its reminder day. Launcher searches open All Tasks. Use the upper-right filter to narrow any view by list, priority or tag.
 
 In **Settings**, set the default priority and due date for new tasks. Choose how to order tasks within each date group by due date, title or newest first. Existing deadlines stay unchanged.
 
@@ -23,11 +25,20 @@ The panel fits its content up to 820 px or the available screen height, then scr
 
 Use **Settings → Plugins → Todos → Commands** to change the main alias or edit the comma-separated subcommands. To create a task, include `new` before the title. Unrecognized text after `td` never becomes a task title.
 
-## Today on your desktop
+## Desktop widgets
 
-Open **Settings → Widgets**, expand **Todos** and switch on **Today**. Expand **Today** to choose a size or reset the position. Pin the widget to keep it above apps, or hide it with the minus button. Search for **Toggle Today Widget** or **Toggle Always on Top**, or open **Actions** in Todos or on its launcher results. Hiding remembers your position, size and pin.
+Open **Settings → Widgets**, expand **Todos** and enable either or both widgets. Each shows open tasks across all lists.
 
-In Beam 0.1.22, the widget is under **Settings → Plugins → Todos → Settings → Desktop Widgets**. Small shows three open tasks and Medium shows five. Overdue tasks come first, followed by tasks due today, across all lists. Tasks with only a reminder use the reminder date. Choose **Add task** to start a task due today or **View all** to open Today. Click a title to edit, or the circle to complete. Tasks with unfinished subtasks ask for confirmation. Recurring tasks advance just as they do in the launcher.
+- **Today** shows overdue tasks first, followed by today's tasks and tasks without a date.
+- **Upcoming** starts today and shows scheduled tasks in date order.
+
+Choose **Add task** to start a task due today or **View all** to open the corresponding tab. Scroll for more tasks. Click a title to edit or the circle to complete. Tasks with unfinished subtasks ask for confirmation. Recurring tasks advance as they do in the launcher. Changes appear in both widgets.
+
+In Beam 0.1.26 or later, turn on **Today** and **Upcoming** from the switches under **Actions → Widgets**. They connect automatically when there’s room. Click the broken chain to connect to the nearest available widget, or drag one beside the other and release when both glow. Drag either header to move both. Click the linked chain to detach one widget, or hold Option on Mac or Alt on Windows as you start dragging.
+
+Collapse a widget to keep its **T** or **U** on your desktop. Click the letter to expand. The pin keeps a widget above other apps. Right-click a card or letter to change its size or choose **Hide Widget**. Each widget keeps its own size when connected. Hiding keeps its place in the group. Choose **Edit Widgets…** to open Settings.
+
+Expand either widget in Settings to change its size or reset its position. In Beam 0.1.22, look under **Settings → Plugins → Todos → Settings → Desktop Widgets**.
 
 ## Manage lists
 
@@ -100,7 +111,7 @@ Check the list, due date and priority in each proposal. Expand it to see reminde
 
 Type `@` in chat and choose **Todos** for a general request or **List todos**, **Add todo** or **Update todo** for a specific step. For example, select **Add todo** and type “Review the launch checklist on Friday.” Beam still shows you the proposed change before saving.
 
-Enable **Allow agent tool calls** and **Todos** under **Settings → Beam AI → Tools**. Choose **Quick AI** or press ⌘J / Ctrl+J in Todos. Esc collapses the panel and keeps your chat available in this session. Try “Create a Launch list and add two tasks for Friday, draft release notes and test the installer.”
+Enable **Allow agent tool calls** and **Todos** under **Settings → Beam AI → Tools**. Choose **Quick AI** or press ⌘J / Ctrl+J in Todos. Esc collapses the panel and keeps your chat available in this session. Type `@` to find any saved task by title or list, including completed tasks. Right-click a task in the list or calendar to see its actions. Try “Create a Launch list and add two tasks for Friday, draft release notes and test the installer.”
 
 Try “Create a weekly Friday task with a Thursday reminder at 9 AM and subtasks for drafting and reviewing.” Review the proposed schedule and checklist before applying it. Undoing a supported change also restores the previous schedule.
 

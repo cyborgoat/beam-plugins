@@ -31,7 +31,7 @@ Follow the [developer guide](https://github.com/x21labs/beam/blob/main/docs/plug
 
 ## Finding a plugin
 
-After installing [Todos](plugins/todo), search for `todo` or `todos` to open **Todos** with Enter. **Add Todo** appears with **Todos** on the right. Search for `List Todo Items` to find the main command by its full title. Shortcuts such as `td new Buy milk` still go straight to a command.
+After installing [Todos](plugins/todos), search for `todo` or `todos` to open **Todos** with Enter. **Add Todo** appears with **Todos** on the right. Search for `List Todo Items` to find the main command by its full title. Shortcuts such as `td new Buy milk` still go straight to a command.
 
 Set `primaryCommand` in the plugin manifest to the command ID that opens the plugin. Beam uses the only command by default. For a plugin with several commands, omitting the field keeps each result under its own command title. Use `alternateNames` for additional exact names such as `["Todo"]`. See the [manifest guide](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#manifestjson).
 
@@ -41,9 +41,9 @@ Todos, Quick Notes and Snippets remember the last filter you chose. Change the s
 
 ## Beam AI integrations
 
-[Todos](plugins/todo) and [Quick Notes](plugins/quick-notes) work independently and offer optional tools for [Beam AI](https://beam.x21labs.com/docs/ai-chat). In **Settings → Beam AI → Tools**, enable **Allow agent tool calls** and select the integrations you want to use.
+[Todos](plugins/todos) and [Quick Notes](plugins/quick-notes) work independently and offer optional tools for [Beam AI](https://beam.x21labs.com/docs/ai-chat). In **Settings → Beam AI → Tools**, enable **Allow agent tool calls** and select the integrations you want to use.
 
-Press **⌘J** on macOS or **Ctrl+J** on Windows inside either plugin. Choose `@current` to share a saved item’s ID and title when you send. Expand proposed changes and skip individual edits before applying the rest. You can undo the latest supported changes while the chat session stays open.
+Press **⌘J** on macOS or **Ctrl+J** on Windows inside either plugin. Type `@` and choose a saved item by title, including items outside the current filter. Suggestions stay local. You can also mention integrations and actions. Expand proposed changes and skip individual edits before applying the rest. You can undo the latest supported changes while the chat session stays open.
 
 ## Try the examples
 
@@ -94,8 +94,8 @@ For a larger working example, open a screenshot or follow the source links below
 
 | Browse items | Collect input | Show a result |
 | --- | --- | --- |
-| ![Tasks grouped by date in a list](plugins/todo/previews/list.webp) | ![Form with title, notes and due date](plugins/todo/previews/add.webp) | ![Markdown note and metadata](plugins/quick-notes/previews/preview.webp) |
-| [ListView](plugins/todo/src/views/list.ts) groups rows and exposes actions. | [FormView](plugins/todo/src/views/form.ts) validates fields and submits changes. | [DetailView](plugins/quick-notes/src/index.ts) displays Markdown and metadata. |
+| ![Tasks grouped by date in a list](plugins/todos/previews/list.webp) | ![Form with title, notes and due date](plugins/todos/previews/add.webp) | ![Markdown note and metadata](plugins/quick-notes/previews/preview.webp) |
+| [ListView](plugins/todos/src/views/list.ts) groups rows and exposes actions. | [FormView](plugins/todos/src/views/form.ts) validates fields and submits changes. | [DetailView](plugins/quick-notes/src/index.ts) displays Markdown and metadata. |
 
 ### Quick Notes editor
 
@@ -114,26 +114,26 @@ For a larger working example, open a screenshot or follow the source links below
 
 Install [Beam](https://github.com/x21labs/beam/releases/latest) to run the plugins you build.
 
-| [![Color Picker](plugins/color-picker/icon.webp)](plugins/color-picker) | [![Passwords](plugins/passwords/icon.webp)](plugins/passwords) | [![Quick Notes](plugins/quick-notes/icon.webp)](plugins/quick-notes) | [![Snippets](plugins/snippets/icon.webp)](plugins/snippets) | [![Todos](plugins/todo/icon.webp)](plugins/todo) | [![Units](plugins/unit-converter/icon.webp)](plugins/unit-converter) |
+| [![Color Picker](plugins/color-picker/icon.webp)](plugins/color-picker) | [![Passwords](plugins/passwords/icon.webp)](plugins/passwords) | [![Quick Notes](plugins/quick-notes/icon.webp)](plugins/quick-notes) | [![Snippets](plugins/snippets/icon.webp)](plugins/snippets) | [![Todos](plugins/todos/icon.webp)](plugins/todos) | [![Units](plugins/unit-converter/icon.webp)](plugins/unit-converter) |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| [Color Picker](plugins/color-picker) | [Passwords](plugins/passwords) | [Quick Notes](plugins/quick-notes) | [Snippets](plugins/snippets) | [Todos](plugins/todo) | [Units](plugins/unit-converter) |
+| [Color Picker](plugins/color-picker) | [Passwords](plugins/passwords) | [Quick Notes](plugins/quick-notes) | [Snippets](plugins/snippets) | [Todos](plugins/todos) | [Units](plugins/unit-converter) |
 
 ```sh
 git clone https://github.com/x21labs/beam-plugins.git
 cd beam-plugins
 pnpm install --frozen-lockfile
-pnpm build todo
+pnpm build todos
 ```
 
 1. Open the installed Beam app and choose **Settings → Plugins → Install from File…**.
-2. Select **`plugins/todo/todo.beam-plugin`** to install it after validation.
-3. Search for **List Todo Items** to try it. Type `td` to see the [Todos shortcuts](plugins/todo/README.md#launcher-commands). After editing the source, rebuild and reinstall the file. You can reuse the same version during local development.
+2. Select **`plugins/todos/todos.beam-plugin`** to install it after validation.
+3. Search for **List Todo Items** to try it. Type `td` to see the [Todos shortcuts](plugins/todos/README.md#launcher-commands). After editing the source, rebuild and reinstall the file. You can reuse the same version during local development.
 
 The build validates the manifest, checks TypeScript, and bundles the worker and SDK into `dist/index.js`. Share the generated `.beam-plugin` file. It contains the manifest, compiled worker, and any declared showcase and previews. Users can install it without Node.js, a development server, or a Beam source checkout.
 
 | Command from the repository root | Result |
 | --- | --- |
-| `pnpm build <folder>` | Build one plugin into `plugins/<folder>/<id>.beam-plugin` |
+| `pnpm build <folder>` | Build one plugin into `plugins/<folder>/<folder>.beam-plugin` |
 | `pnpm build` | Build every catalog plugin |
 | `pnpm typecheck` | Check types across the catalog |
 | `pnpm test` | Run the plugin unit tests |
@@ -146,16 +146,16 @@ Active plugin prefixes, command aliases and enabled Quicklinks share a case-inse
 
 For actions, set `keybinding` explicitly using SDK `shortcuts` or a custom binding. The `shortcut` array only displays a hint. Enter runs the primary action.
 
-Use [grouped aliases](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#grouped-aliases) to list related commands under one prefix. See the [Todos manifest](plugins/todo/manifest.json) for an example.
+Use [grouped aliases](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#grouped-aliases) to list related commands under one prefix. See the [Todos manifest](plugins/todos/manifest.json) for an example.
 
 ## Submit a plugin
 
 You can share a `.beam-plugin` file directly. For a public catalog listing, submit a pull request to [x21labs/beam-plugins](https://github.com/x21labs/beam-plugins).
 
 1. Fork this repository, clone your fork and create a branch. Run `pnpm install --frozen-lockfile` at its root.
-2. Create `plugins/<id>/`. Copy your standalone project's `manifest.json`, `src/`, and README there. Include any declared `showcase.json` and `previews/`. Document a sample query, shortcuts, permissions, and what data the plugin stores.
-3. Use the catalog [package.json](plugins/todo/package.json) and [tsconfig.json](plugins/todo/tsconfig.json) as templates. Give the package a unique name and match its version to the manifest. Keep the shared build script. The workspace supplies the SDK and packager, so leave the standalone build configuration, lockfile and generated files out of the plugin folder.
-4. Run `pnpm install` at the root to update the workspace lockfile. Run `pnpm build <id>` and `pnpm test`. Install the new archive in Beam and try the documented query, empty input and any actions that change data.
+2. Create `plugins/<id>/`. A folder may also match the lowercase plugin display name if it uses only letters, digits, underscores and hyphens. Keep the manifest ID stable across renames. Copy your standalone project's `manifest.json`, `src/`, and README there. Include any declared `showcase.json` and `previews/`. Document a sample query, shortcuts, permissions, and what data the plugin stores.
+3. Use the catalog [package.json](plugins/todos/package.json) and [tsconfig.json](plugins/todos/tsconfig.json) as templates. Give the package a unique name and match its version to the manifest. Keep the shared build script. The workspace supplies the SDK and packager, so leave the standalone build configuration, lockfile and generated files out of the plugin folder.
+4. Run `pnpm install` at the root to update the workspace lockfile. Run `pnpm build <folder>` and `pnpm test`. Install the new archive in Beam and try the documented query, empty input and any actions that change data.
 5. Commit the plugin folder and updated root lockfile. Push to your fork and open a pull request against `x21labs/beam-plugins:main`. Include the test steps and a screenshot of the result. For updates, keep the existing ID and bump the manifest version.
 
 The [publishing guide](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#publishing-previews-and-configuring-a-registry) covers optional catalog screenshots. The website updates after the pull request merges.

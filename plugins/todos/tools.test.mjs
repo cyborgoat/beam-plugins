@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { tools } from "./src/tools.ts";
+import { tools, mentionItems } from "./src/tools.ts";
 import { checkArguments } from "@x21labs/beam-plugin-sdk";
 
 test("search reads legacy tasks without saving or exposing notes", async () => {
@@ -87,4 +87,14 @@ test("reviewed completion proposes one atomic change including the next occurren
   assert.equal(after.$beamReminders[0].at, "2096-02-28T15:00");
   assert.equal(after.$beamReminders[0].id, after.todos[0].id);
   assert.equal(JSON.parse(saved).todos[0].completed, false);
+});
+
+test("mention lookup includes completed tasks and verifies identities outside search results", async () => {
+  const items = Array.from({length: 45}, (_, i) => ({
+    id: "item-" + i, title: "Report " + i, completed: true, list: "Work", notes: "private",
+  }));
+  const ctx = { preferences: {}, get: async key => key === "todos:v1" ? JSON.stringify(items) : null };
+  const matches = await mentionItems({query:"Work 44"}, ctx);
+  assert.deepEqual(matches, [{id:"item-44",title:"Report 44",detail:"Work · Completed"}]);
+  assert.deepEqual(await mentionItems({query:"",ids:["item-44"]}, ctx), matches);
 });
