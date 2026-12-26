@@ -72,6 +72,9 @@ test("reviewed completion proposes one atomic change including the next occurren
   saved = change.effect.after;
   const { change: proposal } = await tools.update_task.execute({ id: data.id, completed: true }, ctx);
   assert.match(proposal.detail, /unfinished subtask/);
+  assert.deepEqual(proposal.review.sections.find(s => s.title === "Subtasks"), {
+    kind: "text", title: "Subtasks", previous: "☑ Pack\n☐ Send", value: "☑ Pack\n☑ Send",
+  });
   const due = new Intl.DateTimeFormat(undefined, {
     weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
   }).format(new Date("2096-02-29T12:00Z"));

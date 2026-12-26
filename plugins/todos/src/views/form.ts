@@ -32,8 +32,8 @@ export function formActions(submitLabel: string, dirty: boolean): ActionItem[] {
 export function renderFormView(state: TodoState, draft: TodoDraft): FormView {
   const saved = !draft.conflict && state.todos.find(item => item.id === draft.editingId);
   const isEditing = draft.editingId !== null;
-  const submitLabel = draft.conflict ? "Save a Copy" : isEditing ? "Save Changes" : "Add Todo";
   const dirty = isDraftDirty(state, draft);
+  const submitLabel = draft.conflict ? "Save a Copy" : !isEditing ? "Add Todo" : dirty ? "Save Changes" : "Done";
   const actions = formActions(submitLabel, dirty);
   if (saved) {
     actions.push({

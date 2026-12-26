@@ -16,6 +16,12 @@ Connect a **Notes folder** in Settings → Plugins → Quick Notes → Settings,
 
 Change the prefix or edit the comma-separated subcommands in **Settings → Plugins → Quick Notes → Commands**.
 
+## Recent Notes widget
+
+Open **Settings → Widgets** and turn on **Recent Notes** in the **Quick Notes** card. Connect a Markdown folder first. Pinned notes appear first with a star, followed by other notes in order of most recent edit. Scroll for older notes.
+
+Click a title to open that exact note for editing, even if your usual action is **Preview Note**. Choose **New Note** to start writing or **View All** to browse the unfiltered notebook. Anyone who can see your desktop can see the titles and edit dates. Note bodies and recovery copies stay out of the widget.
+
 ## Find a note
 
 The launcher panel grows with your notes up to 820 px or the available screen height. Drag the footer grip to resize it or double-click the grip to restore automatic sizing.
@@ -32,7 +38,7 @@ In **New Note**, press Enter in the title to focus the body. The title becomes t
 - **Tags** can contain spaces. Type a tag and press Enter or comma, or pick a suggestion. Select the × to remove a tag. Capitalization differences do not create duplicates. Beam stores tags in YAML front matter, for example `tags: ["release","team"]`. The editor, preview and **Copy Markdown** show the body without front matter.
 - **New Note** inherits the active group or tag filter. **Duplicate** carries over the group, tags and body. Choose **Rename** to focus the title. To move a note or change its tags, open **Edit Note** and use **Group** or **Tags**. You can also create a group from **All Notes → New Group…**.
 
-Use **Preview** to read a draft, then **Keep Editing** to return. Save explicitly with ⌘S or Ctrl+S. Moving or renaming changes the real file path. Beam refuses to overwrite another file. If another editor changes a clean note, Beam refreshes it when notified. For a changed draft, reload the disk version or save a copy under a new name.
+Use **Preview** to read a draft, then **Keep Editing** to return. Save explicitly with ⌘S or Ctrl+S. Moving or renaming changes the real file path. Beam refuses to overwrite another file. When another editor or Beam AI changes the file, Quick Notes keeps your unsaved edits and refreshes the other fields. If both versions changed the same field differently, reload the disk version or save a copy under a new name. Matching edits count as saved, including in a detached tab.
 
 ## Write in a separate window
 

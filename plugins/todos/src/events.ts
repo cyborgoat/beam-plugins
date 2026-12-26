@@ -1,6 +1,6 @@
 import { parseChecklist, parseTags, type CommandContext, type PluginEvent } from "@x21labs/beam-plugin-sdk";
 import { completionConfirmation, manageListsOption, newListOption } from "./actions.ts";
-import { todayIso, inToday, scheduledDate, repeats, type Repeat, createDraft, editDraft, hasTag, isDraftDirty, newId, normalizePriority, showsCompleted, type ListManager, type TodoDraft, type TodoItem, type TodoState } from "./model.ts";
+import { todayIso, inToday, scheduledDate, repeats, type Repeat, createDraft, editDraft, hasTag, isDraftDirty, mergeTaskDraft, newId, normalizePriority, showsCompleted, type ListManager, type TodoDraft, type TodoItem, type TodoState } from "./model.ts";
 import { anchor, scheduleErrors, toggleTask } from "./schedule.ts";
 import { handleBatch } from "./batch.ts";
 import { loadTodos, saveTodos } from "./storage.ts";
@@ -15,11 +15,16 @@ async function refreshAfterAgent(state: TodoState, ctx: CommandContext, created?
   }
 
   if (state.batch) {
-    const targets = new Set(state.batch.ids);
-    const selected = (tasks: TodoItem[]) => tasks.filter(task => targets.has(task.id));
-    if (JSON.stringify(selected(data.todos)) !== JSON.stringify(selected(state.todos))) {
-      next.batch = { ...state.batch, conflict: true };
-    }
+    const batch = state.batch;
+    const before = new Map(state.todos.map(task => [task.id, task]));
+    const after = new Map(data.todos.map(task => [task.id, task]));
+    const key = batch.field === "list" ? "listId" : batch.field === "date" ? "dueDate" :
+      batch.field === "addTags" || batch.field === "removeTags" ? "tags" : batch.field;
+    if (batch.ids.some(id => {
+      const a = before.get(id), b = after.get(id);
+      return !a || !b || JSON.stringify(a[key]) !== JSON.stringify(b[key]) ||
+        (key === "reminder" && b.completed);
+    })) next.batch = { ...batch, conflict: true };
     return next;
   }
   // Only leave an unfiltered date view when a new task would be hidden.
@@ -39,7 +44,7 @@ async function refreshAfterAgent(state: TodoState, ctx: CommandContext, created?
     if (old?.name !== current?.name) {
       next.manager = {
         ...manager,
-        draft: rename.name === old?.name
+        draft: rename.name === old?.name || rename.name === current?.name
           ? current && { ...current }
           : { name: rename.name, error: "List changed. Create a new list or cancel." },
       };
@@ -48,15 +53,14 @@ async function refreshAfterAgent(state: TodoState, ctx: CommandContext, created?
   const draft = state.draft;
   if (!draft) return next;
   if (draft.editingId) {
-    const old = state.todos.find(todo => todo.id === draft.editingId);
     const current = data.todos.find(todo => todo.id === draft.editingId);
-    if (!current || JSON.stringify(old) !== JSON.stringify(current)) {
-      if (!isDraftDirty(state, draft)) {
-        next.initialDraft = null;
-        next.draft = current ? editDraft(current) : null;
-        return next;
-      }
-      next.draft = { ...draft, editingId: null, conflict: true };
+    if (!current) {
+      next.draft = isDraftDirty(state, draft) ? { ...draft, editingId: null, conflict: true } : null;
+      next.initialDraft = null;
+    } else if (state.initialDraft) {
+      Object.assign(next, mergeTaskDraft(state.initialDraft, draft, current));
+    } else {
+      next.draft = editDraft(current);
     }
   }
   if (next.draft && !hasList(next.draft.listId)) {
@@ -132,6 +136,7 @@ async function saveToggle(ctx: CommandContext, state: TodoState, todo: TodoItem,
 async function submitDraft(ctx: CommandContext, state: TodoState, toggle = false, confirmed?: boolean): Promise<TodoState> {
   const { draft } = state;
   if (!draft) return state;
+  if (!toggle && draft.editingId && !isDraftDirty(state, draft)) return closeScreen(ctx, state);
   const errors = scheduleErrors(draft);
   const title = draft.title.trim();
   if (!title) errors.title = "Enter a task title.";

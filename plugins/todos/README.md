@@ -27,7 +27,7 @@ Use **Settings → Plugins → Todos → Commands** to change the main alias or 
 
 ## Desktop widgets
 
-Open **Settings → Widgets**, expand **Todos** and enable either or both widgets. Each shows open tasks across all lists.
+In **Settings → Widgets**, find the **Todos** card and enable either or both widgets. Each shows open tasks across all lists.
 
 - **Today** shows overdue tasks first, followed by today's tasks and tasks without a date.
 - **Upcoming** starts today and shows scheduled tasks in date order.
@@ -36,9 +36,9 @@ Choose **Add task** to start a task due today or **View all** to open the corres
 
 In Beam 0.1.26 or later, turn on **Today** and **Upcoming** from the switches under **Actions → Widgets**. They connect automatically when there’s room. Click the broken chain to connect to the nearest available widget, or drag one beside the other and release when both glow. Drag either header to move both. Click the linked chain to detach one widget, or hold Option on Mac or Alt on Windows as you start dragging.
 
-Collapse a widget to keep its **T** or **U** on your desktop. Click the letter to expand. The pin keeps a widget above other apps. Right-click a card or letter to change its size or choose **Hide Widget**. Each widget keeps its own size when connected. Hiding keeps its place in the group. Choose **Edit Widgets…** to open Settings.
+Collapse a widget to a slim bar showing the Todos icon, name and widget title. Click the bar to expand. The pin keeps a widget above other apps. Right-click a card or bar to change its size or choose **Hide Widget**. Each widget keeps its own size when connected. Hiding keeps its place in the group. Choose **Edit Widgets…** to open Settings.
 
-Expand either widget in Settings to change its size or reset its position. In Beam 0.1.22, look under **Settings → Plugins → Todos → Settings → Desktop Widgets**.
+Use the **…** menu for either widget in Settings to change its size or reset its position. In Beam 0.1.22, look under **Settings → Plugins → Todos → Settings → Desktop Widgets**.
 
 ## Manage lists
 
@@ -115,4 +115,4 @@ Enable **Allow agent tool calls** and **Todos** under **Settings → Beam AI →
 
 Try “Create a weekly Friday task with a Thursday reminder at 9 AM and subtasks for drafting and reviewing.” Review the proposed schedule and checklist before applying it. Undoing a supported change also restores the previous schedule.
 
-Search, read, create, edit, move, complete, reopen or delete tasks. You can also create, rename and delete lists or change the default. The model can receive saved task details, including private notes. If an approved edit changes a task you’re editing, use **Save a Copy** to keep your draft. Expand proposed edits to review them and uncheck any you want to skip. Multiple task deletions proposed together have their own review. Uncheck any tasks you want to keep. Approved changes appear immediately. If a new task falls outside Today or Upcoming, the unfiltered view switches to All Tasks. Active searches and filters stay in place. Removing a list moves its tasks to the default list. Set a different default before deleting the current one.
+Search, read, create, edit, move, complete, reopen or delete tasks. You can also create, rename and delete lists or change the default. The model can receive saved task details, including private notes. An approved change is already saved. A clean task shows **Done**. Use **Done** or Back to return to the list without writing again. If you’re editing a different field, your draft stays open and **Save Changes** saves your edits. If you and Beam AI change the same field differently or the task is deleted, use **Save a Copy** to keep your draft. Expand proposed edits to review them and uncheck any you want to skip. Multiple task deletions proposed together have their own review. Uncheck any tasks you want to keep. Approved changes appear immediately. If a new task falls outside Today or Upcoming, the unfiltered view switches to All Tasks. Active searches and filters stay in place. Removing a list moves its tasks to the default list. Set a different default before deleting the current one.

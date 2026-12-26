@@ -7,7 +7,7 @@ const day = new Intl.DateTimeFormat(undefined, {
 });
 const clock = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit", timeZone: "UTC" });
 const date = (value: string) => value ? day.format(new Date(value + "T12:00Z")) : "No date";
-const time = (value: string) => value ? date(value.slice(0, 10)) + " · " + clock.format(new Date(value + "Z")) : "None";
+const time = (value: string) => value ? date(value.slice(0, 10)) + " · " + clock.format(new Date(value + "Z")) : "";
 const repeat = (value: string) => value[0].toUpperCase() + value.slice(1);
 const status = (item: TodoItem) => item.completed ? "Completed" : "Open";
 
@@ -20,7 +20,8 @@ export function taskReview(
   const fields = [
     ...(previous ? [reviewField("Title", item.title, previous.title)] : []),
     reviewField("List", list(item), previous && list(previous)),
-    reviewField("Due date", date(item.dueDate), previous && date(previous.dueDate)),
+    reviewField("Due date", previous && !item.dueDate ? "" : date(item.dueDate),
+      previous && previous.dueDate && date(previous.dueDate)),
   ];
   if (item.reminder || previous?.reminder)
     fields.push(reviewField("Reminder", time(item.reminder), previous && time(previous.reminder)));
@@ -39,13 +40,13 @@ export function taskReview(
   const before = previous?.subtasks ?? [];
   const changed = before.length !== item.subtasks.length || before.some((step, i) =>
     step.title !== item.subtasks[i].title || step.completed !== item.subtasks[i].completed);
-  if (changed) {
-    const checklist = (title: string, steps: TodoItem["subtasks"]): ReviewSection => ({
-      kind: "list", title, items: steps.map(step => ({ label: step.title, checked: step.completed })),
-    });
-    if (before.length) sections.push(checklist("Previous subtasks", before));
-    if (item.subtasks.length) sections.push(checklist(before.length ? "Proposed subtasks" : "Subtasks", item.subtasks));
-    else sections.push({ kind: "text", title: "Proposed subtasks", value: "None" });
+  if (changed && previous) {
+    const checklist = (steps: TodoItem["subtasks"]) =>
+      steps.map(step => (step.completed ? "☑ " : "☐ ") + step.title).join("\n");
+    sections.push({ kind: "text", title: "Subtasks", previous: checklist(before), value: checklist(item.subtasks) });
+  } else if (item.subtasks.length && !previous) {
+    sections.push({ kind: "list", title: "Subtasks",
+      items: item.subtasks.map(step => ({ label: step.title, checked: step.completed })) });
   }
   const warnings: string[] = [];
   if (remaining) warnings.push("Also completes " + remaining + " unfinished subtask" + (remaining === 1 ? "." : "s."));

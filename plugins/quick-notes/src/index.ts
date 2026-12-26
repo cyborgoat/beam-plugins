@@ -1,4 +1,5 @@
-import { detail, folder, fromFile, groupName, invalid, stem, tagValue, type Draft } from "./draft.ts";
+import { allNotes, openNote } from "./widget.ts";
+import { detail, edited as hasEdits, mergeNote, folder, fromFile, groupName, invalid, stem, tagValue, type Draft } from "./draft.ts";
 import { tools, mentionItems } from "./tools.ts";
 import {
   defineCommand, definePlugin, parseTags, readListPreference, saveListPreference, shortcuts,
@@ -46,7 +47,7 @@ const reload = {
 const duplicate = { id: "duplicate", label: "Save a Copy", keybinding: shortcuts.duplicate };
 const selectedFolder = (s: State) => s.filter.startsWith("group:") ? s.filter.slice(6) : "";
 const find = (s: State, id?: string) => s.data?.items.find(item => item.id === id);
-const dirty = (s: State) => JSON.stringify(s.draft) !== JSON.stringify(s.original);
+const dirty = (s: State) => hasEdits(s.draft, s.original);
 function start(s: State, draft?: Draft, focus?: string) {
   s.draftKey = draft ? "draft:" + s.data!.notebook + ":" + crypto.randomUUID() : undefined;
   s.editedAt = Date.now();
@@ -130,10 +131,11 @@ async function changed(s: State, ctx: CommandContext, documents?: DocumentChange
     s.selected = documents[s.selected] ?? undefined;
   }
   if (!d) { await load(s, ctx); return; }
-  if ((documents || ctx.presentation === "tab") && !await load(s, ctx, !!documents)) return;
+  if (!await load(s, ctx, !!documents)) return;
   if (!d.id) return;
   const nextId = documents?.[d.id];
-  if (nextId === null && !dirty(s)) {
+  if (nextId === null && dirty(s)) { s.conflict = true; return; }
+  if (nextId === null) {
     if (ctx.presentation === "tab" || ctx.commandId === "new") {
       add(s, "");
       s.error = "The previous note was moved to Trash.";
@@ -146,22 +148,22 @@ async function changed(s: State, ctx: CommandContext, documents?: DocumentChange
   try {
     const id = nextId ?? d.id;
     const doc = await ctx.notes.readDocument(id);
-    if (id === d.id && doc.revision === d.revision) {
-      s.conflict = false;
-      return;
-    }
-    if (!dirty(s)) {
-      // A move can change the path-based ID and take the note out of the active search.
-      const item = find(s, id) ?? (await ctx.notes.search("", false))?.items.find(note => note.id === id);
-      if (!item) { s.conflict = true; return; }
-      s.original = s.draft = fromFile(item, doc);
-      s.conflict = false;
-      return;
+    if (id === d.id && doc.revision === d.revision && !s.conflict && !dirty(s)) return;
+    // A move may take the note out of the current search.
+    const item = find(s, id) ?? (await ctx.notes.search("", false))?.items.find(note => note.id === id);
+    if (!item || !s.original) { s.conflict = true; return; }
+    const hadEdits = dirty(s);
+    const changedOnDisk = id !== d.id || doc.revision !== d.revision;
+    Object.assign(s, mergeNote(s.original, d, fromFile(item, doc)));
+    // A failed save can re-read the very same file. Keep its error visible.
+    if (changedOnDisk) s.error = undefined;
+    if (hadEdits && !dirty(s)) {
+      await removeCopy(s, ctx).catch(() => ctx.showToast("Could not remove the old recovery copy."));
     }
   } catch {
     // Keep the in-memory draft if the note moves or disappears.
+    s.conflict = true;
   }
-  s.conflict = true;
 }
 async function pin(s: State, ctx: CommandContext, id: string, on: boolean) {
   const key = "pin-" + id;
@@ -196,6 +198,12 @@ async function saveGroup(s: State, ctx: CommandContext) {
 async function save(s: State, ctx: CommandContext) {
   const d = s.draft;
   if (!d || s.conflict) return;
+  if (d.id && !dirty(s)) {
+    if (ctx.presentation === "tab") return;
+    start(s);
+    await load(s, ctx);
+    return;
+  }
   if (invalid(d.title)) {
     s.error = "Enter a title without slashes, reserved characters or leading or trailing dots.";
     return;
@@ -337,10 +345,11 @@ async function readPins(ctx: CommandContext) {
 }
 
 async function initialize(ctx: CommandContext): Promise<State> {
+  const widget = ctx.commandId === "list" && (ctx.argument === allNotes || ctx.argument?.startsWith(openNote));
   const s: State = {
     recovered: [],
-    query: ctx.commandId === "list" ? (ctx.argument ?? "") : "",
-    filter: ctx.presentation === "picker" ? "all" : (await readListPreference(ctx.storage)).filter,
+    query: !widget && ctx.commandId === "list" ? (ctx.argument ?? "") : "",
+    filter: widget || ctx.presentation === "picker" ? "all" : (await readListPreference(ctx.storage)).filter,
     pins: await readPins(ctx),
     data: null,
   };
@@ -356,6 +365,14 @@ const command = defineCommand<State>({
       const item = s.data.items.find(item => documentKey(s.data!, item.id) === ctx.documentId);
       if (!item) throw new Error("This note is no longer available.");
       start(s, fromFile(item, await ctx.notes.readDocument(item.id)));
+    } else if (s.data && ctx.commandId === "list" && ctx.argument?.startsWith(openNote)) {
+      const item = find(s, ctx.argument.slice(openNote.length));
+      if (item && !item.problem && !item.metadataError) {
+        try {
+          start(s, fromFile(item, await ctx.notes.readDocument(item.id)));
+          s.selected = item.id;
+        } catch { s.error = "This note is no longer available."; }
+      } else s.error = "This note is no longer available.";
     } else if (s.data && ctx.commandId === "new") add(s, ctx.argument ?? "");
     return s;
   },
@@ -469,12 +486,11 @@ const command = defineCommand<State>({
       })).filter(section => section.items.length)],
     };
   },
-  async onEvent(e: PluginEvent | { type: "agent_data_change"; documents?: DocumentChanges }, s, ctx) {
-    if (e.type === "agent_data_change") {
+  async onEvent(e: PluginEvent, s, ctx) {
+    if (e.type === "agent_data_change" || e.type === "notes_change") {
       s.pins = await readPins(ctx);
-      return changed(s, ctx, e.documents ?? {});
+      return changed(s, ctx, e.type === "agent_data_change" ? e.documents ?? {} : undefined);
     }
-    if (e.type === "notes_change") return changed(s, ctx);
     if (e.type === "tab_save") {
       if (s.group?.name) await saveGroup(s, ctx);
       else s.group = undefined;

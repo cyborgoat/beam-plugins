@@ -179,6 +179,64 @@ test("batch edits affect only selected rows and validate the entire selection be
   assert.ok(w.saved().todos.some(t => t.id === "c"));
 });
 
+test("clean AI edits use Done and Back without another write, including repeated updates and undo", async t => {
+  const w = await worker(t);
+  await w.mount();
+  const initial = await w.action("todo.edit", "a");
+  assert.equal(initial.submitLabel, "Done");
+  const saved = w.saved();
+  const refresh = async title => {
+    saved.todos[0].title = title;
+    saved.todos[0].updatedAt++;
+    w.store.set("todos:v2", JSON.stringify(saved));
+    const form = await w.event({ type: "agent_data_change", changeType: "update", affectedIds: ["a"] });
+    assert.equal(form.fields[0].value, title);
+    assert.equal(form.dirty, false);
+    assert.equal(form.submitLabel, "Done");
+    assert.equal(form.actions.find(a => a.id === "form.cancel").confirmation, undefined);
+  };
+  await refresh("After one edit");
+  await refresh("After two edits");
+  w.failSave("A clean form must not write");
+  assert.equal(rows(await w.submit())[0].title, "After two edits");
+  await w.action("todo.edit", "a");
+  await refresh("After one edit");
+  assert.equal(rows(await w.back())[0].title, "After one edit");
+  assert.deepEqual(w.saved(), saved);
+});
+
+test("local edits survive independent AI changes and become clean when the values match", async t => {
+  const w = await worker(t);
+  await w.mount();
+  await w.action("todo.edit", "a");
+  await w.field("title", "Local title");
+  const saved = w.saved();
+  const refresh = () => {
+    w.store.set("todos:v2", JSON.stringify(saved));
+    return w.event({ type: "agent_data_change", affectedIds: ["a"], changeType: "update" });
+  };
+  saved.todos[0].notes = "AI notes";
+  saved.todos[0].priority = "low";
+  for (let n = 0; n < 2; n++) {
+    const form = await refresh();
+    assert.equal(form.fields[0].value, "Local title");
+    assert.equal(form.fields.find(f => f.id === "notes").value, "AI notes");
+    assert.equal(form.fields.find(f => f.id === "priority").value, "low");
+    assert.equal(form.dirty, true);
+    assert.equal(form.submitLabel, "Save Changes");
+    assert.equal(form.notice, undefined);
+  }
+  saved.todos[0].title = "Local title";
+  const matched = await refresh();
+  assert.equal(matched.dirty, false);
+  assert.equal(matched.submitLabel, "Done");
+  await w.field("notes", "Local notes");
+  saved.todos.shift();
+  const deleted = await refresh();
+  assert.equal(deleted.submitLabel, "Save a Copy");
+  assert.equal(deleted.fields.find(f => f.id === "notes").value, "Local notes");
+});
+
 test("agent edits refresh filtered tasks and never overwrite an open draft", async t => {
   const w = await worker(t);
   await w.mount();

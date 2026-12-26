@@ -39,13 +39,39 @@ export interface TodoDraft extends TaskDetails {
   errors: Record<string, string>;
 }
 
+const draftFields = ["title", "notes", "priority", "dueDate", "listId", "repeat", "reminder", "tags", "subtasks"] as const;
+type DraftField = typeof draftFields[number];
+
+function sameField(field: DraftField, a: TodoDraft, b: TodoDraft) {
+  if (field === "tags") return parseTags(a.tags).join(",") === parseTags(b.tags).join(",");
+  if (field === "subtasks") return a.subtasks.length === b.subtasks.length && a.subtasks.every((step, i) =>
+    step.title === b.subtasks[i].title && step.completed === b.subtasks[i].completed);
+  return a[field] === b[field];
+}
+
 export function isDraftDirty(state: TodoState, draft: TodoDraft) {
   const initial = state.initialDraft;
-  return !!draft.conflict || (!!initial && (
-    (["title", "notes", "priority", "dueDate", "listId", "repeat", "reminder"] as const).some(key => initial[key] !== draft[key]) ||
-    JSON.stringify(initial.subtasks) !== JSON.stringify(draft.subtasks) ||
-    parseTags(initial.tags).join(",") !== parseTags(draft.tags).join(",")
-  ));
+  return !!draft.conflict || (!!initial && draftFields.some(key => !sameField(key, initial, draft)));
+}
+
+// Rebase only actual local edits onto the most recent committed task.
+// Timestamps, regenerated checklist IDs and formatting aren't user edits.
+export function mergeTaskDraft(original: TodoDraft, local: TodoDraft, task: TodoItem) {
+  const saved = editDraft(task);
+  const draft = { ...saved };
+  let conflict = false;
+  for (const key of draftFields) {
+    if (sameField(key, local, original) || sameField(key, local, saved)) continue;
+    if (!sameField(key, saved, original) || (task.completed && (key === "reminder" || key === "repeat"))) {
+      conflict = true;
+    }
+    Object.assign(draft, { [key]: local[key] });
+    if (local.errors[key]) draft.errors[key] = local.errors[key];
+  }
+  return {
+    draft: conflict ? { ...draft, editingId: null, conflict: true } : draft,
+    initialDraft: saved,
+  };
 }
 
 export interface TodoList {

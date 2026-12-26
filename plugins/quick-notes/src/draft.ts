@@ -25,6 +25,35 @@ export function fromFile(item: NoteItem, doc: MarkdownDocument): Draft {
     modified: item.modified, ...doc, tags: tagValue(doc.tags),
   };
 }
+const fields = ["title", "folder", "tags", "body"] as const;
+function sameField(field: typeof fields[number], a: Draft, b: Draft) {
+  if (field === "tags") return parseTags(a.tags).join(",") === parseTags(b.tags).join(",");
+  if (field === "body") return a.body.replaceAll("\r\n", "\n") === b.body.replaceAll("\r\n", "\n");
+  return a[field] === b[field];
+}
+
+export function edited(draft?: Draft, original?: Draft) {
+  if (!draft || !original) return draft !== original;
+  return fields.some(field => !sameField(field, draft, original));
+}
+
+// Keep the old base for conflicting fields so a repeated notification or
+// recovered draft cannot silently convert a conflict into an ordinary save.
+export function mergeNote(original: Draft, local: Draft, saved: Draft) {
+  const draft = { ...saved };
+  const base = { ...saved };
+  let conflict = false;
+  for (const key of fields) {
+    if (sameField(key, original, local) || sameField(key, local, saved)) continue;
+    draft[key] = local[key];
+    if (!sameField(key, saved, original)) {
+      conflict = true;
+      base[key] = original[key];
+    }
+  }
+  return { draft, original: base, conflict };
+}
+
 export function detail(d: Draft): DetailView {
   const tags = parseTags(d.tags);
   return {
