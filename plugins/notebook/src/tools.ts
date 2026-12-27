@@ -40,7 +40,7 @@ function tool(
         query: str("query"),
         refresh: true,
       });
-      if (!book) throw Error("Connect a notes folder in Quick Notes.");
+      if (!book) throw Error("Connect a notes folder in Notebook.");
       const { notebook, folders, items } = book;
       const change = (preview: ToolReview, effect: Record<string, unknown>) => {
         const label = preview.action + " · " + preview.title;

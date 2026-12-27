@@ -3,7 +3,7 @@ import { detail, edited as hasEdits, mergeNote, folder, fromFile, groupName, inv
 import { tools, mentionItems } from "./tools.ts";
 import {
   defineCommand, definePlugin, parseTags, readListPreference, saveListPreference, shortcuts,
-  type ActionItem, type CommandContext, type DetailView, type FormView,
+  type ActionItem, type CommandContext, type FormView,
   type ListFilter, type NoteItem, type NoteResults, type PluginEvent,
 } from "@x21labs/beam-plugin-sdk";
 
@@ -22,12 +22,11 @@ interface State {
   filter: string;
   pins: Set<string>;
   selected?: string;
-  preview?: { itemId: string; detail: DetailView; revision?: string };
+  trashRevision?: { itemId: string; revision: string };
   draft?: Draft;
   original?: Draft;
   focus?: string;
   reading?: boolean;
-  full?: boolean;
   conflict?: boolean;
   error?: string;
   group?: { name: string; parent: string; error?: string };
@@ -53,7 +52,7 @@ function start(s: State, draft?: Draft, focus?: string) {
   s.editedAt = Date.now();
   s.draft = s.original = draft;
   s.focus = focus;
-  s.conflict = s.reading = s.full = false;
+  s.conflict = s.reading = false;
   s.error = undefined;
 }
 function add(s: State, title: string) {
@@ -66,22 +65,35 @@ function copyDraft(s: State, d: Draft) {
   if (key) s.draftKey = key;
   s.original = undefined;
 }
-async function preview(s: State, ctx: CommandContext) {
+const explorer = (ctx: Pick<CommandContext, "capabilities">) => ctx.capabilities.includes("notebookExplorer");
+const sharedTab = (ctx: CommandContext) => ctx.presentation === "tab" && explorer(ctx);
+const fileRevision = (item?: NoteItem) =>
+  item && "revision" in item && typeof item.revision === "string" ? item.revision : undefined;
+
+// Trash must still confirm the revision selected by the user, even in a list-only view.
+async function rememberRevision(s: State, ctx: CommandContext) {
+  s.trashRevision = undefined;
   const item = find(s, s.selected);
-  s.preview = undefined;
-  if (!item) { s.full = false; return; }
+  if (!item || item.problem || item.metadataError) return;
   try {
-    const problem = item.problem || item.metadataError;
-    if (problem) throw new Error(problem);
-    const doc = await ctx.notes.readDocument(item.id);
-    s.preview = { itemId: item.id, detail: detail(fromFile(item, doc)), revision: doc.revision };
-  } catch (error) {
-    s.preview = { itemId: item.id, detail: {
-      kind: "detail", title: stem(item.path), metadata: [{ label: "Group", value: groupName(folder(item.path)) }],
-      status: { kind: "error", message: String(error) },
-    }};
+    const revision = fileRevision(item) ?? (await ctx.notes.readDocument(item.id)).revision;
+    s.trashRevision = { itemId: item.id, revision };
+  } catch {
+    // A stale or unreadable selection cannot authorize deletion.
   }
 }
+
+const time = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
+const date = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
+function modifiedLabel(modified: number, today: Date) {
+  const day = new Date(modified);
+  if (day.toDateString() === today.toDateString()) return time.format(day);
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  if (day.toDateString() === yesterday.toDateString()) return "Yesterday";
+  return day.getFullYear() === today.getFullYear() ? date.format(day) : day.toLocaleDateString();
+}
+
 function recoveryFor(s: State) {
   if (!s.draftKey || !s.draft || !s.data || (!dirty(s) && (s.draft.id || !s.draft.title))) return;
   const value: Recovery = { notebook: s.data.notebook, draft: s.draft, original: s.original, modified: s.editedAt! };
@@ -110,7 +122,7 @@ async function readRecoveries(s: State, ctx: CommandContext) {
 
 const reconnect = "Reconnect the original notes folder before saving.";
 async function load(s: State, ctx: CommandContext, rescan = true) {
-  const data = await ctx.notes.search(s.query, rescan);
+  const data = await ctx.notes.search(s.query, rescan && !sharedTab(ctx));
   if (s.draft && s.data && s.data.notebook !== data?.notebook) {
     s.error = reconnect;
     return false;
@@ -118,9 +130,9 @@ async function load(s: State, ctx: CommandContext, rescan = true) {
   s.data = data;
   if (!s.draft && rescan) await readRecoveries(s, ctx);
   if (s.data && s.filter !== "all") s.filter = filterFor(s.data, s.filter).value;
-  if (!s.data || !find(s, s.selected)) s.preview = undefined;
+  if (!s.data || !find(s, s.selected)) s.trashRevision = undefined;
   if (s.error === reconnect) s.error = undefined;
-  if (ctx.presentation !== "picker" && !s.draft && (rescan || !s.preview)) await preview(s, ctx);
+  if (ctx.presentation !== "picker" && !s.draft && (rescan || !s.trashRevision)) await rememberRevision(s, ctx);
   return true;
 }
 type DocumentChanges = Record<string, string | null>;
@@ -141,12 +153,13 @@ async function changed(s: State, ctx: CommandContext, documents?: DocumentChange
       s.error = "The previous note was moved to Trash.";
     } else {
       start(s);
-      await preview(s, ctx);
+      await rememberRevision(s, ctx);
     }
     return;
   }
   try {
     const id = nextId ?? d.id;
+    if (id === d.id && d.revision && !s.conflict && fileRevision(find(s, id)) === d.revision) return;
     const doc = await ctx.notes.readDocument(id);
     if (id === d.id && doc.revision === d.revision && !s.conflict && !dirty(s)) return;
     // A move may take the note out of the current search.
@@ -223,7 +236,7 @@ async function save(s: State, ctx: CommandContext) {
   }
   await removeCopy(s, ctx).catch(() => ctx.showToast("Note saved. A recovery copy could not be removed."));
   if (ctx.presentation !== "tab") start(s);
-  if (d.id && id && id !== d.id && s.pins.has(d.id)) {
+  if (!explorer(ctx) && d.id && id && id !== d.id && s.pins.has(d.id)) {
     try {
       await pin(s, ctx, id, true);
       await pin(s, ctx, d.id, false);
@@ -280,7 +293,7 @@ function actions(s: State, item: NoteItem, previewFirst: boolean): ActionItem[] 
     { ...duplicate, label: "Duplicate", group: 2 }, open, reveal,
     {
       id: "trash", keybinding: shortcuts.delete, label: "Move to Trash", group: 4, style: "destructive",
-      payload: s.preview?.itemId === item.id ? s.preview.revision : undefined,
+      payload: s.trashRevision?.itemId === item.id ? s.trashRevision.revision : undefined,
       confirmation: { title: "Move to Trash?", description: item.path, confirmLabel: "Move to Trash" },
     },
   ];
@@ -309,7 +322,7 @@ function editor(s: State, d: Draft): FormView {
   const edited = dirty(s);
   return {
     kind: "form", editor: true, layout: "document",
-    badge: { icon: "book", label: "Quick Notes" }, dirty: edited,
+    badge: { icon: "book", label: "Notebook" }, dirty: edited,
     title: d.id ? "Edit Note" : "New Note",
     submitLabel: s.conflict ? "Save a Copy" : "Save Note", submitActionId: s.conflict ? "duplicate" : "save",
     notice: s.conflict ? "File changed or moved. Save a copy to keep your edits, or reload to discard them."
@@ -350,7 +363,7 @@ async function initialize(ctx: CommandContext): Promise<State> {
     recovered: [],
     query: !widget && ctx.commandId === "list" ? (ctx.argument ?? "") : "",
     filter: widget || ctx.presentation === "picker" ? "all" : (await readListPreference(ctx.storage)).filter,
-    pins: await readPins(ctx),
+    pins: sharedTab(ctx) ? new Set() : await readPins(ctx),
     data: null,
   };
   await load(s, ctx);
@@ -373,7 +386,14 @@ const command = defineCommand<State>({
           s.selected = item.id;
         } catch { s.error = "This note is no longer available."; }
       } else s.error = "This note is no longer available.";
-    } else if (s.data && ctx.commandId === "new") add(s, ctx.argument ?? "");
+    } else if (s.data && ctx.commandId === "new") {
+      if (sharedTab(ctx) && ctx.argument) {
+        const { notebook, folder } = JSON.parse(ctx.argument);
+        if (notebook !== s.data.notebook || !s.data.folders.includes(folder)) throw Error("This group is no longer available.");
+        s.filter = "group:" + folder;
+        add(s, "");
+      } else add(s, ctx.argument ?? "");
+    }
     return s;
   },
   exportState({ draftKey, editedAt, draft, original, focus, reading, conflict, error, data }) {
@@ -391,11 +411,13 @@ const command = defineCommand<State>({
   render(s, ctx) {
     const data = s.data;
     if (!data) return {
-      kind: "list", canGoBack: false, navigationKey: "notes", title: "Quick Notes", searchValue: s.query, sections: [], primaryAction: choose,
+      kind: "list", canGoBack: false, navigationKey: "notes", title: "Notebook", searchValue: s.query, sections: [], primaryAction: choose,
       emptyState: { title: "Connect a notes folder", action: choose,
         description: "Choose a folder to browse Markdown files and use its subfolders as groups." },
     };
     const tab = s.draft && ctx.capabilities.includes("standaloneWindow") ? {
+      ...(ctx.presentation === "inline" ? { openInWindow: true } : {}),
+      ...(explorer(ctx) ? { notebook: data.notebook } : {}),
       documentId: s.draft.id ? documentKey(data, s.draft.id) : undefined,
       title: s.draft.title, dirty: dirty(s) || !!s.group?.name || !!s.conflict || (!s.draft.id && !!s.draft.title),
     } : undefined;
@@ -411,11 +433,13 @@ const command = defineCommand<State>({
       ],
     };
     if (s.draft) {
-      const context = !s.conflict && s.original?.id ? {
-        aiPlaceholder: "Type @ to reference a saved note…",
-      } : {};
-      if (s.reading) return { ...detail(s.draft), ...context, canGoBack: true, navigationKey: "read", recovery, tab: ctx.presentation === "tab" ? tab : undefined, primaryAction: { id: "back", label: "Keep Editing" } };
-      return { ...editor(s, s.draft), ...context, recovery, tab,
+      const context = { aiPlaceholder: "Type @ to reference a saved note…", recovery, tab };
+      if (s.reading) {
+        const editDraft = { id: "back", label: "Edit", icon: "pencil", keybinding: shortcuts.edit };
+        return { ...detail(s.draft), ...context, canGoBack: true, navigationKey: "read",
+          toolbar: [editDraft], primaryAction: editDraft, actions: [editDraft, ...(s.draft.id ? [open, reveal] : [])] };
+      }
+      return { ...editor(s, s.draft), ...context, markdownDocument: true,
         canGoBack: ctx.presentation !== "tab" && ctx.commandId !== "new", navigationKey: "editor" };
     }
     if (ctx.presentation === "picker") {
@@ -434,10 +458,6 @@ const command = defineCommand<State>({
         })).filter(section => section.items.length),
       };
     }
-    if (s.full && s.preview) return {
-      ...s.preview.detail, canGoBack: true, navigationKey: "preview",
-      primaryAction: edit, actions: [edit, open, reveal],
-    };
     const filter = filterFor(data, s.filter);
     const matches = data.items.filter(item => {
       if (filter.value === "pinned") return s.pins.has(item.id);
@@ -446,7 +466,7 @@ const command = defineCommand<State>({
     });
     const alphabetical = ctx.preferences.sort_order === "Title";
     if (alphabetical) matches.sort((a, b) => stem(a.path).localeCompare(stem(b.path)));
-    const sidePreview = ctx.preferences.side_preview !== "false";
+    const today = new Date();
     const warning = s.error || (data.warning ? "Some folders could not be read"
       : !data.watching ? "Use Refresh Notes to check for external changes" : undefined);
     const filtered = s.query || filter.value !== "all";
@@ -455,10 +475,10 @@ const command = defineCommand<State>({
     const discard: ActionItem = { id: "forget", label: "Discard Draft", style: "destructive", group: 4,
       confirmation: { title: "Discard this draft?", description: "Only the unsaved recovery copy will be removed.", confirmLabel: "Discard" } };
     return {
-      kind: "list", canGoBack: false, navigationKey: "notes", title: "Quick Notes", searchValue: s.query,
+      kind: "list", canGoBack: false, navigationKey: "notes", title: "Notebook", searchValue: s.query,
       aiPlaceholder: "Ask about your notes…",
       searchPlaceholder: "Search notes, groups, or #tags…", filter,
-      split: sidePreview, trackSelection: !sidePreview, preview: sidePreview ? s.preview : undefined,
+      trackSelection: true,
       header: warning ? { title: warning } : undefined,
       actions: [create, refresh], primaryAction: create,
       emptyState: {
@@ -476,6 +496,7 @@ const command = defineCommand<State>({
           return {
             id: item.id, title: stem(item.path),
             subtitle: groupName(folder(item.path)) + (item.problem || item.metadataError ? " · Read only" : ""),
+            meta: modifiedLabel(item.modified, today),
             leading: { kind: "icon" as const, icon: pinned ? "star" : "file", color: pinned ? "amber" as const : "muted" as const },
             accessories: tags.length ? [
               { text: "#" + tags[0] + (tags.length > 1 ? " +" + (tags.length - 1) : ""), color: "muted" as const, tooltip: tags.join(", ") },
@@ -488,7 +509,7 @@ const command = defineCommand<State>({
   },
   async onEvent(e: PluginEvent, s, ctx) {
     if (e.type === "agent_data_change" || e.type === "notes_change") {
-      s.pins = await readPins(ctx);
+      if (!sharedTab(ctx)) s.pins = await readPins(ctx);
       return changed(s, ctx, e.type === "agent_data_change" ? e.documents ?? {} : undefined);
     }
     if (e.type === "tab_save") {
@@ -505,7 +526,7 @@ const command = defineCommand<State>({
     }
     if (e.type === "pop") {
       if (s.group) { s.group = undefined; return; }
-      if (s.full || s.reading) { s.full = s.reading = false; return; }
+      if (s.reading) { s.reading = false; return; }
       if (ctx.presentation === "tab") return ctx.tabs.close();
       if (s.draft) await removeCopy(s, ctx);
       if (!s.draft || ctx.commandId === "new") return ctx.popToRoot();
@@ -513,9 +534,9 @@ const command = defineCommand<State>({
       await load(s, ctx);
       return;
     }
-    if (e.type === "selection_change" && !s.draft && !s.full && !s.group) {
+    if (e.type === "selection_change" && !s.draft && !s.group) {
       s.selected = e.itemId;
-      if (ctx.presentation !== "picker") return preview(s, ctx);
+      if (ctx.presentation !== "picker") return rememberRevision(s, ctx);
       return;
     }
     if (e.type === "search_change") {
@@ -549,6 +570,13 @@ const command = defineCommand<State>({
     if (e.type !== "action") return;
     const d = s.draft;
     switch (e.actionId) {
+      case "transferred":
+        // A launcher with an active AI conversation stays mounted after opening a tab.
+        if (ctx.presentation === "inline" && s.draft) {
+          start(s);
+          await load(s, ctx);
+        }
+        return;
       case "recover":
       case "forget": {
         const key = e.itemId;
@@ -614,16 +642,14 @@ const command = defineCommand<State>({
       return;
     }
     s.selected = id;
-    if (e.actionId === "view") {
-      await preview(s, ctx);
-      s.full = true;
-      return;
-    }
     const doc = await ctx.notes.readDocument(id);
     if (e.actionId === "copy") return ctx.copyText(doc.body);
     const draft = fromFile(item, doc);
     if (e.actionId === "duplicate") return copyDraft(s, draft);
-    if (e.actionId === edit.id || e.actionId === "title") start(s, draft, e.actionId);
+    if (e.actionId === edit.id || e.actionId === "title" || e.actionId === "view") {
+      start(s, draft, e.actionId);
+      s.reading = e.actionId === "view";
+    }
   },
 });
-definePlugin({ tools, mentionItems, preferredHeight: 820, commands: { list: command, new: command } });
+definePlugin({ tools, mentionItems, preferredHeight: 540, commands: { list: command, new: command } });

@@ -2,11 +2,11 @@
   "apiVersion": 1,
   "tools": true,
   "id": "quick-notes",
-  "name": "Quick Notes",
+  "name": "Notebook",
   "primaryCommand": "list",
-  "alternateNames": ["Quick Note"],
-  "version": "0.0.12",
-  "description": "Edit Markdown files, search your notebook and recover unfinished drafts. Requires Beam 0.1.17 or later.",
+  "alternateNames": ["Quick Notes", "Quick Note"],
+  "version": "0.0.13",
+  "description": "Search Markdown files, organize folders and edit notes in tabs. Use Beam 0.2.2 or later for the file sidebar and automatic editor window.",
   "icon": "book",
   "entry": "dist/index.js",
   "showcase": "showcase.json",
@@ -14,8 +14,8 @@
     "mode": "detachable",
     "window": {
       "layout": "tabs",
-      "width": 900,
-      "height": 680,
+      "width": 960,
+      "height": 720,
       "minWidth": 480,
       "minHeight": 360
     },
@@ -41,13 +41,6 @@
         "Recently modified",
         "Title"
       ]
-    },
-    {
-      "group": "Display",
-      "key": "side_preview",
-      "label": "Show side preview",
-      "type": "toggle",
-      "default": "true"
     },
     {
       "group": "Behavior",
@@ -76,12 +69,12 @@
   "searchExample": {
     "commandId": "list",
     "argument": "meeting",
-    "description": "Press Enter to search Quick Notes for “meeting”."
+    "description": "Press Enter to search Notebook for “meeting”."
   },
   "commands": [
     {
       "id": "list",
-      "name": "List Quick Notes",
+      "name": "Open Notebook",
       "subtitle": "Browse Markdown notes or search by group, tag, or content.",
       "label": "Open Command",
       "keywords": [

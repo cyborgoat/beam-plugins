@@ -205,9 +205,9 @@ importers:
 
   plugins/color-picker: {}
 
-  plugins/passwords: {}
+  plugins/notebook: {}
 
-  plugins/quick-notes: {}
+  plugins/passwords: {}
 
   plugins/quicklinks: {}
 

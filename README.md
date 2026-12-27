@@ -37,11 +37,11 @@ Set `primaryCommand` in the plugin manifest to the command ID that opens the plu
 
 ## List preferences
 
-Todos, Quick Notes and Snippets remember the last filter you chose. Change the sort order in each plugin’s settings. Todos also remembers **Show Completed**. Search terms last only for the current session.
+Todos, Notebook and Snippets remember the last filter you chose. Change the sort order in each plugin’s settings. Todos also remembers **Show Completed**. Search terms last only for the current session.
 
 ## Beam AI integrations
 
-[Todos](plugins/todos) and [Quick Notes](plugins/quick-notes) work independently and offer optional tools for [Beam AI](https://beam.x21labs.com/docs/ai-chat). In **Settings → Beam AI → Tools**, enable **Allow agent tool calls** and select the integrations you want to use.
+[Todos](plugins/todos) and [Notebook](plugins/notebook) work independently and offer optional tools for [Beam AI](https://beam.x21labs.com/docs/ai-chat). In **Settings → Beam AI → Tools**, enable **Allow agent tool calls** and select the integrations you want to use.
 
 Press **⌘J** on macOS or **Ctrl+J** on Windows inside either plugin. Type `@` and choose a saved item by title, including items outside the current filter. Suggestions stay local. You can also mention integrations and actions. Expand proposed changes and skip individual edits before applying the rest. You can undo the latest supported changes while the chat session stays open.
 
@@ -94,29 +94,24 @@ For a larger working example, open a screenshot or follow the source links below
 
 | Browse items | Collect input | Show a result |
 | --- | --- | --- |
-| ![Tasks grouped by date in a list](plugins/todos/previews/list.webp) | ![Form with title, notes and due date](plugins/todos/previews/add.webp) | ![Markdown note and metadata](plugins/quick-notes/previews/preview.webp) |
-| [ListView](plugins/todos/src/views/list.ts) groups rows and exposes actions. | [FormView](plugins/todos/src/views/form.ts) validates fields and submits changes. | [DetailView](plugins/quick-notes/src/index.ts) displays Markdown and metadata. |
+| ![Tasks grouped by date in a list](plugins/todos/previews/list.webp) | ![Form with title, notes and due date](plugins/todos/previews/add.webp) | ![Markdown note and metadata](plugins/notebook/previews/preview.webp) |
+| [ListView](plugins/todos/src/views/list.ts) groups rows and exposes actions. | [FormView](plugins/todos/src/views/form.ts) validates fields and submits changes. | [DetailView](plugins/notebook/src/index.ts) displays Markdown and metadata. |
 
-### Quick Notes editor
+### Notebook editor
 
-<p align="center">
-  <a href="https://beam.x21labs.com/examples/editor.mp4">
-    <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="https://beam.x21labs.com/examples/editor-poster.webp">
-      <img src="docs/media/quick-notes.gif" width="680" alt="A writer opens a third Quick Notes tab, enters a print quantity and returns to the launch checklist.">
-    </picture>
-  </a>
-</p>
+Search Markdown files in Beam, then open a tab to edit, preview or ask Beam AI. Drag files between groups in the sidebar. The saved file moves immediately and your unsaved changes stay in the tab.
 
-[Watch Quick Notes in 6 seconds](https://beam.x21labs.com/examples/editor.mp4) · [Explore the editor source](plugins/quick-notes/src/index.ts)
+<img src="plugins/notebook/previews/files.webp" width="680" alt="Notebook with nested groups and a launch checklist open in the editor.">
+
+[Explore the editor source](plugins/notebook/src/index.ts)
 
 ## Build and install a plugin
 
 Install [Beam](https://github.com/x21labs/beam/releases/latest) to run the plugins you build.
 
-| [![Color Picker](plugins/color-picker/icon.webp)](plugins/color-picker) | [![Passwords](plugins/passwords/icon.webp)](plugins/passwords) | [![Quick Notes](plugins/quick-notes/icon.webp)](plugins/quick-notes) | [![Snippets](plugins/snippets/icon.webp)](plugins/snippets) | [![Todos](plugins/todos/icon.webp)](plugins/todos) | [![Units](plugins/unit-converter/icon.webp)](plugins/unit-converter) |
+| [![Color Picker](plugins/color-picker/icon.webp)](plugins/color-picker) | [![Passwords](plugins/passwords/icon.webp)](plugins/passwords) | [![Notebook](plugins/notebook/icon.webp)](plugins/notebook) | [![Snippets](plugins/snippets/icon.webp)](plugins/snippets) | [![Todos](plugins/todos/icon.webp)](plugins/todos) | [![Units](plugins/unit-converter/icon.webp)](plugins/unit-converter) |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| [Color Picker](plugins/color-picker) | [Passwords](plugins/passwords) | [Quick Notes](plugins/quick-notes) | [Snippets](plugins/snippets) | [Todos](plugins/todos) | [Units](plugins/unit-converter) |
+| [Color Picker](plugins/color-picker) | [Passwords](plugins/passwords) | [Notebook](plugins/notebook) | [Snippets](plugins/snippets) | [Todos](plugins/todos) | [Units](plugins/unit-converter) |
 
 ```sh
 git clone https://github.com/x21labs/beam-plugins.git

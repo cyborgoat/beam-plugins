@@ -12,8 +12,8 @@ export const recentNotes: WidgetDefinition = {
     if (record === null) return { text: "Update Beam to see recent notes.", secondary: viewAll };
     const index: Index = JSON.parse(record);
     if (!index.connected) return {
-      text: "Connect a notes folder in Quick Notes.",
-      secondary: { label: "Open Quick Notes", commandId: "list" },
+      text: "Connect a notes folder in Notebook.",
+      secondary: { label: "Open Notebook", commandId: "list" },
     };
     const notes = index.items.sort((a, b) =>
       Number(b.pinned) - Number(a.pinned) || b.modified - a.modified || a.id.localeCompare(b.id));
