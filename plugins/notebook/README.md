@@ -2,7 +2,7 @@
 
 Connect a **Workspace folder** in Settings → Plugins → Notebook → Settings, or choose **Open Notebook** and choose a folder. Beam reads local `.md` and `.markdown` files in that folder and its subfolders.
 
-Notebook 0.0.16 requires Beam 0.2.3 or later. Save any open drafts before upgrading. When upgrading from Beam 0.2.2 or earlier, reconnect your folder once. On builds with workspace retention, keeping saved data preserves the folder choice for compatible updates and reinstalls. Notebook controls the sidebar, sorting, pins, groups and draft conflict handling.
+Notebook requires Beam 0.2.4 or later. Keep saved data when reinstalling to retain your workspace folder. Beam also remembers the folder across compatible plugin updates.
 
 ## Launcher commands
 
@@ -52,19 +52,19 @@ In **New Note**, press Enter in the title to focus the body. The title becomes t
 - **Tags** can contain spaces. Type a tag and press Enter or comma, or pick a suggestion. Select the × to remove a tag. Capitalization differences do not create duplicates. Beam stores tags in YAML front matter, for example `tags: ["release","team"]`. The editor and **Copy Markdown** show the body without front matter.
 - **New Note** inherits the active group or tag filter. **Duplicate** carries over the group, tags and body. Choose **Rename** to focus the title. To move a note or change its tags, open **Edit Note** and use **Group** or **Tags**. You can also create a group from **All Notes → New Group…**.
 
-Notes open in **Rich text** on Beam builds with rich Markdown editing. Use **Source** for the exact Markdown and **Rich text** to switch back. An unsupported document opens in Source to preserve its contents. A rich-text edit can normalize Markdown formatting.
+Notes open in **Rich text**. Use **Source** for the exact Markdown and **Rich text** to switch back. An unsupported document opens in Source to preserve its contents. A rich-text edit can normalize Markdown formatting.
 
 ### Images
 
-On Beam builds with **Insert Image**, paste a screenshot or choose **Insert Image**. Beam saves pasted images and copies from outside the notebook immediately to `assets/` at the notebook root. Undoing an insertion or discarding a draft leaves the file there. Choosing a picture already in the notebook links to it in place. The assets group appears in the sidebar when it contains Markdown notes.
+Paste a screenshot or choose **Insert Image**. Beam saves pasted images and copies from outside the notebook immediately to `assets/` at the notebook root. Undoing an insertion or discarding a draft leaves the file there. Choosing a picture already in the notebook links to it in place. The assets group appears in the sidebar when it contains Markdown notes.
 
-To link a file without copying it, write a Markdown image link in Source, such as `![Plan](../assets/plan.png)` or `![Plan](</Users/me/Pictures/Plan A.png>)`. Relative paths start from the note’s group. Absolute paths depend on the current computer. Beam displays local PNG, JPEG, GIF and WebP images up to 8 MiB, including files outside the notebook. Click a picture to enlarge it, click again for actual size, and press Escape to close. When built with an SDK that supports image links, Notebook updates relative paths when moving a single note. Moves made in Finder or File Explorer do not update the Markdown.
+To link a file without copying it, write a Markdown image link in Source, such as `![Plan](../assets/plan.png)` or `![Plan](</Users/me/Pictures/Plan A.png>)`. Relative paths start from the note’s group. Absolute paths depend on the current computer. Beam displays local PNG, JPEG, GIF and WebP images up to 8 MiB, including files outside the notebook. Click a picture to enlarge it, click again for actual size, and press Escape to close. When you move a single note, Notebook updates relative image links and leaves absolute paths unchanged. Moves made in Finder or File Explorer do not update the Markdown.
 
 ### Keyboard and code blocks
 
 Press **Tab** in the Markdown body to insert a tab or indent selected lines. **Shift+Tab** removes one level of indentation.
 
-For syntax highlighting in **Rich text**, put a language such as `js` or `python` after the opening code fence. Colors update as you type.
+For syntax highlighting in **Rich text**, put a language such as `js` or `python` after the opening code fence. Colors update as you type. Choose **Copy** to copy the contents without the Markdown fences.
 
 A fenced `mermaid` block displays a diagram. Choose **Edit diagram** to open its source and see the drawing update as you type. Clicking or dragging the diagram leaves the source closed. Choose **Done** or press Escape to finish editing.
 
@@ -74,7 +74,7 @@ The status bar shows word and character counts and whether the note has been sav
 
 ## Write in a separate window
 
-Reading, editing, creating and restoring notes all use one resizable window. Beam remembers its size and position. On older versions of Beam, choose **Pop Out** or press ⌘⇧Enter (Windows Ctrl+Shift+Enter) to open the window manually.
+Reading, editing, creating and restoring notes all use one resizable window. Beam remembers its size and position.
 
 - Click the lock at the bottom right to keep Notebook above other windows. Click again to unpin it. This setting applies to every tab and is remembered when you reopen Notebook.
 - Choose **+** or press ⌘T or ⌘N (Windows Ctrl+T or Ctrl+N) for a blank tab.

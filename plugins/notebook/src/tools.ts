@@ -1,6 +1,6 @@
-import { folder as parentFolder, stem, groupName, rebaseMarkdownImages } from "./draft.ts";
+import { folder as parentFolder, stem, groupName } from "./draft.ts";
 import {
-  workspaceFlagKey, parseTags, reviewField, toolReview, type WorkspaceEffect,
+  workspaceFlagKey, parseTags, rebaseMarkdownImages, reviewField, toolReview, type WorkspaceEffect,
   type ReviewSection, type MentionItems, type ToolDefinition, type ToolField, type ToolReview,
 } from "@x21labs/beam-plugin-sdk";
 
@@ -121,21 +121,18 @@ function tool(
         });
       const path = note?.path ?? "",
         filename = path.split(/[\\/]/).pop()!;
-      const folder =
-        args.folder === undefined
-          ? path.slice(0, Math.max(0, path.length - filename.length - 1))
-          : str("folder");
+      const from = parentFolder(path);
+      const folder = args.folder === undefined ? from : str("folder");
       if (!folders.includes(folder)) throw Error("Create or choose a folder first.");
       let title = valid(args.title === undefined ? filename : str("title"));
       const suffix = filename.match(/\.(md|markdown)$/i)?.[0] ?? ".md";
       if (!/\.(md|markdown)$/i.test(title)) title += suffix;
       if (args.body !== undefined && args.append !== undefined) throw Error("Choose body or append.");
-      const previousBody = doc && rebaseMarkdownImages
-        ? rebaseMarkdownImages(doc.body, parentFolder(path), folder) : doc?.body;
+      const previousBody = doc ? rebaseMarkdownImages(doc.body, from, folder) : "";
       const body =
         args.append !== undefined
           ? [previousBody, args.append].filter(Boolean).join("\n\n")
-          : String(args.body ?? previousBody ?? "");
+          : String(args.body ?? previousBody);
       const tags = Array.isArray(args.tags) ? parseTags(args.tags.join(",")) : (doc?.tags ?? []);
       const input = { folder, title, body, tags, workspace };
       const create = op === "create" || op === "duplicate";

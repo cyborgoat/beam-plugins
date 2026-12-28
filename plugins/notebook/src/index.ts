@@ -96,15 +96,11 @@ const command = defineCommand<State>({
           options: groupOptions(data).map(option => option.value ? option : { ...option, label: "Notes folder" }) },
       ],
     };
-    if (s.draft) {
-      const context = { sidebar, aiPlaceholder: "Type @ to reference a saved note…", recovery, tab };
-
-      return { ...editor(s, s.draft), ...context, markdownDocument: true,
-        ...(ctx.capabilities.includes("markdownImages") && {
-          markdownImages: { workspace: data.workspace, folder: s.draft.folder },
-        }),
-        canGoBack: ctx.presentation !== "tab" && ctx.commandId !== "new", navigationKey: "editor" };
-    }
+    if (s.draft) return {
+      ...editor(s, s.draft), sidebar, recovery, tab, aiPlaceholder: "Type @ to reference a saved note…",
+      markdownDocument: true, markdownImages: { workspace: data.workspace, folder: s.draft.folder },
+      canGoBack: ctx.presentation !== "tab" && ctx.commandId !== "new", navigationKey: "editor",
+    };
     if (ctx.presentation === "picker") {
       const candidates = data.items.filter(item => !item.problem && !item.metadataError);
       const select = { id: "pick", label: "Open Note" };

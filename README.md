@@ -10,7 +10,7 @@ See the [future plugin memo](FUTURE_PLUGINS.md) for proposed workflows and SDK w
 
 Every plugin in this repository is optional. In Beam, open **Settings → Plugins**, browse the catalog and choose **Install**. Beam AI is built into the app.
 
-Upgrade Beam to 0.2.3 or later before installing the current Notebook and Passwords plugins. Save open drafts before upgrading. Reconnect your Markdown folder in Notebook after upgrading.
+Notebook requires Beam 0.2.4 or later. Passwords requires Beam 0.2.3 or later.
 
 ## Create a plugin
 
@@ -191,7 +191,7 @@ To prepare an upgrade locally, run these commands from the repository root. Subs
 
 ```sh
 pnpm install --frozen-lockfile
-node tools/sync-sdk.mjs 0.2.3
+node tools/sync-sdk.mjs 0.2.4
 pnpm install --frozen-lockfile
 node tools/verify-sdk.mjs
 ```

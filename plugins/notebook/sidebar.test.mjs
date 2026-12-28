@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { inFolder, mergeNote, rebaseMarkdownImages } from "./src/draft.ts";
+import { inFolder, mergeNote } from "./src/draft.ts";
 import { fileSidebar, handleSidebar } from "./src/sidebar.ts";
 
 test("the plugin owns the hierarchy, tab arguments and revision-bound moves", async () => {
@@ -36,22 +36,21 @@ test("asset-only folders stay out of the tree without hiding notes", () => {
   assert.equal(tree.sections[0].items[0].children[0].children[0].title, "README.md");
 });
 
-test("a move rebases image paths on disk and preserves unsaved edits in their tab",
-  { skip: !rebaseMarkdownImages }, async () => {
-    const data = { workspace: "w", folders: ["", "Team"], items: [{id: "n", path: "Design.md", revision: "a"}] };
-    const doc = { body: "![A](assets/a.png)", tags: ["one"], revision: "a" };
-    let update;
-    const ctx = { workspace: { markdown: { read: () => doc, update: (...args) => { update = args; } } } };
-    await handleSidebar({type: "sidebar_drop", itemId: "n", targetId: "group:Team"}, data, ctx);
-    const body = "![A](../assets/a.png)";
-    assert.deepEqual(update, ["n", "a", { workspace: "w", folder: "Team", title: "Design.md", tags: ["one"], body }]);
-    const original = { ...doc, folder: "", title: "Design", tags: "one," };
-    const local = { ...original, body: doc.body + " plus text" };
-    const saved = { ...original, folder: "Team", body, revision: "b" };
-    const merged = mergeNote(original, local, saved);
-    assert.equal(merged.conflict, false);
-    assert.equal(merged.draft.body, body + " plus text");
-    assert.equal(merged.draft.folder, "Team");
-    assert.equal(inFolder(merged.draft, "").body, local.body);
-    assert.equal(mergeNote(original, local, { ...saved, body: body + " disk edit" }).conflict, true);
-  });
+test("a move rebases image paths on disk and preserves unsaved edits in their tab", async () => {
+  const data = { workspace: "w", folders: ["", "Team"], items: [{id: "n", path: "Design.md", revision: "a"}] };
+  const doc = { body: "![A](assets/a.png)", tags: ["one"], revision: "a" };
+  let update;
+  const ctx = { workspace: { markdown: { read: () => doc, update: (...args) => { update = args; } } } };
+  await handleSidebar({type: "sidebar_drop", itemId: "n", targetId: "group:Team"}, data, ctx);
+  const body = "![A](../assets/a.png)";
+  assert.deepEqual(update, ["n", "a", { workspace: "w", folder: "Team", title: "Design.md", tags: ["one"], body }]);
+  const original = { ...doc, folder: "", title: "Design", tags: "one," };
+  const local = { ...original, body: doc.body + " plus text" };
+  const saved = { ...original, folder: "Team", body, revision: "b" };
+  const merged = mergeNote(original, local, saved);
+  assert.equal(merged.conflict, false);
+  assert.equal(merged.draft.body, body + " plus text");
+  assert.equal(merged.draft.folder, "Team");
+  assert.equal(inFolder(merged.draft, "").body, local.body);
+  assert.equal(mergeNote(original, local, { ...saved, body: body + " disk edit" }).conflict, true);
+});

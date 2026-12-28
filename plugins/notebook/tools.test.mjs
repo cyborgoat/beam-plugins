@@ -1,6 +1,5 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { rebaseMarkdownImages } from "./src/draft.ts";
 import { tools, mentionItems } from "./src/tools.ts";
 
 const ctx = {
@@ -42,7 +41,7 @@ test("mention suggestions distinguish groups without reading note contents", asy
   assert.deepEqual(await mentionItems({query:"",ids:["missing"]}, ctx), []);
 });
 
-test("single-note moves show the updated image link before AI review", { skip: !rebaseMarkdownImages }, async () => {
+test("single-note moves show the updated image link before AI review", async () => {
   const { change } = await tools.update_note.execute({ id: "a", folder: "" }, {
     workspace: req => req.kind === "read_document"
       ? { body: "![map](../assets/map.png)", revision: "v1", tags: [] } : ctx.workspace(req),

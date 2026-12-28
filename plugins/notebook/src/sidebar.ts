@@ -1,5 +1,7 @@
-import type { Sidebar, SidebarItem, SidebarEvent, CommandContext, WorkspaceListing } from "@x21labs/beam-plugin-sdk";
-import { folder, rebaseMarkdownImages } from "./draft.ts";
+import {
+  rebaseMarkdownImages, type Sidebar, type SidebarItem, type SidebarEvent, type CommandContext, type WorkspaceListing,
+} from "@x21labs/beam-plugin-sdk";
+import { folder } from "./draft.ts";
 import { noteFolders } from "./library.ts";
 
 const create = [
@@ -69,7 +71,7 @@ export async function handleSidebar(e: SidebarEvent, data: WorkspaceListing, ctx
       await ctx.workspace.createFolder(data.workspace, path, e.value);
     } else if (action === "move" && item?.revision && folder(item.path) !== path) {
       const destination = { workspace: data.workspace, folder: path };
-      if (rebaseMarkdownImages && !item.problem && !item.metadataError) {
+      if (!item.problem && !item.metadataError) {
         const doc = await ctx.workspace.markdown.read(item.id);
         if (doc.revision !== item.revision) throw Error("The note changed. Refresh and try again.");
         const body = rebaseMarkdownImages(doc.body, folder(item.path), path);
