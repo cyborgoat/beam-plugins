@@ -39,6 +39,7 @@ const open = { id: "open", label: "Open in Default Editor", keybinding: shortcut
 const reveal = { id: "reveal", label: "Reveal in Folder", icon: "folder", group: 2 };
 const edit = { id: "note.edit", label: "Edit Note", keybinding: shortcuts.edit };
 const toggle = { id: "preview", label: "Preview", icon: "eye" };
+const editDraft = { id: "back", label: "Edit", icon: "pencil", keybinding: shortcuts.edit };
 const reload = {
   id: "reload", label: "Reload",
   confirmation: { title: "Reload from disk?", description: "Your edits in Beam will be discarded.", confirmLabel: "Reload" },
@@ -259,7 +260,9 @@ async function save(s: State, ctx: CommandContext) {
         s.conflict = true;
         return;
       }
+      const reading = s.reading;
       start(s, saved);
+      s.reading = reading;
     } catch (error) {
       s.draft = { ...d, id };
       s.conflict = true;
@@ -320,16 +323,17 @@ function editor(s: State, d: Draft): FormView {
   const options = groupOptions(s.data!);
   options.push(newGroup);
   const edited = dirty(s);
+  const modeAction = s.reading ? editDraft : toggle;
   return {
     kind: "form", editor: true, layout: "document",
     badge: { icon: "book", label: "Notebook" }, dirty: edited,
-    title: d.id ? "Edit Note" : "New Note",
+    title: s.reading ? "Preview Note" : d.id ? "Edit Note" : "New Note",
     submitLabel: s.conflict ? "Save a Copy" : "Save Note", submitActionId: s.conflict ? "duplicate" : "save",
     notice: s.conflict ? "File changed or moved. Save a copy to keep your edits, or reload to discard them."
       : s.error,
-    toolbar: s.conflict ? [reload] : [toggle],
+    toolbar: s.conflict && !s.reading ? [reload] : [modeAction],
     actions: [
-      toggle, ...(d.id ? [duplicate, open, reveal] : []),
+      modeAction, ...(d.id ? [duplicate, open, reveal] : []),
       ...(d.id && (edited || s.conflict) ? [{ ...reload, group: 3 }] : []),
     ],
     fields: [
@@ -434,13 +438,13 @@ const command = defineCommand<State>({
     };
     if (s.draft) {
       const context = { aiPlaceholder: "Type @ to reference a saved note…", recovery, tab };
-      if (s.reading) {
-        const editDraft = { id: "back", label: "Edit", icon: "pencil", keybinding: shortcuts.edit };
+      if (s.reading && !ctx.capabilities.includes("markdownPreview")) {
         return { ...detail(s.draft), ...context, canGoBack: true, navigationKey: "read",
           toolbar: [editDraft], primaryAction: editDraft, actions: [editDraft, ...(s.draft.id ? [open, reveal] : [])] };
       }
       return { ...editor(s, s.draft), ...context, markdownDocument: true,
-        canGoBack: ctx.presentation !== "tab" && ctx.commandId !== "new", navigationKey: "editor" };
+        ...(s.reading && { markdownPreview: true }),
+        canGoBack: !!s.reading || (ctx.presentation !== "tab" && ctx.commandId !== "new"), navigationKey: "editor" };
     }
     if (ctx.presentation === "picker") {
       const candidates = data.items.filter(item => !item.problem && !item.metadataError);

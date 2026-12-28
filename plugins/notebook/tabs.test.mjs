@@ -197,7 +197,13 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
   assert.equal(empty.preview, undefined);
 
   item = savedItem;
-  const tab = { ...mount, presentation: "tab", capabilities: ["standaloneWindow", "notebookExplorer"] };
+  const tab = { ...mount, presentation: "tab", capabilities: ["standaloneWindow", "notebookExplorer", "markdownPreview"] };
+  send({ ...tab, commandId: "list", snapshot: previewState });
+  const restoredPreview = await last();
+  assert.equal(restoredPreview.markdownPreview, true);
+  assert.equal(restoredPreview.toolbar[0].label, "Edit");
+  event({ type: "action", actionId: restoredPreview.toolbar[0].id });
+  assert.ok(!(await last()).markdownPreview);
   send({ ...tab, argument: JSON.stringify({ notebook: "test", folder: "Work" }) });
   const nested = await last();
   assert.equal(nested.tab.notebook, "test");
@@ -209,6 +215,21 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
   field("title", "Pending rename");
   field("tags", "other,");
   const before = await last();
+  event({ type: "action", actionId: before.toolbar[0].id });
+  const inlinePreview = await last();
+  assert.equal(inlinePreview.kind, "form");
+  assert.equal(inlinePreview.markdownPreview, true);
+  assert.equal(inlinePreview.navigationKey, before.navigationKey);
+  assert.equal(inlinePreview.toolbar[0].label, "Edit");
+  assert.equal(inlinePreview.canGoBack, true);
+  for (const key of ["fields", "layout", "markdownDocument", "tab", "recovery", "submitActionId"]) {
+    assert.deepEqual(inlinePreview[key], before[key]);
+  }
+  event({ type: "pop" });
+  const back = await last();
+  assert.ok(!back.markdownPreview);
+  assert.equal(back.canGoBack, false);
+  assert.deepEqual(back.fields, before.fields);
   item = { ...item, id: "5", path: "Work/Moved.md", revision: doc.revision };
   event({ type: "agent_data_change", documents: { "4": "5" } });
   event({ type: "notes_change" });

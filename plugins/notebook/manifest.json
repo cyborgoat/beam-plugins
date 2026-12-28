@@ -5,7 +5,7 @@
   "name": "Notebook",
   "primaryCommand": "list",
   "alternateNames": ["Quick Notes", "Quick Note"],
-  "version": "0.0.13",
+  "version": "0.0.14",
   "description": "Search Markdown files, organize folders and edit notes in tabs. Use Beam 0.2.2 or later for the file sidebar and automatic editor window.",
   "icon": "book",
   "entry": "dist/index.js",
