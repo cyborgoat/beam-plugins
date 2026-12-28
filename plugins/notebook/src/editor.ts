@@ -15,6 +15,7 @@ export function editor(s: State, d: Draft): FormView {
     submitLabel: s.conflict ? "Save a Copy" : "Save Note", submitActionId: s.conflict ? "duplicate" : "save",
     notice: s.conflict ? "File changed or moved. Save a copy to keep your edits, or reload to discard them."
       : s.error,
+    errors: s.titleError ? { title: s.titleError } : undefined,
     toolbar: s.conflict ? [reload] : undefined,
     actions: [
       ...(d.id ? [duplicate, open, reveal] : []),

@@ -11,12 +11,18 @@ export interface Draft {
   tags: string;
   modified?: number;
 }
-const filename = (path: string) => path.split(/[\\/]/).pop()!;
+export const filename = (path: string) => path.split(/[\\/]/).pop()!;
 export const folder = (path: string) => path.slice(0, Math.max(0, path.length - filename(path).length - 1));
 export const stem = (path: string) => filename(path).replace(/\.(md|markdown)$/i, "");
 export const groupName = (path: string) => path.replaceAll("\\", "/") || "Ungrouped";
 export const tagValue = (tags: string[]) => tags.length ? tags.join(",") + "," : "";
-export const invalid = (name: string) => !name.trim() || /^\.|\.$|[\\/:*?"<>|\x00-\x1f]/.test(name.trim());
+// Use exactly the same name for the proposed destination and the first save.
+export function noteFilename(d: Draft, original?: Draft) {
+  const title = d.title.trim();
+  if (!d.extension) return /\.(md|markdown)$/i.test(title) ? title : title + ".md";
+  return title !== original?.title && /\.(md|markdown)$/i.test(title)
+    ? title.replace(/\.(md|markdown)$/i, d.extension) : title + d.extension;
+}
 
 export function inFolder(draft: Draft, folder: string): Draft {
   return { ...draft, folder, body: rebaseMarkdownImages(draft.body, draft.folder, folder) };

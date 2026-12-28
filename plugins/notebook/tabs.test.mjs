@@ -11,7 +11,7 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
     let value = [];
     if (message.method === "workspace.request") {
       const r = JSON.parse(message.params.request);
-      if (r.kind === "search") value = { workspace: "test", items: item ? [item] : [], folders: ["", "Work"], watching: true };
+      if (r.kind === "search") value = { workspace: "test", items: item ? [{ ...item, revision: doc.revision }] : [], folders: ["", "Work"], watching: true };
       else if (r.kind === "read_document") value = doc;
       else {
         assert.equal(r.kind, writes ? "update_document" : "create_document");
@@ -21,7 +21,8 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
         value = item.id;
       }
       value = JSON.stringify(value);
-    } else if (message.method === "storage.remove") storage.delete(message.params.key);
+    } else if (message.method === "storage.set") storage.set(message.params.key, JSON.parse(message.params.value));
+    else if (message.method === "storage.remove") storage.delete(message.params.key);
     else if (message.method === "storage.get") value = storage.get(message.params.key);
     else { assert.equal(message.method, "storage.list"); value = [...storage.keys()]; }
     send({ type: "rpc_result", id: message.id, ok: true, value });
@@ -53,17 +54,30 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
   send({ ...mount, presentation: "tab", snapshot });
   const detached = await last();
   assert.equal(detached.tab.dirty, true);
+  assert.equal(detached.tab.sidebarDraft.parentId, "group:Work");
+  assert.equal(detached.tab.sidebarDraft.filename, "First.md");
+  assert.equal(writes, 0);
+  field("title", "UI/UX");
+  event({ type: "form_submit", actionId: "save" });
+  const invalid = await last();
+  assert.match(invalid.errors.title, /note title.*UI-UX/);
+  assert.equal(invalid.fields.find(f => f.id === "title").value, "UI/UX");
+  assert.equal(writes, 0);
+  field("title", "First");
   assert.deepEqual(detached.markdownImages, { workspace: "test", folder: "Work" });
   assert.equal(detached.recovery.key, JSON.parse(snapshot).draftKey);
   event({ type: "form_submit", actionId: "save" });
   const saved = await last();
   assert.equal(saved.tab.documentId, "1");
+  assert.equal(saved.tab.sidebarDraft, undefined);
+  assert.equal(item.path, "Work/First.md");
+  assert.equal(saved.sidebar.selected, "1");
   assert.ok(!saved.actions.some(a => a.id === "reload"));
   assert.equal(doc.body, "Final keystroke");
   assert.deepEqual(doc.tags, ["planning"]);
   field("title", "Second");
   event({ type: "tab_save" });
-  assert.deepEqual((await last()).tab, { workspace:"test", title: "Second", dirty: false, documentId: "2" });
+  assert.deepEqual((await last()).tab, { workspace:"test", title: "Second", dirty: false, documentId: "2", newTabArgument: JSON.stringify({workspace:"test",folder:"Work"}) });
   field("body", "My edits");
   doc = { ...doc, revision: "external", body: "External edits" };
   event({ type: "workspace_change" });
@@ -80,6 +94,7 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
   assert.equal((await last()).fields.find(f => f.id === "body").value, "My edits");
   send({ ...mount, commandId: "list", presentation: "picker", openDocuments: ["2"] });
   assert.equal((await last()).sections[0].items[0].accessories[0].text, "Open");
+  assert.equal(JSON.parse(conflict.recovery.value).conflict, true);
   storage.set(conflict.recovery.key, conflict.recovery.value);
   send({ ...mount, commandId: "list", presentation: "inline" });
   const recovered = (await last()).sections[0];
@@ -198,6 +213,19 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
   const nested = await last();
   assert.equal(nested.sidebar.sections[0].kind,"tree");
   assert.equal(nested.tab.workspace, "test");
+  assert.equal(nested.tab.sidebarDraft.filename, undefined);
+  assert.equal(nested.tab.sidebarDraft.untitledSuffix, ".md");
+  assert.equal(nested.tab.sidebarDraft.parentId, "group:Work");
+  event({ type: "form_submit", actionId: "save" });
+  assert.match((await last()).errors.title, /Enter a note title/);
+  field("title", "Draft.markdown");
+  field("folder", "");
+  const toRoot = await last();
+  assert.equal(toRoot.tab.sidebarDraft.filename, "Draft.markdown");
+  assert.equal(toRoot.tab.sidebarDraft.parentId, undefined);
+  assert.deepEqual(JSON.parse(toRoot.tab.newTabArgument), { workspace: "test", folder: "" });
+  assert.equal(toRoot.errors, undefined);
+  assert.equal(writes, 2);
   assert.equal(nested.fields.find(f => f.id === "folder").value, "Work");
   assert.equal(nested.fields.find(f => f.id === "title").value, "");
   send({ ...tab, commandId: "list", documentId: "4" });
@@ -224,4 +252,24 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
   assert.equal(copy.draft.tags, "other,");
   assert.equal(copy.draft.body, "Keep this draft");
   assert.equal(writes, 2);
+
+  send({ ...mount, commandId:"list", presentation:"inline" });
+  await last();
+  event({type:"filter_change", value:"group:Work"});
+  const filtered = await last();
+  const rename = filtered.actions.find(a => a.id === "group.rename");
+  assert.equal(rename.payload, "Work");
+  assert.ok(filtered.actions.find(a => a.id === "group.trash")?.style === "destructive");
+  event({ type:"action", actionId:rename.id, payload:rename.payload });
+  const group = await last();
+  assert.equal(group.fields[0].value, "Work");
+  assert.equal(group.fields.length, 1);
+  field("name","UI/UX");
+  event({type:"form_submit",actionId:"renameGroup"});
+  assert.match((await last()).errors.name, /UI-UX/);
+  event({type:"pop"});
+  event({type:"filter_change",value:":new:"});
+  field("name","NUL");
+  event({type:"form_submit",actionId:"createGroup"});
+  assert.match((await last()).errors.name, /reserved/);
 });

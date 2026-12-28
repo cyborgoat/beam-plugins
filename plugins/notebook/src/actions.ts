@@ -2,7 +2,14 @@ import { shortcuts } from "@x21labs/beam-plugin-sdk";
 
 export const newGroup = { value: ":new:", label: "New Group…", icon: "plus-circle" };
 export const open = { id: "open", label: "Open in Default Editor", keybinding: shortcuts.open, group: 2 };
-export const reveal = { id: "reveal", label: "Reveal in Folder", icon: "folder", group: 2 };
+const manager = /Mac/.test(navigator.platform) ? "Finder" : "File Explorer";
+const revealLabel = "Reveal in " + manager;
+export const reveal = { id: "reveal", label: revealLabel, icon: "folder", group: 2 };
+export const groupActions = [
+  { id: "group.rename", label: "Rename Group", group: 3 },
+  { id: "group.reveal", label: "Reveal Group in " + manager, group: 3 },
+  { id: "group.trash", label: "Move Group to Trash", style: "destructive" as const, group: 4 },
+];
 export const edit = { id: "note.edit", label: "Edit Note", keybinding: shortcuts.edit };
 export const reload = {
   id: "reload", label: "Reload",

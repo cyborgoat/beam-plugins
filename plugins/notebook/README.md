@@ -2,7 +2,7 @@
 
 Connect a **Workspace folder** in Settings → Plugins → Notebook → Settings, or choose **Open Notebook** and choose a folder. Beam reads local `.md` and `.markdown` files in that folder and its subfolders.
 
-Notebook requires Beam 0.2.4 or later. Keep saved data when reinstalling to retain your workspace folder. Beam also remembers the folder across compatible plugin updates.
+This build requires Beam with workspace file drops, folder actions and sidebar drafts. For local testing, [build with the matching SDK](../../README.md#verify-an-unreleased-sdk). Keep saved data when reinstalling to retain your workspace folder. Beam also remembers the folder across compatible plugin updates.
 
 ## Launcher commands
 
@@ -40,15 +40,23 @@ Click a Markdown file once in **Files** to preview it in a temporary tab with an
 
 Groups follow your folders, including empty subfolders. Ungrouped files appear at the root. Drag the divider to resize the sidebar or press ⌘B (Windows Ctrl+B) to toggle it. Beam remembers your layout for each notebook and temporarily hides the sidebar when Beam AI needs the space. Use the sidebar button to reopen the tree over the editor.
 
-- Right-click a group to create a note or subgroup there. Use the header buttons or right-click empty space to create at the root.
-- Drag a file onto a group, or onto the header or empty space to move it to the root. You can also right-click a file and choose **Move to**, **Reveal in Folder** or **Open in Default Editor**.
+- Right-click a group to create a note or subgroup there. Use the **Files** header buttons or right-click empty space to create at the root.
+- Right-click a group and choose **Rename Group** to edit its name in place. Press Enter to confirm or Escape to cancel. A rename changes the directory only. Check links from other notes that mention the old path.
+- **Move to Trash** moves the entire group, including subgroups and files, to the system Trash after confirmation. Open edits stay in recoverable drafts. Choose a group before saving them.
+- If a group contains images or other files outside Notebook’s access, Beam asks before renaming or trashing the group. Those files move with the folder and stay private.
+- In the launcher, filter by a group and open **Actions** to rename, reveal or trash it. The notebook root cannot be renamed or removed.
+- Drag a file onto a group, or onto the header or empty space to move it to the root. You can also right-click a file and choose **Move to**, **Reveal in Finder** (**Reveal in File Explorer** on Windows) or **Open in Default Editor**. You can also reveal a group from its menu.
 - Moves take effect on disk immediately. Unsaved edits stay in their tab until you save. Discarding the edits leaves the file in its new group.
 
 ## Write and organize
 
-In **New Note**, press Enter in the title to focus the body. The title becomes the filename. Avoid slashes, reserved characters and leading or trailing dots.
+In the editor window, **+**, ⌘N and ⌘T (Windows Ctrl+N and Ctrl+T) start a new note in the active note’s group. If no group is active, the new note starts at the root.
 
-- **Group** corresponds to one folder. Root-level notes are **Ungrouped**. Choose the folder under the title to move the note on save. Choose **New Group…** to create a subfolder immediately, even while drafting. Pick its parent to nest it. Rename or delete folders in Finder or File Explorer.
+Every open new note appears in **Files** with a **Draft** badge. Look for `Untitled.md` or `Untitled 2.md` until you enter a title. The entry follows the title and group you choose. Hover to check the proposed notebook-relative path. Click a draft to return to its tab.
+
+Enter a title before saving. Press Enter in the title to focus the body. If a title or group name is invalid, correct it in place. For example, use `UI-UX` because `/` separates folders. **Save Note** creates the Markdown file. Discarding a draft removes its entry from **Files**.
+
+- **Group** corresponds to one folder. Root-level notes are **Ungrouped**. Choose the folder under the title to move the note on save. Choose **New Group…** to create a subfolder immediately, even while drafting. Pick its parent to nest it.
 - **Tags** can contain spaces. Type a tag and press Enter or comma, or pick a suggestion. Select the × to remove a tag. Capitalization differences do not create duplicates. Beam stores tags in YAML front matter, for example `tags: ["release","team"]`. The editor and **Copy Markdown** show the body without front matter.
 - **New Note** inherits the active group or tag filter. **Duplicate** carries over the group, tags and body. Choose **Rename** to focus the title. To move a note or change its tags, open **Edit Note** and use **Group** or **Tags**. You can also create a group from **All Notes → New Group…**.
 
@@ -56,9 +64,13 @@ Notes open in **Rich text**. Use **Source** for the exact Markdown and **Rich te
 
 ### Images
 
-Paste a screenshot or choose **Insert Image**. Beam saves pasted images and copies from outside the notebook immediately to `assets/` at the notebook root. Undoing an insertion or discarding a draft leaves the file there. Choosing a picture already in the notebook links to it in place. The assets group appears in the sidebar when it contains Markdown notes.
+Paste a screenshot or choose **Insert Image**. Beam saves the image immediately beside the note, using the selected group for an unsaved draft. An image already in that folder is linked in place. Images chosen from elsewhere are copied. Undoing an insertion or discarding a draft leaves the image on disk. Existing `assets/` folders and links stay intact.
 
-To link a file without copying it, write a Markdown image link in Source, such as `![Plan](../assets/plan.png)` or `![Plan](</Users/me/Pictures/Plan A.png>)`. Relative paths start from the note’s group. Absolute paths depend on the current computer. Beam displays local PNG, JPEG, GIF and WebP images up to 8 MiB, including files outside the notebook. Click a picture to enlarge it, click again for actual size, and press Escape to close. When you move a single note, Notebook updates relative image links and leaves absolute paths unchanged. Moves made in Finder or File Explorer do not update the Markdown.
+Drag files from Finder or File Explorer onto a group in **Files**, or onto empty space for the notebook root. Beam copies each file with its original name, up to 8 MiB per file. It skips name conflicts and reports any failures. Dropping files here leaves the note text unchanged. Markdown files appear as notes. Click a supported image to preview it, or click another attachment to reveal it in Finder or File Explorer. Right-click an image to reveal it too. Only Beam handles attachments. Notebook and Beam AI still have access only to Markdown.
+
+Drag an image or other attachment within **Files** to move it to a different group. Drop on empty space for the root, or right-click and choose **Move to**. Beam leaves note text unchanged. Update links to the moved file manually.
+
+To link a file without copying it, write a Markdown image link in Source, such as `![Plan](plan.png)` or `![Plan](</Users/me/Pictures/Plan A.png>)`. Relative paths start from the note’s group. Absolute paths depend on the current computer. Beam displays local PNG, JPEG, GIF and WebP images up to 8 MiB, including files outside the notebook. Click a picture to enlarge it, click again for actual size, and press Escape to close. When you move a single note, Notebook updates relative image links and leaves absolute paths unchanged. Moves made in Finder or File Explorer do not update the Markdown.
 
 ### Keyboard and code blocks
 
@@ -114,7 +126,7 @@ Type `@` in chat and choose **Notebook** or a specific action such as **List not
 
 Connect your Markdown folder in Notebook. Enable **Allow agent tool calls** and **Notebook** under **Settings → Beam AI → Tools**. Choose **Beam AI** or press ⌘J / Ctrl+J in the launcher or editor. Press the same shortcut again or click **×** to collapse the panel. The launcher keeps its notebook conversation when you open a note. The editor window keeps one conversation, including unsent text and replies in progress, as you open files, switch tabs or close individual tabs. You can ask the assistant to search, read, create, edit, move, duplicate, tag, pin or trash notes. For example, try “Find my project kickoff note and append a section for open questions.”
 
-The model can receive saved note bodies. If an approved edit overlaps an unsaved change, Notebook keeps your draft and flags the conflict. You choose which edits to apply. Folder operations include creating, renaming, moving and sending folders to Trash. Review every affected note before confirming a folder removal. Mixed folders and symbolic links block moves and removals. Reconnect the folder if Beam asks after a plugin update.
+The model can receive saved note bodies. If an approved edit overlaps an unsaved change, Notebook keeps your draft and flags the conflict. You choose which edits to apply. Folder operations include creating, renaming, moving and sending folders to Trash. Review every affected note before confirming a folder removal. Beam AI cannot move or remove mixed folders or folders containing symbolic links. Reconnect the folder if Beam asks after a plugin update.
 
 ### Referencing saved notes
 

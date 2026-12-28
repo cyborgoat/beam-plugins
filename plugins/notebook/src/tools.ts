@@ -1,6 +1,6 @@
 import { folder as parentFolder, stem, groupName } from "./draft.ts";
 import {
-  workspaceFlagKey, parseTags, rebaseMarkdownImages, reviewField, toolReview, type WorkspaceEffect,
+  workspaceNameError, workspaceFlagKey, parseTags, rebaseMarkdownImages, reviewField, toolReview, type WorkspaceEffect,
   type ReviewSection, type MentionItems, type ToolDefinition, type ToolField, type ToolReview,
 } from "@x21labs/beam-plugin-sdk";
 
@@ -11,7 +11,8 @@ const fields = { title: text, folder, body: text, tags: { type: "array", items: 
   ToolField
 >;
 function valid(name: string) {
-  if (!name || /^\.|\.$|[\\/:*?"<>|\x00-\x1f]/.test(name)) throw Error("Invalid name.");
+  const error = workspaceNameError(name);
+  if (error) throw Error(error);
   return name;
 }
 function tool(

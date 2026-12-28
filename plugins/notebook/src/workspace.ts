@@ -5,19 +5,6 @@ import { filterFor } from "./library.ts";
 export const find = (s: State, id?: string) => s.data?.items.find(item => item.id === id);
 export const sharedTab = (ctx: Pick<CommandContext, "presentation">) => ctx.presentation === "tab";
 
-// Trash must still confirm the revision selected by the user, even in a list-only view.
-export async function rememberRevision(s: State, ctx: CommandContext) {
-  s.trashRevision = undefined;
-  const item = find(s, s.selected);
-  if (!item || item.problem || item.metadataError) return;
-  try {
-    const revision = item.revision ?? (await ctx.workspace.markdown.read(item.id)).revision;
-    s.trashRevision = { itemId: item.id, revision };
-  } catch {
-    // A stale or unreadable selection cannot authorize deletion.
-  }
-}
-
 export async function readRecoveries(s: State, ctx: CommandContext) {
   s.recovered = [];
   if (!s.data || ctx.presentation !== "inline" || ctx.commandId !== "list") return;
@@ -44,9 +31,7 @@ export async function load(s: State, ctx: CommandContext, rescan = true) {
   s.data = data;
   if (!s.draft && rescan) await readRecoveries(s, ctx);
   if (s.data && s.filter !== "all") s.filter = filterFor(s.data, s.filter).value;
-  if (!s.data || !find(s, s.selected)) s.trashRevision = undefined;
   if (s.error === reconnect) s.error = undefined;
-  if (ctx.presentation !== "picker" && !s.draft && (rescan || !s.trashRevision)) await rememberRevision(s, ctx);
   return true;
 }
 export async function pin(s: State, ctx: CommandContext, id: string, on: boolean) {

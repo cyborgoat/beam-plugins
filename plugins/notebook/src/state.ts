@@ -5,6 +5,7 @@ export interface Recovery {
   workspace: string;
   draft: Draft;
   original?: Draft;
+  conflict?: boolean;
   modified: number;
 }
 export interface State {
@@ -16,11 +17,12 @@ export interface State {
   filter: string;
   pins: Set<string>;
   selected?: string;
-  trashRevision?: { itemId: string; revision: string };
   draft?: Draft;
   original?: Draft;
   focus?: string;
   conflict?: boolean;
   error?: string;
-  group?: { name: string; parent: string; error?: string };
+  titleError?: string;
+  remappedIds?: Record<string, string | null>;
+  group?: { name: string; parent: string; path?: string; error?: string };
 }

@@ -1,8 +1,9 @@
 import {
-  rebaseMarkdownImages, type Sidebar, type SidebarItem, type SidebarEvent, type CommandContext, type WorkspaceListing,
+  rebaseMarkdownImages, type Sidebar, type TabMetadata, type SidebarItem, type SidebarEvent, type CommandContext, type WorkspaceListing,
 } from "@x21labs/beam-plugin-sdk";
-import { folder } from "./draft.ts";
-import { noteFolders } from "./library.ts";
+import { filename, folder, noteFilename, type Draft } from "./draft.ts";
+import { groupActions, reveal } from "./actions.ts";
+import { manageGroup } from "./groups.ts";
 
 const create = [
   { id: "new", label: "New Note", icon: "plus" },
@@ -11,26 +12,40 @@ const create = [
 const open = { id: "open", label: "Open" };
 const move = { id: "move", label: "Move to", chooseTarget: true };
 const external = [
-  { id: "reveal", label: "Reveal in Folder" },
+  { id: reveal.id, label: reveal.label },
   { id: "external", label: "Open in Default Editor" },
 ];
-const name = (path: string) => path.split(/[\\/]/).pop()!;
+export const tabArgument = (workspace: string, folder: string) => JSON.stringify({ workspace, folder });
+
+export function draftRow(draft: Draft): TabMetadata["sidebarDraft"] {
+  if (draft.id) return;
+  return {
+    sectionId: "files",
+    parentId: draft.folder ? "group:" + draft.folder : undefined,
+    folder: draft.folder,
+    filename: draft.title.trim() ? noteFilename(draft) : undefined,
+    untitledSuffix: ".md",
+  };
+}
 const compare = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 const cache = new WeakMap<WorkspaceListing, Sidebar>();
 
-export function fileSidebar(data: WorkspaceListing, selected?: string): Sidebar {
+export function fileSidebar(data: WorkspaceListing, selected?: string, remappedIds?: Sidebar["remappedIds"]): Sidebar {
   const previous = cache.get(data);
-  if (previous && previous.selected === selected) return previous;
-  const folders = noteFolders(data);
+  if (previous && previous.selected === selected && previous.remappedIds === remappedIds) return previous;
+  const { folders } = data;
   const groups = new Map(folders.map((path) => [path, [] as SidebarItem[]]));
   for (const path of folders)
     if (path)
       groups.get(folder(path))?.push({
         id: "group:" + path,
-        title: name(path),
+        title: filename(path),
         children: groups.get(path),
         dropTarget: true,
-        actions: create,
+        workspaceFolder: path,
+        actions: [...create, ...groupActions.map(({id, label, style}) => id === "group.rename"
+          ? { id, label, prompt: "Group name", promptValue: filename(path) }
+          : { id, label: id === "group.trash" ? "Move to Trash" : reveal.label, style })],
         icon: "folder",
       });
   for (const item of data.items)
@@ -38,10 +53,10 @@ export function fileSidebar(data: WorkspaceListing, selected?: string): Sidebar 
       id: item.id,
       documentId: item.id,
       previewTab: true,
-      title: name(item.path),
+      title: filename(item.path),
       icon: "file",
-      draggable: !!item.revision,
-      actions: [open, ...(item.revision ? [move] : []), ...external],
+      draggable: true,
+      actions: [open, move, ...external],
     });
   for (const children of groups.values())
     children.sort((a, b) => Number(!!b.children) - Number(!!a.children) || compare.compare(a.title, b.title));
@@ -49,7 +64,9 @@ export function fileSidebar(data: WorkspaceListing, selected?: string): Sidebar 
     id: data.workspace,
     title: "Files",
     rootLabel: "Root folder",
+    workspaceFiles: { workspace: data.workspace, sectionId: "files", acceptDrops: true },
     selected,
+    remappedIds,
     actions: create,
     sections: [{ kind: "tree", id: "files", items: groups.get("") ?? [] }],
   };
@@ -64,12 +81,14 @@ export async function handleSidebar(e: SidebarEvent, data: WorkspaceListing, ctx
   const action = e.type === "sidebar_drop" ? "move" : e.actionId;
   const target = e.type === "sidebar_drop" ? e.targetId : action === "move" ? e.value : e.itemId;
   const path = target?.replace(/^group:/, "") ?? "";
-  if (action === "new" || action === "group" || action === "move") {
+  if (e.type === "sidebar_action" && (action === "group" || action.startsWith("group."))) {
+    await manageGroup(ctx, data, action, path, e.value);
+    return;
+  }
+  if (action === "new" || action === "move") {
     if (!data.folders.includes(path)) throw Error("This group no longer exists.");
-    if (action === "new") return ctx.tabs.create(JSON.stringify({ workspace: data.workspace, folder: path }));
-    if (action === "group" && e.type === "sidebar_action" && e.value) {
-      await ctx.workspace.createFolder(data.workspace, path, e.value);
-    } else if (action === "move" && item?.revision && folder(item.path) !== path) {
+    if (action === "new") return ctx.tabs.create(tabArgument(data.workspace, path));
+    if (item && folder(item.path) !== path) {
       const destination = { workspace: data.workspace, folder: path };
       if (!item.problem && !item.metadataError) {
         const doc = await ctx.workspace.markdown.read(item.id);
@@ -77,7 +96,7 @@ export async function handleSidebar(e: SidebarEvent, data: WorkspaceListing, ctx
         const body = rebaseMarkdownImages(doc.body, folder(item.path), path);
         if (body !== doc.body) {
           await ctx.workspace.markdown.update(item.id, item.revision, {
-            ...destination, title: name(item.path), tags: doc.tags, body,
+            ...destination, title: filename(item.path), tags: doc.tags, body,
           });
           return;
         }

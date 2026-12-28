@@ -1,15 +1,16 @@
 import type { State, Recovery } from "./state.ts";
-import { newGroup, edit } from "./actions.ts";
+import { groupActions, newGroup, edit } from "./actions.ts";
 import { filterFor, groupOptions, actions, hasTag, modifiedLabel } from "./library.ts";
 import { editor } from "./editor.ts";
-import { sharedTab, find, load, rememberRevision, readRecoveries, pin, readPins } from "./workspace.ts";
-import { fileSidebar, handleSidebar } from "./sidebar.ts";
+import { sharedTab, find, load, readRecoveries, pin, readPins } from "./workspace.ts";
+import { draftRow, fileSidebar, handleSidebar, tabArgument } from "./sidebar.ts";
+import { manageGroup, message } from "./groups.ts";
 import { dirty, start, add, copyDraft, recoveryFor, removeCopy, changed, beginGroup, saveGroup, save } from "./session.ts";
 import { allNotes, openNote } from "./widget.ts";
-import { inFolder, folder, fromFile, groupName, invalid, stem, tagValue } from "./draft.ts";
+import { inFolder, filename, folder, fromFile, groupName, stem, tagValue } from "./draft.ts";
 import { tools, mentionItems } from "./tools.ts";
 import {
-  defineCommand, definePlugin, readListPreference, saveListPreference, shortcuts,
+  defineCommand, definePlugin, readListPreference, saveListPreference, shortcuts, workspaceNameError,
   type ActionItem, type CommandContext,
   type PluginEvent, type SidebarEvent,
 } from "@x21labs/beam-plugin-sdk";
@@ -81,19 +82,23 @@ const command = defineCommand<State>({
     const tab = s.draft && ctx.capabilities.includes("standaloneWindow") ? {
       ...(ctx.presentation === "inline" ? { openInWindow: true } : {}),
       workspace: data.workspace,
-      documentId: s.draft.id ? s.draft.id : undefined,
+      documentId: s.draft.id,
+      newTabArgument: tabArgument(data.workspace, s.draft.folder),
+      ...(!s.draft.id && { sidebarDraft: draftRow(s.draft) }),
       title: s.draft.title, dirty: dirty(s) || !!s.group?.name || !!s.conflict || (!s.draft.id && !!s.draft.title),
     } : undefined;
     const recovery = recoveryFor(s);
-    const sidebar = sharedTab(ctx) ? fileSidebar(data, s.draft?.id) : undefined;
+    const sidebar = sharedTab(ctx) ? fileSidebar(data, s.draft?.id, s.remappedIds) : undefined;
     if (s.group) return {
       recovery, sidebar, tab: ctx.presentation === "tab" ? tab : undefined,
-      kind: "form", canGoBack: true, navigationKey: "group", title: "New Group", submitLabel: "Create Group", submitActionId: "createGroup",
-      notice: s.group.error, dirty: !!s.group.name,
+      kind: "form", canGoBack: true, navigationKey: "group", title: s.group.path ? "Rename Group" : "New Group",
+      submitLabel: s.group.path ? "Rename Group" : "Create Group", submitActionId: s.group.path ? "renameGroup" : "createGroup",
+      errors: s.group.error ? { name: s.group.error } : undefined,
+      dirty: s.group.name !== (s.group.path ? filename(s.group.path) : ""),
       fields: [
         { kind: "text", id: "name", label: "Group name", value: s.group.name, placeholder: "Design", required: true },
-        { kind: "select", id: "parent", label: "Create inside", value: s.group.parent,
-          options: groupOptions(data).map(option => option.value ? option : { ...option, label: "Notes folder" }) },
+        ...(s.group.path ? [] : [{ kind: "select" as const, id: "parent", label: "Create inside", value: s.group.parent,
+          options: groupOptions(data).map(option => option.value ? option : { ...option, label: "Notes folder" }) }]),
       ],
     };
     if (s.draft) return {
@@ -118,6 +123,7 @@ const command = defineCommand<State>({
       };
     }
     const filter = filterFor(data, s.filter);
+    const selectedGroup = filter.value.startsWith("group:") && filter.value.slice(6);
     const matches = data.items.filter(item => {
       if (filter.value === "pinned") return s.pins.has(item.id);
       if (filter.value.startsWith("tag:")) return hasTag(item.tags ?? [], filter.value.slice(4));
@@ -139,7 +145,8 @@ const command = defineCommand<State>({
       searchPlaceholder: "Search notes, groups, or #tags…", filter,
       trackSelection: true,
       header: warning ? { title: warning } : undefined,
-      actions: [create, refresh], primaryAction: create,
+      actions: [create, refresh, ...(selectedGroup ? groupActions.map(action => ({ ...action, payload: selectedGroup })) : [])],
+      primaryAction: create,
       emptyState: {
         title: filtered ? "No matching notes" : "No Markdown notes yet",
         description: filtered ? "Create a note here or switch to All Notes." : "Create your first note or add Markdown files to your folder.",
@@ -169,12 +176,16 @@ const command = defineCommand<State>({
   async onEvent(e: PluginEvent, s, ctx) {
     if (e.type.startsWith("sidebar_") && s.data && sharedTab(ctx)) {
       try { await handleSidebar(e as SidebarEvent, s.data, ctx); }
-      catch (error) { await ctx.showToast(String(error)); }
+      catch (error) {
+        // Prompt failures go back to the still-mounted field via the event acknowledgement.
+        if (e.type === "sidebar_action" && (e.actionId === "group" || e.actionId === "group.rename")) throw error;
+        s.error = message(error);
+      }
       return;
     }
     if (e.type === "agent_data_change" || e.type === "workspace_change") {
       if (!sharedTab(ctx)) s.pins = await readPins(ctx);
-      return changed(s, ctx, e.type === "agent_data_change" ? e.documents ?? {} : undefined);
+      return e.type === "agent_data_change" ? changed(s, ctx, e.documents ?? {}, e.folder) : changed(s, ctx);
     }
     if (e.type === "tab_save") {
       if (s.group?.name) await saveGroup(s, ctx);
@@ -196,7 +207,6 @@ const command = defineCommand<State>({
     }
     if (e.type === "selection_change" && !s.draft && !s.group) {
       s.selected = e.itemId;
-      if (ctx.presentation !== "picker") return rememberRevision(s, ctx);
       return;
     }
     if (e.type === "search_change") {
@@ -216,6 +226,7 @@ const command = defineCommand<State>({
       } else if (s.draft) {
         if (e.fieldId === "folder" && e.value === newGroup.value) return beginGroup(s);
         s.error = undefined;
+        if (e.fieldId === "title" || e.fieldId === "folder") s.titleError = undefined;
         s.editedAt = Date.now();
         s.draft = e.fieldId === "folder" ? inFolder(s.draft, e.value) : { ...s.draft, [e.fieldId]: e.value };
         if (!dirty(s) && (s.draft.id || !s.draft.title)) await removeCopy(s, ctx);
@@ -228,6 +239,18 @@ const command = defineCommand<State>({
       return save(s, ctx);
     }
     if (e.type !== "action") return;
+    if (e.actionId.startsWith("group.") && s.data) {
+      const path = e.payload;
+      if (typeof path !== "string" || !path || s.filter !== "group:" + path || !s.data.folders.includes(path)) {
+        s.error = "Select an existing group first.";
+        return;
+      }
+      if (e.actionId === "group.rename") return beginGroup(s, path);
+      s.error = undefined;
+      try { await manageGroup(ctx, s.data, e.actionId, path); }
+      catch (error) { s.error = message(error); }
+      return;
+    }
     const d = s.draft;
     switch (e.actionId) {
       case "transferred":
@@ -255,7 +278,8 @@ const command = defineCommand<State>({
         s.draft = copy.draft;
         s.original = copy.original;
         s.selected = copy.draft.id;
-        s.conflict = false;
+        // A conflict can share the latest revision while retaining an older field base.
+        s.conflict = !!copy.draft.id && !!copy.conflict;
         if (copy.draft.id) await changed(s, ctx);
         return;
       }
@@ -266,7 +290,7 @@ const command = defineCommand<State>({
         }
         return;
       case create.id:
-        return add(s, s.query.includes("#") || invalid(s.query) || /\.(md|markdown)$/i.test(s.query) ? "" : s.query);
+        return add(s, s.query.includes("#") || workspaceNameError(s.query) || /\.(md|markdown)$/i.test(s.query) ? "" : s.query);
       case "refresh":
         await load(s, ctx);
         return;

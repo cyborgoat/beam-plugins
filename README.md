@@ -10,7 +10,7 @@ See the [future plugin memo](FUTURE_PLUGINS.md) for proposed workflows and SDK w
 
 Every plugin in this repository is optional. In Beam, open **Settings → Plugins**, browse the catalog and choose **Install**. Beam AI is built into the app.
 
-Notebook requires Beam 0.2.4 or later. Passwords requires Beam 0.2.3 or later.
+This checkout’s Notebook uses the [matching development SDK](#verify-an-unreleased-sdk) and Beam build with workspace folder actions. Passwords requires Beam 0.2.3 or later.
 
 ## Create a plugin
 
@@ -103,7 +103,7 @@ For a larger working example, open a screenshot or follow the source links below
 
 ### Notebook editor
 
-Click a file in the Notebook sidebar to open a temporary tab. Double-click it or start editing to keep the tab open. Beam AI keeps the same conversation as you switch files. Drag files between groups in the sidebar. The saved file moves immediately and your unsaved changes stay in the tab.
+Click a file in the Notebook sidebar to open a temporary tab. Double-click it or start editing to keep the tab open. Beam AI keeps the same conversation as you switch files. Find new notes under their intended group with a **Draft** badge until you save. Right-click a group to rename, reveal or trash it. Drag files between groups in the sidebar. The saved file moves immediately and your unsaved changes stay in the tab.
 
 <img src="plugins/notebook/previews/files.webp" width="680" alt="Notebook with nested groups and a launch checklist open in the editor.">
 

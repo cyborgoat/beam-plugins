@@ -1,8 +1,9 @@
-import { parseTags, type CommandContext } from "@x21labs/beam-plugin-sdk";
-import { edited as hasEdits, mergeNote, fromFile, inFolder, invalid, tagValue, type Draft } from "./draft.ts";
+import { parseTags, workspaceNameError, type CommandContext, type WorkspaceFolderChange } from "@x21labs/beam-plugin-sdk";
+import { edited as hasEdits, filename, folder, mergeNote, fromFile, inFolder, noteFilename, tagValue, type Draft } from "./draft.ts";
+import { groupChanged, manageGroup, message } from "./groups.ts";
 import { hasTag } from "./library.ts";
 import type { State, Recovery } from "./state.ts";
-import { find, load, rememberRevision } from "./workspace.ts";
+import { find, load } from "./workspace.ts";
 
 const selectedFolder = (s: State) => s.filter.startsWith("group:") ? s.filter.slice(6) : "";
 export const dirty = (s: State) => hasEdits(s.draft, s.original);
@@ -13,6 +14,7 @@ export function start(s: State, draft?: Draft, focus?: string) {
   s.focus = focus;
   s.conflict = false;
   s.error = undefined;
+  s.titleError = undefined;
 }
 export function add(s: State, title: string) {
   const tags = s.filter.startsWith("tag:") ? [s.filter.slice(4)] : [];
@@ -26,7 +28,7 @@ export function copyDraft(s: State, d: Draft) {
 }
 export function recoveryFor(s: State) {
   if (!s.draftKey || !s.draft || !s.data || (!dirty(s) && (s.draft.id || !s.draft.title))) return;
-  const value: Recovery = { workspace: s.data.workspace, draft: s.draft, original: s.original, modified: s.editedAt! };
+  const value: Recovery = { workspace: s.data.workspace, draft: s.draft, original: s.original, conflict: s.conflict, modified: s.editedAt! };
   return { key: s.draftKey, value: JSON.stringify(value) };
 }
 
@@ -36,7 +38,9 @@ export async function removeCopy(s: State, ctx: CommandContext) {
 
 type DocumentChanges = Record<string, string | null>;
 
-export async function changed(s: State, ctx: CommandContext, documents?: DocumentChanges) {
+export async function changed(s: State, ctx: CommandContext, documents?: DocumentChanges, group?: WorkspaceFolderChange) {
+  s.remappedIds = undefined;
+  if (group) await groupChanged(s, ctx, group, documents ?? {});
   const d = s.draft;
   if (s.selected && documents && Object.hasOwn(documents, s.selected)) {
     s.selected = documents[s.selected] ?? undefined;
@@ -52,7 +56,6 @@ export async function changed(s: State, ctx: CommandContext, documents?: Documen
       s.error = "The previous note was moved to Trash.";
     } else {
       start(s);
-      await rememberRevision(s, ctx);
     }
     return;
   }
@@ -77,24 +80,22 @@ export async function changed(s: State, ctx: CommandContext, documents?: Documen
     s.conflict = true;
   }
 }
-export function beginGroup(s: State) {
-  s.group = { name: "", parent: s.draft?.folder ?? selectedFolder(s) };
+export function beginGroup(s: State, path?: string) {
+  s.group = path ? { name: filename(path), parent: folder(path), path }
+    : { name: "", parent: s.draft?.folder ?? selectedFolder(s) };
 }
 export async function saveGroup(s: State, ctx: CommandContext) {
   const g = s.group!;
-  if (invalid(g.name)) {
-    g.error = "Enter a group name without slashes, reserved characters or leading or trailing dots.";
-    return;
-  }
   try {
-    const path = await ctx.workspace.createFolder(s.data!.workspace, g.parent, g.name);
+    const path = await manageGroup(ctx, s.data!, g.path ? "group.rename" : "group", g.path ?? g.parent, g.name);
+    if (typeof path !== "string") return;
     if (s.draft) s.draft = inFolder(s.draft, path);
     else { s.filter = "group:" + path; s.query = ""; }
     s.group = undefined;
     await load(s, ctx);
   } catch (error) {
     if (!s.group) throw error;
-    g.error = String(error);
+    g.error = message(error);
   }
 }
 export async function save(s: State, ctx: CommandContext) {
@@ -106,20 +107,18 @@ export async function save(s: State, ctx: CommandContext) {
     await load(s, ctx);
     return;
   }
-  if (invalid(d.title)) {
-    s.error = "Enter a title without slashes, reserved characters or leading or trailing dots.";
-    return;
-  }
-  const name = d.title.trim();
-  const title = d.extension && name !== s.original?.title && /\.(md|markdown)$/i.test(name)
-    ? name.replace(/\.(md|markdown)$/i, d.extension) : name + d.extension;
+  s.titleError = workspaceNameError(d.title, "note title");
+  if (s.titleError) return;
+  const title = noteFilename(d, s.original);
   let id = d.id;
   try {
     const input = { workspace: s.data!.workspace, folder: d.folder, title, tags: parseTags(d.tags), body: d.body };
     id = d.id ? await ctx.workspace.markdown.update(d.id, d.revision!, input)
       : await ctx.workspace.markdown.create(input, d.header);
   } catch (error) {
-    s.error = String(error);
+    const reason = message(error);
+    if (/name|path is too long/i.test(reason)) s.titleError = reason;
+    else s.error = reason;
     if (d.id) await changed(s, ctx);
     return;
   }

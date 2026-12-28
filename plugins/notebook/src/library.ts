@@ -29,24 +29,19 @@ export function actions(s: State, item: WorkspaceItem): ActionItem[] {
     { ...duplicate, label: "Duplicate", group: 2 }, open, reveal,
     {
       id: "trash", keybinding: shortcuts.delete, label: "Move to Trash", group: 4, style: "destructive",
-      payload: s.trashRevision?.itemId === item.id ? s.trashRevision.revision : undefined,
+      payload: item.revision,
       confirmation: { title: "Move to Trash?", description: item.path, confirmLabel: "Move to Trash" },
     },
   ];
 }
-// The SDK's default image folder should only appear as a group if it has notes.
-export function noteFolders(data: WorkspaceListing) {
-  const assets = (path: string) => /^assets(?:[\\/]|$)/.test(path);
-  return data.items.some(item => assets(item.path)) ? data.folders : data.folders.filter(path => !assets(path));
-}
 export function groupOptions(data: WorkspaceListing) {
-  return noteFolders(data).map(value => ({ value, label: groupName(value), icon: "folder" }));
+  return data.folders.map(value => ({ value, label: groupName(value), icon: "folder" }));
 }
 export function filterFor(data: WorkspaceListing, value: string): ListFilter {
   const groups = [
     { options: [{ value: "all", label: "All Notes" }, { value: "pinned", label: "Pinned", icon: "star" },
       { value: "group:", label: "Ungrouped", icon: "inbox" }, newGroup] },
-    { title: "Groups", options: noteFolders(data).filter(Boolean).map(path => ({
+    { title: "Groups", options: data.folders.filter(Boolean).map(path => ({
       value: "group:" + path, label: groupName(path), icon: "folder",
     })) },
     { title: "Tags", options: (data.tags ?? []).map(tag => ({ value: "tag:" + tag, label: "#" + tag, icon: "tag" })) },

@@ -28,9 +28,26 @@ test("the plugin owns the hierarchy, tab arguments and revision-bound moves", as
   await assert.rejects(handleSidebar({ type: "sidebar_drop", itemId: "doc", targetId: "group:gone" }, files, ctx));
 });
 
-test("asset-only folders stay out of the tree without hiding notes", () => {
+test("a file that cannot be edited can still be moved by its listing revision", async () => {
+  const file = { id: "raw", path: "Archive.md", problem: "Unsupported encoding", revision: "stat:123" };
+  const data = { workspace: "w", folders: ["", "Team"], items: [file] };
+  const row = fileSidebar(data).sections[0].items.find(item => item.id === file.id);
+  assert.equal(row.draggable, true);
+  assert.ok(row.actions.some(action => action.id === "move"));
+  let moved;
+  await handleSidebar({ type: "sidebar_drop", itemId: file.id, targetId: "group:Team" }, data, {
+    workspace: { move: (...args) => { moved = args; } },
+  });
+  assert.deepEqual(moved, ["raw", file.revision, { workspace: "w", folder: "Team" }]);
+});
+
+test("the Files tree binds every real folder and opts into host-managed attachments and drops", () => {
   const data = { workspace: "w", folders: ["", "assets", "assets/images"], items: [] };
-  assert.deepEqual(fileSidebar(data).sections[0].items, []);
+  const sidebar = fileSidebar(data);
+  assert.deepEqual(sidebar.workspaceFiles, { workspace: "w", sectionId: "files", acceptDrops: true });
+  const group = sidebar.sections[0].items[0];
+  assert.equal(group.workspaceFolder, "assets");
+  assert.equal(group.children[0].workspaceFolder, "assets/images");
   const note = { id: "note", path: "assets/images/README.md" };
   const tree = fileSidebar({ ...data, items: [note] });
   assert.equal(tree.sections[0].items[0].children[0].children[0].title, "README.md");
@@ -38,11 +55,11 @@ test("asset-only folders stay out of the tree without hiding notes", () => {
 
 test("a move rebases image paths on disk and preserves unsaved edits in their tab", async () => {
   const data = { workspace: "w", folders: ["", "Team"], items: [{id: "n", path: "Design.md", revision: "a"}] };
-  const doc = { body: "![A](assets/a.png)", tags: ["one"], revision: "a" };
+  const doc = { body: "![A](a.png)", tags: ["one"], revision: "a" };
   let update;
   const ctx = { workspace: { markdown: { read: () => doc, update: (...args) => { update = args; } } } };
   await handleSidebar({type: "sidebar_drop", itemId: "n", targetId: "group:Team"}, data, ctx);
-  const body = "![A](../assets/a.png)";
+  const body = "![A](../a.png)";
   assert.deepEqual(update, ["n", "a", { workspace: "w", folder: "Team", title: "Design.md", tags: ["one"], body }]);
   const original = { ...doc, folder: "", title: "Design", tags: "one," };
   const local = { ...original, body: doc.body + " plus text" };
