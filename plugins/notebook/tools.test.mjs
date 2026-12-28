@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { rebaseMarkdownImages } from "./src/draft.ts";
 import { tools, mentionItems } from "./src/tools.ts";
 
 const ctx = {
@@ -39,4 +40,13 @@ test("notes offer revision-bound changes and disclose content only on read", asy
 test("mention suggestions distinguish groups without reading note contents", async () => {
   assert.deepEqual(await mentionItems({query:"Work N"}, ctx), [{id:"a",title:"N",detail:"Work"}]);
   assert.deepEqual(await mentionItems({query:"",ids:["missing"]}, ctx), []);
+});
+
+test("single-note moves show the updated image link before AI review", { skip: !rebaseMarkdownImages }, async () => {
+  const { change } = await tools.update_note.execute({ id: "a", folder: "" }, {
+    workspace: req => req.kind === "read_document"
+      ? { body: "![map](../assets/map.png)", revision: "v1", tags: [] } : ctx.workspace(req),
+  });
+  assert.equal(change.effect.body, "![map](assets/map.png)");
+  assert.equal(change.review.sections.find(s => s.kind === "text").value, change.effect.body);
 });

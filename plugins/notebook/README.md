@@ -2,7 +2,7 @@
 
 Connect a **Workspace folder** in Settings → Plugins → Notebook → Settings, or choose **Open Notebook** and choose a folder. Beam reads local `.md` and `.markdown` files in that folder and its subfolders.
 
-Notebook 0.0.15 requires Beam 0.2.3 or later. Save any open drafts before upgrading. Reconnect the folder after upgrading to grant read and write access to Markdown files. Notebook controls the sidebar, sorting, pins, groups and draft conflict handling.
+Notebook 0.0.16 requires Beam 0.2.3 or later. Save any open drafts before upgrading. When upgrading from Beam 0.2.2 or earlier, reconnect your folder once. On builds with workspace retention, keeping saved data preserves the folder choice for compatible updates and reinstalls. Notebook controls the sidebar, sorting, pins, groups and draft conflict handling.
 
 ## Launcher commands
 
@@ -22,7 +22,7 @@ Change the prefix or edit the comma-separated subcommands in **Settings → Plug
 
 Open **Settings → Widgets** and turn on **Recent Notes** in the **Notebook** card. Connect a Markdown folder first. Pinned notes appear first with a star, followed by other notes in order of most recent edit. Scroll for older notes.
 
-Click a title to open that exact note for editing, even if your usual action is **Preview Note**. Choose **New Note** to start writing or **View All** to browse the unfiltered notebook. Anyone who can see your desktop can see the titles and edit dates. Note bodies and recovery copies stay out of the widget.
+Click a title to open that exact note for editing. Choose **New Note** to start writing or **View All** to browse the unfiltered notebook. Anyone who can see your desktop can see the titles and edit dates. Note bodies and recovery copies stay out of the widget.
 
 ## Find a note
 
@@ -32,7 +32,7 @@ Choose **Open Notebook** to search filenames, groups, Markdown text and tags. Tr
 
 Pinned notes appear first. Each row shows the filename without its extension, group, last edit time, first tag and a count of additional tags. Hover over the tag to see them all. Use **All Notes** to filter by pinned notes, ungrouped notes, a group or a tag.
 
-Press Enter or double-click a note to open it in the Notebook window. In **Settings**, choose recently modified or title order and whether Enter opens **Edit Note** or **Preview Note**. Press ⌘E (Windows Ctrl+E) to open the editor directly. Use **New Note** in the footer or press ⌘N (Windows Ctrl+N) to start a draft.
+Press Enter or double-click a note to open it in the Notebook window. In **Settings**, choose recently modified or title order. Press ⌘E (Windows Ctrl+E) to open the editor directly. Use **New Note** in the footer or press ⌘N (Windows Ctrl+N) to start a draft.
 
 ## Browse files in the editor
 
@@ -49,12 +49,22 @@ Groups follow your folders, including empty subfolders. Ungrouped files appear a
 In **New Note**, press Enter in the title to focus the body. The title becomes the filename. Avoid slashes, reserved characters and leading or trailing dots.
 
 - **Group** corresponds to one folder. Root-level notes are **Ungrouped**. Choose the folder under the title to move the note on save. Choose **New Group…** to create a subfolder immediately, even while drafting. Pick its parent to nest it. Rename or delete folders in Finder or File Explorer.
-- **Tags** can contain spaces. Type a tag and press Enter or comma, or pick a suggestion. Select the × to remove a tag. Capitalization differences do not create duplicates. Beam stores tags in YAML front matter, for example `tags: ["release","team"]`. The editor, preview and **Copy Markdown** show the body without front matter.
+- **Tags** can contain spaces. Type a tag and press Enter or comma, or pick a suggestion. Select the × to remove a tag. Capitalization differences do not create duplicates. Beam stores tags in YAML front matter, for example `tags: ["release","team"]`. The editor and **Copy Markdown** show the body without front matter.
 - **New Note** inherits the active group or tag filter. **Duplicate** carries over the group, tags and body. Choose **Rename** to focus the title. To move a note or change its tags, open **Edit Note** and use **Group** or **Tags**. You can also create a group from **All Notes → New Group…**.
+
+Notes open in **Rich text** on Beam builds with rich Markdown editing. Use **Source** for the exact Markdown and **Rich text** to switch back. An unsupported document opens in Source to preserve its contents. A rich-text edit can normalize Markdown formatting.
+
+### Images
+
+On Beam builds with **Insert Image**, paste a screenshot or choose **Insert Image**. Beam saves pasted images and copies from outside the notebook immediately to `assets/` at the notebook root. Undoing an insertion or discarding a draft leaves the file there. Choosing a picture already in the notebook links to it in place. The assets group appears in the sidebar when it contains Markdown notes.
+
+To link a file without copying it, write a Markdown image link in Source, such as `![Plan](../assets/plan.png)` or `![Plan](</Users/me/Pictures/Plan A.png>)`. Relative paths start from the note’s group. Absolute paths depend on the current computer. Beam displays local PNG, JPEG, GIF and WebP images up to 8 MiB, including files outside the notebook. Click a picture to enlarge it, click again for actual size, and press Escape to close. When built with an SDK that supports image links, Notebook updates relative paths when moving a single note. Moves made in Finder or File Explorer do not update the Markdown.
 
 Press **Tab** in the Markdown body to insert a tab or indent selected lines. **Shift+Tab** removes one level of indentation.
 
-Click **Preview** to read your draft. On versions of Beam that support inline Markdown preview, the title, group, tags and status stay in place while the body switches to formatted Markdown. The same button changes to **Edit** so you can return to writing without saving. The status bar shows word and character counts and whether the note has been saved. Save explicitly with ⌘S or Ctrl+S. Moving or renaming changes the real file path. Beam refuses to overwrite another file. When another editor or Beam AI changes the file, Notebook keeps your unsaved edits and refreshes the other fields. If both versions changed the same field differently, reload the disk version or save a copy under a new name. Matching edits count as saved, including in a detached tab.
+In **Rich text**, a fenced `mermaid` block displays a diagram. Click it to edit its code and see the diagram update. Choose **Done** or press Escape to finish editing the block.
+
+The status bar shows word and character counts and whether the note has been saved. Save explicitly with ⌘S or Ctrl+S. Moving or renaming changes the real file path. Beam refuses to overwrite another file. When another editor or Beam AI changes the file, Notebook keeps your unsaved edits and refreshes the other fields. If both versions changed the same field differently, reload the disk version or save a copy under a new name. Matching edits count as saved, including in a detached tab.
 
 ## Write in a separate window
 
@@ -96,7 +106,7 @@ Check the destination and expand a proposal to compare the previous and proposed
 
 Type `@` in chat and choose **Notebook** or a specific action such as **List notes**, **Read note** or **Add note**. To turn a text file into a note, attach the file, select **Add note** and describe how to organize it. Review the proposed note before saving.
 
-Connect your Markdown folder in Notebook. Enable **Allow agent tool calls** and **Notebook** under **Settings → Beam AI → Tools**. Choose **Beam AI** or press ⌘J / Ctrl+J in the launcher, editor or Markdown preview. Press the same shortcut again or click **×** to collapse the panel. The launcher keeps its notebook conversation when you open a note. The editor window keeps one conversation, including unsent text and replies in progress, as you open files, switch tabs or close individual tabs. You can ask the assistant to search, read, create, edit, move, duplicate, tag, pin or trash notes. For example, try “Find my project kickoff note and append a section for open questions.”
+Connect your Markdown folder in Notebook. Enable **Allow agent tool calls** and **Notebook** under **Settings → Beam AI → Tools**. Choose **Beam AI** or press ⌘J / Ctrl+J in the launcher or editor. Press the same shortcut again or click **×** to collapse the panel. The launcher keeps its notebook conversation when you open a note. The editor window keeps one conversation, including unsent text and replies in progress, as you open files, switch tabs or close individual tabs. You can ask the assistant to search, read, create, edit, move, duplicate, tag, pin or trash notes. For example, try “Find my project kickoff note and append a section for open questions.”
 
 The model can receive saved note bodies. If an approved edit overlaps an unsaved change, Notebook keeps your draft and flags the conflict. You choose which edits to apply. Folder operations include creating, renaming, moving and sending folders to Trash. Review every affected note before confirming a folder removal. Mixed folders and symbolic links block moves and removals. Reconnect the folder if Beam asks after a plugin update.
 

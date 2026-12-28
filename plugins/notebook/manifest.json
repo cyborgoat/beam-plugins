@@ -5,7 +5,7 @@
   "name": "Notebook",
   "primaryCommand": "list",
   "alternateNames": ["Quick Notes", "Quick Note"],
-  "version": "0.0.15",
+  "version": "0.0.16",
   "description": "Search Markdown files, organize folders and edit notes in tabs. Requires Beam 0.2.3 or later.",
   "icon": "book",
   "entry": "dist/index.js",
@@ -40,17 +40,6 @@
       "options": [
         "Recently modified",
         "Title"
-      ]
-    },
-    {
-      "group": "Behavior",
-      "key": "primary_action",
-      "label": "Primary Enter action",
-      "type": "select",
-      "default": "Edit Note",
-      "options": [
-        "Edit Note",
-        "Preview Note"
       ]
     }
   ],

@@ -1,5 +1,5 @@
 import { parseTags, type CommandContext } from "@x21labs/beam-plugin-sdk";
-import { edited as hasEdits, mergeNote, fromFile, invalid, tagValue, type Draft } from "./draft.ts";
+import { edited as hasEdits, mergeNote, fromFile, inFolder, invalid, tagValue, type Draft } from "./draft.ts";
 import { hasTag } from "./library.ts";
 import type { State, Recovery } from "./state.ts";
 import { find, load, rememberRevision } from "./workspace.ts";
@@ -11,7 +11,7 @@ export function start(s: State, draft?: Draft, focus?: string) {
   s.editedAt = Date.now();
   s.draft = s.original = draft;
   s.focus = focus;
-  s.conflict = s.reading = false;
+  s.conflict = false;
   s.error = undefined;
 }
 export function add(s: State, title: string) {
@@ -88,7 +88,7 @@ export async function saveGroup(s: State, ctx: CommandContext) {
   }
   try {
     const path = await ctx.workspace.createFolder(s.data!.workspace, g.parent, g.name);
-    if (s.draft) s.draft = { ...s.draft, folder: path };
+    if (s.draft) s.draft = inFolder(s.draft, path);
     else { s.filter = "group:" + path; s.query = ""; }
     s.group = undefined;
     await load(s, ctx);
@@ -142,9 +142,7 @@ export async function save(s: State, ctx: CommandContext) {
         s.conflict = true;
         return;
       }
-      const reading = s.reading;
       start(s, saved);
-      s.reading = reading;
     } catch (error) {
       s.draft = { ...d, id };
       s.conflict = true;

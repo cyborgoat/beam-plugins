@@ -20,7 +20,6 @@ export interface State {
   draft?: Draft;
   original?: Draft;
   focus?: string;
-  reading?: boolean;
   conflict?: boolean;
   error?: string;
   group?: { name: string; parent: string; error?: string };

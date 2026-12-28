@@ -1,5 +1,6 @@
 import type { Sidebar, SidebarItem, SidebarEvent, CommandContext, WorkspaceListing } from "@x21labs/beam-plugin-sdk";
-import { folder } from "./draft.ts";
+import { folder, rebaseMarkdownImages } from "./draft.ts";
+import { noteFolders } from "./library.ts";
 
 const create = [
   { id: "new", label: "New Note", icon: "plus" },
@@ -18,8 +19,9 @@ const cache = new WeakMap<WorkspaceListing, Sidebar>();
 export function fileSidebar(data: WorkspaceListing, selected?: string): Sidebar {
   const previous = cache.get(data);
   if (previous && previous.selected === selected) return previous;
-  const groups = new Map(data.folders.map((path) => [path, [] as SidebarItem[]]));
-  for (const path of data.folders)
+  const folders = noteFolders(data);
+  const groups = new Map(folders.map((path) => [path, [] as SidebarItem[]]));
+  for (const path of folders)
     if (path)
       groups.get(folder(path))?.push({
         id: "group:" + path,
@@ -66,7 +68,19 @@ export async function handleSidebar(e: SidebarEvent, data: WorkspaceListing, ctx
     if (action === "group" && e.type === "sidebar_action" && e.value) {
       await ctx.workspace.createFolder(data.workspace, path, e.value);
     } else if (action === "move" && item?.revision && folder(item.path) !== path) {
-      await ctx.workspace.move(item.id, item.revision, { workspace: data.workspace, folder: path });
+      const destination = { workspace: data.workspace, folder: path };
+      if (rebaseMarkdownImages && !item.problem && !item.metadataError) {
+        const doc = await ctx.workspace.markdown.read(item.id);
+        if (doc.revision !== item.revision) throw Error("The note changed. Refresh and try again.");
+        const body = rebaseMarkdownImages(doc.body, folder(item.path), path);
+        if (body !== doc.body) {
+          await ctx.workspace.markdown.update(item.id, item.revision, {
+            ...destination, title: name(item.path), tags: doc.tags, body,
+          });
+          return;
+        }
+      }
+      await ctx.workspace.move(item.id, item.revision, destination);
     }
     return;
   }

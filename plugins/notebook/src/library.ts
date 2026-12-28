@@ -17,13 +17,12 @@ export function modifiedLabel(modified: number, today: Date) {
 export function hasTag(tags: string[] | string, value: string) {
   return (typeof tags === "string" ? parseTags(tags) : tags).some(tag => tag.toLowerCase() === value.toLowerCase());
 }
-export function actions(s: State, item: WorkspaceItem, previewFirst: boolean): ActionItem[] {
+export function actions(s: State, item: WorkspaceItem): ActionItem[] {
   const pinned = s.pins.has(item.id);
   const pinAction = { id: "pin", label: pinned ? "Unpin" : "Pin", icon: "star", group: 1 };
   if (item.problem || item.metadataError) return [open, reveal, pinAction];
-  const view = { id: "view", label: "Preview Note", icon: "eye" };
   return [
-    ...(previewFirst ? [view, edit] : [edit, view]),
+    edit,
     { id: "title", label: "Rename", keybinding: shortcuts.rename },
     pinAction,
     { id: "copy", label: "Copy Markdown", keybinding: shortcuts.copy, group: 2 },
@@ -35,14 +34,19 @@ export function actions(s: State, item: WorkspaceItem, previewFirst: boolean): A
     },
   ];
 }
+// The SDK's default image folder should only appear as a group if it has notes.
+export function noteFolders(data: WorkspaceListing) {
+  const assets = (path: string) => /^assets(?:[\\/]|$)/.test(path);
+  return data.items.some(item => assets(item.path)) ? data.folders : data.folders.filter(path => !assets(path));
+}
 export function groupOptions(data: WorkspaceListing) {
-  return data.folders.map(value => ({ value, label: groupName(value), icon: "folder" }));
+  return noteFolders(data).map(value => ({ value, label: groupName(value), icon: "folder" }));
 }
 export function filterFor(data: WorkspaceListing, value: string): ListFilter {
   const groups = [
     { options: [{ value: "all", label: "All Notes" }, { value: "pinned", label: "Pinned", icon: "star" },
       { value: "group:", label: "Ungrouped", icon: "inbox" }, newGroup] },
-    { title: "Groups", options: data.folders.filter(Boolean).map(path => ({
+    { title: "Groups", options: noteFolders(data).filter(Boolean).map(path => ({
       value: "group:" + path, label: groupName(path), icon: "folder",
     })) },
     { title: "Tags", options: (data.tags ?? []).map(tag => ({ value: "tag:" + tag, label: "#" + tag, icon: "tag" })) },

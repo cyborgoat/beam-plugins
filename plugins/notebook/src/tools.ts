@@ -1,4 +1,4 @@
-import { folder as parentFolder, stem, groupName } from "./draft.ts";
+import { folder as parentFolder, stem, groupName, rebaseMarkdownImages } from "./draft.ts";
 import {
   workspaceFlagKey, parseTags, reviewField, toolReview, type WorkspaceEffect,
   type ReviewSection, type MentionItems, type ToolDefinition, type ToolField, type ToolReview,
@@ -130,10 +130,12 @@ function tool(
       const suffix = filename.match(/\.(md|markdown)$/i)?.[0] ?? ".md";
       if (!/\.(md|markdown)$/i.test(title)) title += suffix;
       if (args.body !== undefined && args.append !== undefined) throw Error("Choose body or append.");
+      const previousBody = doc && rebaseMarkdownImages
+        ? rebaseMarkdownImages(doc.body, parentFolder(path), folder) : doc?.body;
       const body =
         args.append !== undefined
-          ? [doc?.body, args.append].filter(Boolean).join("\n\n")
-          : String(args.body ?? doc?.body ?? "");
+          ? [previousBody, args.append].filter(Boolean).join("\n\n")
+          : String(args.body ?? previousBody ?? "");
       const tags = Array.isArray(args.tags) ? parseTags(args.tags.join(",")) : (doc?.tags ?? []);
       const input = { folder, title, body, tags, workspace };
       const create = op === "create" || op === "duplicate";

@@ -1,5 +1,5 @@
 {
-  "about": "Search Markdown files in Beam and open them in Notebook. Browse nested folders and drag notes between groups. Preview Markdown, recover drafts and ask Beam AI to search or organize saved notes. Review proposed changes before saving.",
+  "about": "Search Markdown files in Beam and open them in Notebook. Browse nested folders and drag notes between groups. Edit Markdown, recover drafts and ask Beam AI to search or organize saved notes. Review proposed changes before saving.",
   "examples": [
     {
       "input": "notes list",
@@ -34,11 +34,6 @@
       "label": "New note",
       "file": "new.webp",
       "alt": "A blank draft opens in a third tab with the folder and tags beneath the title"
-    },
-    {
-      "label": "Markdown preview",
-      "file": "preview.webp",
-      "alt": "A Markdown preview with the group and both tags above the checklist"
     }
   ]
 }

@@ -1,4 +1,10 @@
-import { parseTags, type MarkdownDocument, type WorkspaceItem } from "@x21labs/beam-plugin-sdk";
+import * as sdk from "@x21labs/beam-plugin-sdk";
+import type { MarkdownDocument, WorkspaceItem } from "@x21labs/beam-plugin-sdk";
+
+// The published SDK pin stays usable while the candidate is under review.
+export const { rebaseMarkdownImages }: typeof sdk & {
+  rebaseMarkdownImages?: (body: string, fromFolder: string, toFolder: string) => string;
+} = sdk;
 
 export interface Draft {
   id?: string;
@@ -18,6 +24,10 @@ export const groupName = (path: string) => path.replaceAll("\\", "/") || "Ungrou
 export const tagValue = (tags: string[]) => tags.length ? tags.join(",") + "," : "";
 export const invalid = (name: string) => !name.trim() || /^\.|\.$|[\\/:*?"<>|\x00-\x1f]/.test(name.trim());
 
+export function inFolder(draft: Draft, folder: string): Draft {
+  return { ...draft, folder, body: rebaseMarkdownImages?.(draft.body, draft.folder, folder) ?? draft.body };
+}
+
 export function fromFile(item: WorkspaceItem, doc: MarkdownDocument): Draft {
   const title = stem(item.path);
   return {
@@ -27,7 +37,7 @@ export function fromFile(item: WorkspaceItem, doc: MarkdownDocument): Draft {
 }
 const fields = ["title", "folder", "tags", "body"] as const;
 function sameField(field: typeof fields[number], a: Draft, b: Draft) {
-  if (field === "tags") return parseTags(a.tags).join(",") === parseTags(b.tags).join(",");
+  if (field === "tags") return sdk.parseTags(a.tags).join(",") === sdk.parseTags(b.tags).join(",");
   if (field === "body") return a.body.replaceAll("\r\n", "\n") === b.body.replaceAll("\r\n", "\n");
   return a[field] === b[field];
 }
@@ -40,6 +50,15 @@ export function edited(draft?: Draft, original?: Draft) {
 // Keep the old base for conflicting fields so a repeated notification or
 // recovered draft cannot silently convert a conflict into an ordinary save.
 export function mergeNote(original: Draft, local: Draft, saved: Draft) {
+  // A sidebar move rewrites saved links. Bring pending edits to the same
+  // directory before comparing, so that a path-only change isn't a conflict.
+  if (original.folder !== saved.folder && (local.folder === original.folder || local.folder === saved.folder)) {
+    const moved = inFolder(original, saved.folder);
+    if (sameField("body", moved, saved)) {
+      original = moved;
+      local = inFolder(local, saved.folder);
+    }
+  }
   const draft = { ...saved };
   const base = { ...saved };
   let conflict = false;

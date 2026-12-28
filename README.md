@@ -96,10 +96,10 @@ The SDK includes five [workspace views](https://github.com/x21labs/beam/blob/mai
 
 For a larger working example, open a screenshot or follow the source links below.
 
-| Browse items | Collect input | Show a result |
+| Browse items | Collect input | Edit a document |
 | --- | --- | --- |
-| ![Tasks grouped by date in a list](plugins/todos/previews/list.webp) | ![Form with title, notes and due date](plugins/todos/previews/add.webp) | ![Markdown note and metadata](plugins/notebook/previews/preview.webp) |
-| [ListView](plugins/todos/src/views/list.ts) groups rows and exposes actions. | [FormView](plugins/todos/src/views/form.ts) validates fields and submits changes. | [Document form](plugins/notebook/src/editor.ts) switches between writing and preview. |
+| ![Tasks grouped by date in a list](plugins/todos/previews/list.webp) | ![Form with title, notes and due date](plugins/todos/previews/add.webp) | ![New Markdown document with a title, group and tags](plugins/notebook/previews/new.webp) |
+| [ListView](plugins/todos/src/views/list.ts) groups rows and exposes actions. | [FormView](plugins/todos/src/views/form.ts) validates fields and submits changes. | [Document form](plugins/notebook/src/editor.ts) uses Beam’s Markdown editor. |
 
 ### Notebook editor
 

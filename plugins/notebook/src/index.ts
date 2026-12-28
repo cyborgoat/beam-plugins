@@ -6,7 +6,7 @@ import { sharedTab, find, load, rememberRevision, readRecoveries, pin, readPins 
 import { fileSidebar, handleSidebar } from "./sidebar.ts";
 import { dirty, start, add, copyDraft, recoveryFor, removeCopy, changed, beginGroup, saveGroup, save } from "./session.ts";
 import { allNotes, openNote } from "./widget.ts";
-import { folder, fromFile, groupName, invalid, stem, tagValue } from "./draft.ts";
+import { inFolder, folder, fromFile, groupName, invalid, stem, tagValue } from "./draft.ts";
 import { tools, mentionItems } from "./tools.ts";
 import {
   defineCommand, definePlugin, readListPreference, saveListPreference, shortcuts,
@@ -18,7 +18,7 @@ const choose = { id: "choose", label: "Choose Folder", icon: "folder" };
 const create = { id: "note.new", label: "New Note", icon: "plus-circle", keybinding: shortcuts.new };
 const refresh = { id: "refresh", label: "Refresh Notes", keybinding: shortcuts.refresh, group: 3 };
 
-type Snapshot = Pick<State, "draftKey" | "editedAt" | "draft" | "original" | "focus" | "reading" | "conflict" | "error"> & { workspace: string };
+type Snapshot = Pick<State, "draftKey" | "editedAt" | "draft" | "original" | "focus" | "conflict" | "error"> & { workspace: string };
 
 async function initialize(ctx: CommandContext): Promise<State> {
   const widget = ctx.commandId === "list" && (ctx.argument === allNotes || ctx.argument?.startsWith(openNote));
@@ -59,15 +59,15 @@ const command = defineCommand<State>({
     }
     return s;
   },
-  exportState({ draftKey, editedAt, draft, original, focus, reading, conflict, error, data }) {
+  exportState({ draftKey, editedAt, draft, original, focus, conflict, error, data }) {
     if (!draft || !data) throw new Error("No note is open.");
-    return { workspace: data.workspace, draftKey, editedAt, draft, original, focus, reading, conflict, error } satisfies Snapshot;
+    return { workspace: data.workspace, draftKey, editedAt, draft, original, focus, conflict, error } satisfies Snapshot;
   },
   async restoreState(snapshot, ctx) {
     const s = await initialize(ctx);
-    const { workspace, draftKey, editedAt, draft, original, focus, reading, conflict, error } = snapshot as Snapshot;
+    const { workspace, draftKey, editedAt, draft, original, focus, conflict, error } = snapshot as Snapshot;
     if (!draft || workspace !== s.data?.workspace) throw new Error("The notes folder changed while opening this tab.");
-    Object.assign(s, { draftKey, editedAt, draft, original, focus, reading, conflict, error });
+    Object.assign(s, { draftKey, editedAt, draft, original, focus, conflict, error });
     if (draft.id) await changed(s, ctx);
     return s;
   },
@@ -100,8 +100,10 @@ const command = defineCommand<State>({
       const context = { sidebar, aiPlaceholder: "Type @ to reference a saved note…", recovery, tab };
 
       return { ...editor(s, s.draft), ...context, markdownDocument: true,
-        ...(s.reading && { markdownPreview: true }),
-        canGoBack: !!s.reading || (ctx.presentation !== "tab" && ctx.commandId !== "new"), navigationKey: "editor" };
+        ...(ctx.capabilities.includes("markdownImages") && {
+          markdownImages: { workspace: data.workspace, folder: s.draft.folder },
+        }),
+        canGoBack: ctx.presentation !== "tab" && ctx.commandId !== "new", navigationKey: "editor" };
     }
     if (ctx.presentation === "picker") {
       const candidates = data.items.filter(item => !item.problem && !item.metadataError);
@@ -162,7 +164,7 @@ const command = defineCommand<State>({
             accessories: tags.length ? [
               { text: "#" + tags[0] + (tags.length > 1 ? " +" + (tags.length - 1) : ""), color: "muted" as const, tooltip: tags.join(", ") },
             ] : undefined,
-            actions: actions(s, item, ctx.preferences.primary_action === "Preview Note"),
+            actions: actions(s, item),
           };
         }),
       })).filter(section => section.items.length)],
@@ -181,10 +183,7 @@ const command = defineCommand<State>({
     if (e.type === "tab_save") {
       if (s.group?.name) await saveGroup(s, ctx);
       else s.group = undefined;
-      if (!s.group) {
-        s.reading = false;
-        await save(s, ctx);
-      }
+      if (!s.group) await save(s, ctx);
       return;
     }
     if (e.type === "action" && e.actionId === "pick" && e.itemId && s.data) {
@@ -192,7 +191,6 @@ const command = defineCommand<State>({
     }
     if (e.type === "pop") {
       if (s.group) { s.group = undefined; return; }
-      if (s.reading) { s.reading = false; return; }
       if (ctx.presentation === "tab") return ctx.tabs.close();
       if (s.draft) await removeCopy(s, ctx);
       if (!s.draft || ctx.commandId === "new") return ctx.popToRoot();
@@ -223,7 +221,7 @@ const command = defineCommand<State>({
         if (e.fieldId === "folder" && e.value === newGroup.value) return beginGroup(s);
         s.error = undefined;
         s.editedAt = Date.now();
-        s.draft = { ...s.draft, [e.fieldId]: e.value };
+        s.draft = e.fieldId === "folder" ? inFolder(s.draft, e.value) : { ...s.draft, [e.fieldId]: e.value };
         if (!dirty(s) && (s.draft.id || !s.draft.title)) await removeCopy(s, ctx);
       }
       return;
@@ -276,12 +274,6 @@ const command = defineCommand<State>({
       case "refresh":
         await load(s, ctx);
         return;
-      case "preview":
-        s.reading = true;
-        return;
-      case "back":
-        s.reading = false;
-        return;
       case "reload":
         if (d?.id && e.confirmed) {
           const doc = await ctx.workspace.markdown.read(d.id);
@@ -312,10 +304,7 @@ const command = defineCommand<State>({
     if (e.actionId === "copy") return ctx.copyText(doc.body);
     const draft = fromFile(item, doc);
     if (e.actionId === "duplicate") return copyDraft(s, draft);
-    if (e.actionId === edit.id || e.actionId === "title" || e.actionId === "view") {
-      start(s, draft, e.actionId);
-      s.reading = e.actionId === "view";
-    }
+    if (e.actionId === edit.id || e.actionId === "title") start(s, draft, e.actionId);
   },
 });
 definePlugin({ tools, mentionItems, preferredHeight: 540, commands: { list: command, new: command } });
