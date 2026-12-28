@@ -60,9 +60,15 @@ On Beam builds with **Insert Image**, paste a screenshot or choose **Insert Imag
 
 To link a file without copying it, write a Markdown image link in Source, such as `![Plan](../assets/plan.png)` or `![Plan](</Users/me/Pictures/Plan A.png>)`. Relative paths start from the note’s group. Absolute paths depend on the current computer. Beam displays local PNG, JPEG, GIF and WebP images up to 8 MiB, including files outside the notebook. Click a picture to enlarge it, click again for actual size, and press Escape to close. When built with an SDK that supports image links, Notebook updates relative paths when moving a single note. Moves made in Finder or File Explorer do not update the Markdown.
 
+### Keyboard and code blocks
+
 Press **Tab** in the Markdown body to insert a tab or indent selected lines. **Shift+Tab** removes one level of indentation.
 
-In **Rich text**, a fenced `mermaid` block displays a diagram. Click it to edit its code and see the diagram update. Choose **Done** or press Escape to finish editing the block.
+For syntax highlighting in **Rich text**, put a language such as `js` or `python` after the opening code fence. Colors update as you type.
+
+A fenced `mermaid` block displays a diagram. Choose **Edit diagram** to open its source and see the drawing update as you type. Clicking or dragging the diagram leaves the source closed. Choose **Done** or press Escape to finish editing.
+
+### Saving notes
 
 The status bar shows word and character counts and whether the note has been saved. Save explicitly with ⌘S or Ctrl+S. Moving or renaming changes the real file path. Beam refuses to overwrite another file. When another editor or Beam AI changes the file, Notebook keeps your unsaved edits and refreshes the other fields. If both versions changed the same field differently, reload the disk version or save a copy under a new name. Matching edits count as saved, including in a detached tab.
 
