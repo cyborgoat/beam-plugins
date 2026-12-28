@@ -5,8 +5,8 @@
   "name": "Notebook",
   "primaryCommand": "list",
   "alternateNames": ["Quick Notes", "Quick Note"],
-  "version": "0.0.14",
-  "description": "Search Markdown files, organize folders and edit notes in tabs. Use Beam 0.2.2 or later for the file sidebar and automatic editor window.",
+  "version": "0.0.15",
+  "description": "Search Markdown files, organize folders and edit notes in tabs. Requires Beam 0.2.3 or later.",
   "icon": "book",
   "entry": "dist/index.js",
   "showcase": "showcase.json",
@@ -27,7 +27,7 @@
       "id": "recent",
       "title": "Recent Notes",
       "description": "Open pinned and recently edited notes or start a new note from your desktop.",
-      "storageKey": "beam:notes-index"
+      "source": { "kind": "workspace", "flags": ["pinned"] }
     }
   ],
   "preferences": [
@@ -54,10 +54,11 @@
       ]
     }
   ],
+  "workspace": { "extensions": ["md", "markdown"] },
   "permissions": [
     "storage",
     "clipboard",
-    "notes:folder"
+    "workspace:read", "workspace:write"
   ],
   "aliasGroup": {
     "alias": "notes",

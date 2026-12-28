@@ -1,4 +1,4 @@
-import { parseTags, type DetailView, type MarkdownDocument, type NoteItem } from "@x21labs/beam-plugin-sdk";
+import { parseTags, type MarkdownDocument, type WorkspaceItem } from "@x21labs/beam-plugin-sdk";
 
 export interface Draft {
   id?: string;
@@ -18,7 +18,7 @@ export const groupName = (path: string) => path.replaceAll("\\", "/") || "Ungrou
 export const tagValue = (tags: string[]) => tags.length ? tags.join(",") + "," : "";
 export const invalid = (name: string) => !name.trim() || /^\.|\.$|[\\/:*?"<>|\x00-\x1f]/.test(name.trim());
 
-export function fromFile(item: NoteItem, doc: MarkdownDocument): Draft {
+export function fromFile(item: WorkspaceItem, doc: MarkdownDocument): Draft {
   const title = stem(item.path);
   return {
     id: item.id, title, extension: filename(item.path).slice(title.length), folder: folder(item.path),
@@ -52,18 +52,4 @@ export function mergeNote(original: Draft, local: Draft, saved: Draft) {
     }
   }
   return { draft, original: base, conflict };
-}
-
-export function detail(d: Draft): DetailView {
-  const tags = parseTags(d.tags);
-  return {
-    kind: "detail", title: d.title || "Preview", body: d.body, bodyFormat: "markdown",
-    metadataStyle: "inline",
-    metadata: [
-      { label: "Group", value: groupName(d.folder) },
-      ...(d.modified ? [{ label: "Modified", value: new Date(d.modified).toLocaleDateString() }] : []),
-      ...(tags.length ? [{ label: "Tags", value: tags.map(tag => "#" + tag).join("  "), color: "blue" as const }] : []),
-    ],
-    status: d.body ? undefined : { kind: "empty", message: "Empty note" },
-  };
 }

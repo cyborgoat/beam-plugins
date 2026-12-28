@@ -1,8 +1,8 @@
 # Notebook
 
-Connect a **Notes folder** in Settings → Plugins → Notebook → Settings, or choose **Open Notebook** and choose a folder. Beam reads local `.md` and `.markdown` files in that folder and its subfolders.
+Connect a **Workspace folder** in Settings → Plugins → Notebook → Settings, or choose **Open Notebook** and choose a folder. Beam reads local `.md` and `.markdown` files in that folder and its subfolders.
 
-Notebook was previously called Quick Notes. Update Beam to 0.2.2 or later for the file sidebar, automatic editor window and window pinning. The existing `notes` commands still work.
+Notebook 0.0.15 requires Beam 0.2.3 or later. Save any open drafts before upgrading. Reconnect the folder after upgrading to grant read and write access to Markdown files. Notebook controls the sidebar, sorting, pins, groups and draft conflict handling.
 
 ## Launcher commands
 
@@ -36,7 +36,9 @@ Press Enter or double-click a note to open it in the Notebook window. In **Setti
 
 ## Browse files in the editor
 
-Click a Markdown file in **Files** to open it or focus its existing tab. Groups follow your folders, including empty subfolders. Ungrouped files appear at the root. Drag the divider to resize the sidebar or press ⌘B (Windows Ctrl+B) to toggle it. Beam remembers your layout for each notebook and temporarily hides the sidebar when Beam AI needs the space. Use the sidebar button to reopen the tree over the editor.
+Click a Markdown file once in **Files** to preview it in a temporary tab with an italic title. Switching files replaces that preview. Double-click the file or its tab to keep it open. Editing a preview keeps it open automatically. Choosing **Open** from the context menu also keeps the tab. Clicking a file that’s already open focuses its tab.
+
+Groups follow your folders, including empty subfolders. Ungrouped files appear at the root. Drag the divider to resize the sidebar or press ⌘B (Windows Ctrl+B) to toggle it. Beam remembers your layout for each notebook and temporarily hides the sidebar when Beam AI needs the space. Use the sidebar button to reopen the tree over the editor.
 
 - Right-click a group to create a note or subgroup there. Use the header buttons or right-click empty space to create at the root.
 - Drag a file onto a group, or onto the header or empty space to move it to the root. You can also right-click a file and choose **Move to**, **Reveal in Folder** or **Open in Default Editor**.
@@ -94,7 +96,7 @@ Check the destination and expand a proposal to compare the previous and proposed
 
 Type `@` in chat and choose **Notebook** or a specific action such as **List notes**, **Read note** or **Add note**. To turn a text file into a note, attach the file, select **Add note** and describe how to organize it. Review the proposed note before saving.
 
-Connect your Markdown folder in Notebook. Enable **Allow agent tool calls** and **Notebook** under **Settings → Beam AI → Tools**. Choose **Beam AI** or press ⌘J / Ctrl+J in the launcher, editor or Markdown preview. Press the same shortcut again or click **×** to collapse the panel. The launcher keeps its notebook conversation when you open a note. Each editor tab keeps its own conversation as you switch between editing and preview. You can ask the assistant to search, read, create, edit, move, duplicate, tag, pin or trash notes. For example, try “Find my project kickoff note and append a section for open questions.”
+Connect your Markdown folder in Notebook. Enable **Allow agent tool calls** and **Notebook** under **Settings → Beam AI → Tools**. Choose **Beam AI** or press ⌘J / Ctrl+J in the launcher, editor or Markdown preview. Press the same shortcut again or click **×** to collapse the panel. The launcher keeps its notebook conversation when you open a note. The editor window keeps one conversation, including unsent text and replies in progress, as you open files, switch tabs or close individual tabs. You can ask the assistant to search, read, create, edit, move, duplicate, tag, pin or trash notes. For example, try “Find my project kickoff note and append a section for open questions.”
 
 The model can receive saved note bodies. If an approved edit overlaps an unsaved change, Notebook keeps your draft and flags the conflict. You choose which edits to apply. Folder operations include creating, renaming, moving and sending folders to Trash. Review every affected note before confirming a folder removal. Mixed folders and symbolic links block moves and removals. Reconnect the folder if Beam asks after a plugin update.
 

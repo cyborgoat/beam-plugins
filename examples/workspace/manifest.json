@@ -1,0 +1,22 @@
+{
+  "apiVersion": 1,
+  "id": "example-workspace",
+  "name": "Workspace example",
+  "version": "1.0.0",
+  "entry": "dist/index.js",
+  "commands": [
+    {
+      "id": "show",
+      "name": "Show Workspace example"
+    }
+  ],
+  "permissions": [
+    "workspace:read"
+  ],
+  "workspace": {
+    "extensions": [
+      "txt",
+      "json"
+    ]
+  }
+}

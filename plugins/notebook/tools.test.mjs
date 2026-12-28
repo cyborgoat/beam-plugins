@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { tools, mentionItems } from "./src/tools.ts";
 
 const ctx = {
-  notes: async (req) => {
+  workspace: async (req) => {
     if (req.kind === "search")
       return {
-        notebook: "book",
+        workspace: "book",
         folders: ["", "Work"],
         items: [{ id: "a", path: "Work/N.md", modified: 0 }],
       };

@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import path from "node:path";
 import semver from "semver";
@@ -8,6 +9,7 @@ import { build, normalizePath } from "vite";
 import { packageFiles, validateManifest } from "@x21labs/beam-plugin-sdk/manifest";
 
 const root = path.resolve(import.meta.dirname, "..");
+const sdkRoot = path.dirname(fileURLToPath(import.meta.resolve("@x21labs/beam-plugin-sdk/manifest")));
 const plugins = path.join(root, "plugins");
 const tsc = createRequire(import.meta.url).resolve("typescript/bin/tsc");
 const [target, ...extra] = process.argv.slice(2);
@@ -45,6 +47,10 @@ for (const dir of sources) {
     plugins: [{
       name: "beam-plugin-boundary",
       moduleParsed({ id: file }) {
+        if (path.isAbsolute(file) && !file.includes("/node_modules/") &&
+            !file.startsWith(normalizePath(dir) + "/") && !file.startsWith(normalizePath(sdkRoot) + "/")) {
+          this.error("A worker may import only its package, the SDK and installed dependencies: " + file);
+        }
         if (file.startsWith(normalizePath(plugins) + "/") && !file.startsWith(normalizePath(dir) + "/")) {
           this.error(`Plugin ${id} cannot import another plugin's source: ${file}`);
         }

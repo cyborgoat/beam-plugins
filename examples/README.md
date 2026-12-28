@@ -4,6 +4,8 @@ Start with **Views** to learn how a command responds to input. Explore five more
 
 | Example | What to try | Permission | Output |
 | --- | --- | --- | --- |
+| [Navigation](navigation/README.md) | Search a virtual sidebar | None | `navigation.beam-plugin` |
+| [Workspace](workspace/README.md) | Browse text and JSON files | `workspace:read` | `workspace.beam-plugin` |
 | [Views](views/README.md) | Search a list, validate a form and expand a detail | None | `views.beam-plugin` |
 | [View Lab](view-lab/README.md) | Simulate chat, translate sample phrases, transform text and explore a grid, calendar and table | None | `view-lab.beam-plugin` |
 | [Tally](tally/README.md) | Save a count, change a preference and confirm a reset | `storage` | `tally.beam-plugin` |
@@ -19,7 +21,7 @@ pnpm install --frozen-lockfile
 pnpm build
 ```
 
-For a different example, replace `views` with `view-lab`, `tally` or `reader`. Each folder has its own lockfile and uses the published SDK. You can also copy a folder anywhere and run the last two commands there.
+For another example, use its directory name. Navigation and Workspace require Beam 0.2.3 or later. Each folder has its own lockfile and uses the published SDK. You can also copy a folder anywhere and run the last two commands there.
 
 In Beam, choose **Settings → Plugins → Install from File…** and select the archive from that folder. For Views, search for **List Demo**, **Form Demo** or **Detail Demo**. The [walkthrough](views/README.md) explains what to expect in each command.
 

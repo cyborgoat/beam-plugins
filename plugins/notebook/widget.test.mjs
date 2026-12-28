@@ -8,10 +8,10 @@ const render = (index, offset = 0) => recentNotes.render({
 
 test("Recent Notes puts pins first, pages by modification time and opens exact note IDs", () => {
   const index = { connected: true, watching: true, items: [
-    { id: "one", title: "Notes", modified: 3000, pinned: false },
-    { id: "two", title: "Notes", modified: 1000, pinned: true },
-    { id: "three", title: "Project", modified: 2000, pinned: true },
-    { id: "four", title: "Next", modified: 4000, pinned: false },
+    { id: "one", title: "Notes", modified: 3000, flags: [] },
+    { id: "two", title: "Notes", modified: 1000, flags: ["pinned"] },
+    { id: "three", title: "Project", modified: 2000, flags: ["pinned"] },
+    { id: "four", title: "Next", modified: 4000, flags: [] },
   ] };
   const first = render(index);
   assert.deepEqual(first.rows.map(row => row.id), ["three", "two"]);
@@ -28,7 +28,7 @@ test("Recent Notes puts pins first, pages by modification time and opens exact n
 });
 
 test("Recent Notes handles disconnected, empty and unwatched notebooks", () => {
-  assert.match(render(null).text, /Update Beam/);
+  assert.match(render(null).text, /unavailable/);
   assert.match(render({ connected: false, items: [] }).text, /Connect/);
   const empty = render({ connected: true, watching: false, items: [] });
   assert.match(empty.text, /No notes/);

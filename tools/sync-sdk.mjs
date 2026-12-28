@@ -15,9 +15,10 @@ const template = "tools/create-beam-plugin/template";
 const current = json("package.json").devDependencies[sdk];
 const [arg, ...extra] = process.argv.slice(2);
 const check = arg === "--check";
+const baseline = extra[0] === "--baseline" && extra.length === 2 && /^[0-9a-f]{40}$/.test(extra[1]) ? extra[1] : null;
 const target = check ? current : arg;
-if (extra.length || !target || semver.valid(target) !== target || semver.prerelease(target)) {
-  throw new Error("Usage: node tools/sync-sdk.mjs <stable-version> or --check");
+if ((extra.length && !baseline) || !target || semver.valid(target) !== target || semver.prerelease(target)) {
+  throw new Error("Usage: node tools/sync-sdk.mjs <stable-version> [--baseline <commit-sha>] or --check");
 }
 const pin = sdk + "@" + target;
 const files = new Map();
@@ -61,12 +62,25 @@ try {
       // Compare deterministic packages at the same version. Build the candidate
       // in isolation so a type or packaging failure leaves the checkout intact.
       const run = (args, cwd) => execFileSync("pnpm", args, { cwd, stdio: "inherit" });
-      run(["build"], ".");
+      // Breaking API changes require the previous plugin sources for the old SDK.
+      const before = baseline ? mkdtempSync(join(temp, "baseline-")) : ".";
+      if (baseline) {
+        const tar = join(temp, "base.tar");
+        execFileSync("git", ["archive","--output",tar,baseline]);
+        execFileSync("tar", ["-xf",tar,"-C",before]);
+        run(["install","--frozen-lockfile","--ignore-scripts"],before);
+      }
+      run(["build"], before);
       writeFileSync(join(cwd, "pnpm-workspace.yaml"), updated);
       run(["install", "--frozen-lockfile"], cwd);
       run(["build"], cwd);
       for (const plugin of plugins) {
-        if (!archive(".", plugin).equals(archive(cwd, plugin))) changed.add(plugin);
+        const oldManifest = join(before,plugin,"manifest.json");
+        if (!existsSync(oldManifest)) continue;
+        const prior = json(oldManifest).version;
+        const next = json(join(plugin,"manifest.json")).version;
+        if (semver.lt(next, prior)) throw Error("Plugin downgrade: " + plugin);
+        if (prior === next && !archive(before, plugin).equals(archive(cwd, plugin))) changed.add(plugin);
       }
     }
     files.set(lock, resolved);

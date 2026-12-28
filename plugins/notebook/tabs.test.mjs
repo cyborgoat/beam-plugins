@@ -9,9 +9,9 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
   globalThis.postMessage = message => {
     if (message.type !== "rpc") return messages.push(message);
     let value = [];
-    if (message.method === "notes.request") {
+    if (message.method === "workspace.request") {
       const r = JSON.parse(message.params.request);
-      if (r.kind === "search") value = { notebook: "test", items: item ? [item] : [], folders: ["", "Work"], watching: true };
+      if (r.kind === "search") value = { workspace: "test", items: item ? [item] : [], folders: ["", "Work"], watching: true };
       else if (r.kind === "read_document") value = doc;
       else {
         assert.equal(r.kind, writes ? "update_document" : "create_document");
@@ -55,16 +55,16 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
   assert.equal(detached.recovery.key, JSON.parse(snapshot).draftKey);
   event({ type: "form_submit", actionId: "save" });
   const saved = await last();
-  assert.equal(saved.tab.documentId, "test/1");
+  assert.equal(saved.tab.documentId, "1");
   assert.ok(!saved.actions.some(a => a.id === "reload"));
   assert.equal(doc.body, "Final keystroke");
   assert.deepEqual(doc.tags, ["planning"]);
   field("title", "Second");
   event({ type: "tab_save" });
-  assert.deepEqual((await last()).tab, { title: "Second", dirty: false, documentId: "test/2" });
+  assert.deepEqual((await last()).tab, { workspace:"test", title: "Second", dirty: false, documentId: "2" });
   field("body", "My edits");
   doc = { ...doc, revision: "external", body: "External edits" };
-  event({ type: "notes_change" });
+  event({ type: "workspace_change" });
   const conflict = await last();
   assert.equal(conflict.tab.dirty, true);
   assert.ok(conflict.actions.some(a => a.id === "reload"));
@@ -76,7 +76,7 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
   assert.equal(refreshed.submitLabel, "Save a Copy");
   event({ type: "agent_data_change", documents: { "2": null } });
   assert.equal((await last()).fields.find(f => f.id === "body").value, "My edits");
-  send({ ...mount, commandId: "list", presentation: "picker", openDocuments: ["test/2"] });
+  send({ ...mount, commandId: "list", presentation: "picker", openDocuments: ["2"] });
   assert.equal((await last()).sections[0].items[0].accessories[0].text, "Open");
   storage.set(conflict.recovery.key, conflict.recovery.value);
   send({ ...mount, commandId: "list", presentation: "inline" });
@@ -118,7 +118,7 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
   event({ type: "action", actionId: "view", itemId: "3" });
   const reading = await last();
   assert.equal(reading.tab.openInWindow, true);
-  assert.equal(reading.body, "Edited");
+  assert.equal(reading.fields.find(f=>f.id==="body").value, "Edited");
   assert.match(reading.aiPlaceholder, /@/);
   send({ type: "checkpoint", id: 2, exportState: true });
   await new Promise(resolve => setImmediate(resolve));
@@ -127,18 +127,18 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
   assert.equal((await last()).kind, "list");
   send({ ...mount, commandId: "list", presentation: "tab", snapshot: previewState });
   const preview = await last();
-  assert.equal(preview.kind, "detail");
-  assert.equal(preview.tab.documentId, "test/3");
+  assert.equal(preview.markdownPreview, true);
+  assert.equal(preview.tab.documentId, "3");
   assert.equal(preview.tab.openInWindow, undefined);
   assert.equal(preview.toolbar[0].label, "Edit");
-  assert.equal(preview.toolbar[0].id, preview.primaryAction.id);
+  assert.equal(preview.toolbar[0].id, "back");
   event({ type: "action", actionId: preview.toolbar[0].id });
   const writing = await last();
   assert.equal(writing.toolbar[0].label, "Preview");
   field("body", "Unsaved **draft**");
   event({ type: "action", actionId: writing.toolbar[0].id });
   const draftPreview = await last();
-  assert.equal(draftPreview.body, "Unsaved **draft**");
+  assert.equal(draftPreview.fields.find(f=>f.id==="body").value, "Unsaved **draft**");
   assert.equal(draftPreview.toolbar[0].label, "Edit");
   event({ type: "action", actionId: draftPreview.toolbar[0].id });
   const resumed = await last();
@@ -153,7 +153,7 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
   item = { ...item, id: "4", path: "Moved.md" };
   event({ type: "agent_data_change", documents: { "3": "4" } });
   const moved = await last();
-  assert.equal(moved.tab.documentId, "test/4");
+  assert.equal(moved.tab.documentId, "4");
   assert.equal(moved.fields.find(f => f.id === "title").value, "Moved");
   assert.equal(moved.dirty, false);
   assert.equal(moved.tab.dirty, false);
@@ -163,7 +163,7 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
   storage.set(recovery.key, recovery.value);
   doc = { ...doc, tags: ["shared"], revision: "5" };
   event({ type: "agent_data_change", documents: { "4": "4" } });
-  event({ type: "notes_change" });
+  event({ type: "workspace_change" });
   const merged = await last();
   assert.equal(merged.fields.find(f => f.id === "body").value, "Local body");
   assert.equal(merged.fields.find(f => f.id === "tags").value, "shared,");
@@ -185,7 +185,7 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
   const widget = await last();
   assert.equal(widget.kind, "form");
   assert.equal(widget.tab.openInWindow, true);
-  assert.equal(widget.tab.documentId, "test/4");
+  assert.equal(widget.tab.documentId, "4");
   assert.equal(widget.fields.find(f => f.id === "body").value, "Local body");
   assert.equal(widget.dirty, false);
   const savedItem = item;
@@ -197,19 +197,20 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
   assert.equal(empty.preview, undefined);
 
   item = savedItem;
-  const tab = { ...mount, presentation: "tab", capabilities: ["standaloneWindow", "notebookExplorer", "markdownPreview"] };
+  const tab = { ...mount, presentation: "tab", capabilities: ["standaloneWindow", "sidebar", "markdownPreview"] };
   send({ ...tab, commandId: "list", snapshot: previewState });
   const restoredPreview = await last();
   assert.equal(restoredPreview.markdownPreview, true);
   assert.equal(restoredPreview.toolbar[0].label, "Edit");
   event({ type: "action", actionId: restoredPreview.toolbar[0].id });
   assert.ok(!(await last()).markdownPreview);
-  send({ ...tab, argument: JSON.stringify({ notebook: "test", folder: "Work" }) });
+  send({ ...tab, argument: JSON.stringify({ workspace: "test", folder: "Work" }) });
   const nested = await last();
-  assert.equal(nested.tab.notebook, "test");
+  assert.equal(nested.sidebar.sections[0].kind,"tree");
+  assert.equal(nested.tab.workspace, "test");
   assert.equal(nested.fields.find(f => f.id === "folder").value, "Work");
   assert.equal(nested.fields.find(f => f.id === "title").value, "");
-  send({ ...tab, commandId: "list", documentId: "test/4" });
+  send({ ...tab, commandId: "list", documentId: "4" });
   await last();
   field("body", "Keep this draft");
   field("title", "Pending rename");
@@ -232,9 +233,9 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
   assert.deepEqual(back.fields, before.fields);
   item = { ...item, id: "5", path: "Work/Moved.md", revision: doc.revision };
   event({ type: "agent_data_change", documents: { "4": "5" } });
-  event({ type: "notes_change" });
+  event({ type: "workspace_change" });
   const after = await last();
-  assert.equal(after.tab.documentId, "test/5");
+  assert.equal(after.tab.documentId, "5");
   assert.equal(after.tab.dirty, true);
   assert.equal(after.recovery.key, before.recovery.key);
   const copy = JSON.parse(after.recovery.value);

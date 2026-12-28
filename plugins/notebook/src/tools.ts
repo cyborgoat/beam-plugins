@@ -1,6 +1,6 @@
 import { folder as parentFolder, stem, groupName } from "./draft.ts";
 import {
-  parseTags, reviewField, toolReview, type MarkdownDocument, type NoteResults,
+  workspaceFlagKey, parseTags, reviewField, toolReview, type WorkspaceEffect,
   type ReviewSection, type MentionItems, type ToolDefinition, type ToolField, type ToolReview,
 } from "@x21labs/beam-plugin-sdk";
 
@@ -35,14 +35,14 @@ function tool(
     access,
     async execute(args, ctx) {
       const str = (key: string) => String(args[key] ?? "").trim();
-      const book = await ctx.notes<NoteResults | null>({
+      const book = await ctx.workspace({
         kind: "search",
         query: str("query"),
         refresh: true,
       });
       if (!book) throw Error("Connect a notes folder in Notebook.");
-      const { notebook, folders, items } = book;
-      const change = (preview: ToolReview, effect: Record<string, unknown>) => {
+      const { workspace, folders, items } = book;
+      const change = (preview: ToolReview, effect: WorkspaceEffect | {kind:"storage";key:string;before:string|null;after:string|null}) => {
         const label = preview.action + " · " + preview.title;
         return {
           data: { action: label },
@@ -75,7 +75,7 @@ function tool(
         const name = valid(str("name"));
         return change({ action: "Create folder", title: name, summary: ["In " + (parent || "notebook root")] }, {
           kind: "create_folder",
-          notebook,
+          workspace,
           parent,
           name,
         });
@@ -83,9 +83,9 @@ function tool(
       if (op === "moveFolder" || op === "trashFolder") {
         const folder = str("folder");
         if (!folder || !folders.includes(folder)) throw Error("Choose an existing subfolder.");
-        const { items: affected, revision } = await ctx.notes<{ items: string[]; revision: string }>({
+        const { items: affected, revision } = await ctx.workspace({
           kind: "inspect_folder",
-          notebook,
+          workspace,
           folder,
         });
         const trash = op === "trashFolder";
@@ -95,12 +95,12 @@ function tool(
           action: trash ? "Trash folder" : "Move folder", title: folder,
           summary: [trash ? "Move to Trash" : "To " + destination, affected.length + (affected.length === 1 ? " note" : " notes")],
           sections: [{ kind: "list", title: "Affected notes", items: affected.map(label => ({ label })) }],
-        }, { kind: "folder", action: trash ? "trash" : "move", notebook, folder, parent, name, revision });
+        }, { kind: "folder", action: trash ? "trash" : "move", workspace, folder, parent, name, revision });
       }
       const note = items.find((n) => n.id === args.id);
       if (op !== "create" && !note) throw Error("Choose an existing note ID.");
       if (op === "pin" && note) {
-        const key = "pin-" + note.id;
+        const key = workspaceFlagKey(note.id,"pinned");
         return change({ action: args.pinned ? "Pin note" : "Unpin note", title: note.path }, {
           kind: "storage",
           key,
@@ -109,7 +109,7 @@ function tool(
         });
       }
       const doc = note
-        ? await ctx.notes<MarkdownDocument>({ kind: "read_document", id: note.id })
+        ? await ctx.workspace({ kind: "read_document", id: note.id })
         : undefined;
       if (op === "read")
         return { data: { id: note!.id, path: note!.path, tags: doc!.tags, body: doc!.body } };
@@ -135,7 +135,7 @@ function tool(
           ? [doc?.body, args.append].filter(Boolean).join("\n\n")
           : String(args.body ?? doc?.body ?? "");
       const tags = Array.isArray(args.tags) ? parseTags(args.tags.join(",")) : (doc?.tags ?? []);
-      const input = { folder, title, body, tags, notebook };
+      const input = { folder, title, body, tags, workspace };
       const create = op === "create" || op === "duplicate";
       const sections: ReviewSection[] = [];
       const destination = [folder, title].filter(Boolean).join("/");
@@ -157,7 +157,7 @@ function tool(
 }
 
 export const mentionItems: MentionItems = async ({ query, ids }, ctx) => {
-  const book = await ctx.notes<NoteResults | null>({ kind: "search", query: "", refresh: !!ids });
+  const book = await ctx.workspace({ kind: "search", query: "", refresh: !!ids });
   const terms = query.trim().toLowerCase().split(/\s+/);
   const notes = (book?.items ?? []).filter(item => !item.problem &&
     (ids ? ids.includes(item.id) : terms.every(term => item.path.toLowerCase().includes(term))));

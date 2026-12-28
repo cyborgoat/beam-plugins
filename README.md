@@ -10,6 +10,8 @@ See the [future plugin memo](FUTURE_PLUGINS.md) for proposed workflows and SDK w
 
 Every plugin in this repository is optional. In Beam, open **Settings → Plugins**, browse the catalog and choose **Install**. Beam AI is built into the app.
 
+Upgrade Beam to 0.2.3 or later before installing the current Notebook and Passwords plugins. Save open drafts before upgrading. Reconnect your Markdown folder in Notebook after upgrading.
+
 ## Create a plugin
 
 Use Node.js 24 or later and pnpm 12.28.0. The project gets the [SDK](https://www.npmjs.com/package/@x21labs/beam-plugin-sdk) from npm. Install Beam to run the plugin.
@@ -53,6 +55,8 @@ Use the SDK to register commands. It handles the worker handshake and acknowledg
 
 | Example | What you’ll learn | Permissions |
 | --- | --- | --- |
+| [Navigation](examples/navigation/README.md) | Search a custom sidebar and select a row | None |
+| [Workspace](examples/workspace/README.md) | Browse and read text and JSON files in a chosen folder | `workspace:read` |
 | [Views](examples/views/README.md) | Handle events in a searchable list, a form and a detail view | None |
 | [View Lab](examples/view-lab/README.md) | Build six offline commands using Chat, Transform, Grid, Calendar and Table | None |
 | [Tally](examples/tally/README.md) | Save state between sessions, read preferences and confirm a reset | `storage` |
@@ -95,11 +99,11 @@ For a larger working example, open a screenshot or follow the source links below
 | Browse items | Collect input | Show a result |
 | --- | --- | --- |
 | ![Tasks grouped by date in a list](plugins/todos/previews/list.webp) | ![Form with title, notes and due date](plugins/todos/previews/add.webp) | ![Markdown note and metadata](plugins/notebook/previews/preview.webp) |
-| [ListView](plugins/todos/src/views/list.ts) groups rows and exposes actions. | [FormView](plugins/todos/src/views/form.ts) validates fields and submits changes. | [DetailView](plugins/notebook/src/index.ts) displays Markdown and metadata. |
+| [ListView](plugins/todos/src/views/list.ts) groups rows and exposes actions. | [FormView](plugins/todos/src/views/form.ts) validates fields and submits changes. | [Document form](plugins/notebook/src/editor.ts) switches between writing and preview. |
 
 ### Notebook editor
 
-Search Markdown files in Beam, then open a tab to edit, preview or ask Beam AI. Drag files between groups in the sidebar. The saved file moves immediately and your unsaved changes stay in the tab.
+Click a file in the Notebook sidebar to open a temporary tab. Double-click it or start editing to keep the tab open. Beam AI keeps the same conversation as you switch files. Drag files between groups in the sidebar. The saved file moves immediately and your unsaved changes stay in the tab.
 
 <img src="plugins/notebook/previews/files.webp" width="680" alt="Notebook with nested groups and a launch checklist open in the editor.">
 
@@ -169,14 +173,30 @@ Register tools through `definePlugin({ tools, commands })`. Use [structured revi
 
 [Update Beam SDK](.github/workflows/update-sdk.yml) checks npm daily at 04:27 UTC or on manual dispatch. When a new stable SDK has a matching desktop release, the job compares the installed runtime and types with the tagged Beam build. It verifies all consumers before pushing an `automation/sdk-<version>` branch. Use the review link in the job summary if Actions cannot open a pull request. Review before merging. Merging to main triggers the normal catalog deployment.
 
+### Verify an unreleased SDK
+
+For changes spanning both repositories, build the candidate SDK in Beam and verify it here before publication. The following commands assume sibling checkouts.
+
+```sh
+pnpm --dir ../beam --filter @x21labs/beam-plugin-sdk build
+pnpm install --frozen-lockfile
+pnpm verify:candidate ../beam/packages/plugin-sdk/dist
+```
+
+The candidate command builds and tests catalog workers, examples and a generated starter in isolation. Install test archives from `dist/candidate/` in the matching Beam build. The installed packages and release pins stay unchanged.
+
+### Update the published SDK
+
 To prepare an upgrade locally, run these commands from the repository root. Substitute the published SDK version.
 
 ```sh
 pnpm install --frozen-lockfile
-node tools/sync-sdk.mjs 0.1.19
+node tools/sync-sdk.mjs 0.2.3
 pnpm install --frozen-lockfile
 node tools/verify-sdk.mjs
 ```
+
+If the plugin source already uses APIs missing from the old SDK, pass `--baseline <full-commit-sha>` after the version. Use the last plugin commit that builds with the previous SDK. The script builds that commit in a temporary directory for the archive comparison and preserves version bumps already made.
 
 The sync script updates exact dependencies, lockfiles and release-age exceptions together. Run `node tools/sync-sdk.mjs --check` to check pins without making changes. Pass the matching Beam checkout’s built `packages/plugin-sdk/dist` directory to `verify-sdk.mjs` to compare the published payload. Verification builds the catalog, standalone examples and a fresh CLI starter and runs their tests. Keep generated archives out of Git. Publish the CLI packages separately using the [generator checklist](tools/README.md).
 

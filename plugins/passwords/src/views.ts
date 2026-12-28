@@ -1,9 +1,14 @@
 import {
-  shortcuts, type ActionItem, type DetailView, type FormField, type FormView, type GridView, type ListView,
+  shortcuts, type GeneratorOptions, type ActionItem, type DetailView, type FormField, type FormView, type GridView, type ListView,
 } from "@x21labs/beam-plugin-sdk";
 import type { VaultRef } from "./directory.ts";
 import { categories, fields, kinds, primaryField, valueOf, type Item, type Kind } from "./items.ts";
 
+const generator: GeneratorOptions = {
+  length: 20,
+  groups: ["Uppercase", "Lowercase", "Numbers", "Symbols"],
+  excludeSimilar: false,
+};
 const lock = { id: "lock", label: "Lock Vault", keybinding: "mod+KeyL", group: 4 };
 const create = { id: "new", label: "New Item", icon: "plus-circle", keybinding: shortcuts.new };
 const edit = { id: "edit", label: "Edit Item", keybinding: shortcuts.edit };
@@ -173,7 +178,7 @@ export function editor(item: Item, existing: boolean, error?: FormError): FormVi
         const value = valueOf(item, id);
         if (multiline) return { kind: "textarea" as const, id, label, value, rows: id === "notes" ? 3 : 5,
           collapsed: (id !== "body" || existing) };
-        return secret ? { ...masked(id, label, value), generator: id === "password" || undefined } : { kind: "text" as const, id, label, value };
+        return secret ? { ...masked(id, label, value), generator: id === "password" ? generator : undefined } : { kind: "text" as const, id, label, value };
       }),
       { kind: "checkbox", id: "favorite", label: "Favorite", value: item.favorite ? "true" : "false" },
     ],
