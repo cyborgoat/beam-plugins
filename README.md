@@ -10,7 +10,7 @@ See the [future plugin memo](FUTURE_PLUGINS.md) for proposed workflows and SDK w
 
 Every plugin in this repository is optional. In Beam, open **Settings → Plugins**, browse the catalog and choose **Install**. Beam AI is built into the app.
 
-This checkout’s Notebook uses the [matching development SDK](#verify-an-unreleased-sdk) and Beam build with workspace folder actions. Passwords requires Beam 0.2.3 or later.
+Notebook 0.0.18 requires [Beam 0.2.5](https://github.com/x21labs/beam/releases/tag/v0.2.5) or later for folder actions, attachment moves and drafts in the file tree. Passwords requires Beam 0.2.3 or later.
 
 ## Create a plugin
 
@@ -191,7 +191,7 @@ To prepare an upgrade locally, run these commands from the repository root. Subs
 
 ```sh
 pnpm install --frozen-lockfile
-node tools/sync-sdk.mjs 0.2.4
+node tools/sync-sdk.mjs 0.2.5
 pnpm install --frozen-lockfile
 node tools/verify-sdk.mjs
 ```

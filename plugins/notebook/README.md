@@ -2,7 +2,7 @@
 
 Connect a **Workspace folder** in Settings → Plugins → Notebook → Settings, or choose **Open Notebook** and choose a folder. Beam reads local `.md` and `.markdown` files in that folder and its subfolders.
 
-This build requires Beam with workspace file drops, folder actions and sidebar drafts. For local testing, [build with the matching SDK](../../README.md#verify-an-unreleased-sdk). Keep saved data when reinstalling to retain your workspace folder. Beam also remembers the folder across compatible plugin updates.
+Install [Beam 0.2.5](https://github.com/x21labs/beam/releases/tag/v0.2.5) or later before updating Notebook for file drops, folder actions and sidebar drafts. Keep saved data when reinstalling to retain your workspace folder. Beam also remembers the folder across compatible plugin updates.
 
 ## Launcher commands
 
