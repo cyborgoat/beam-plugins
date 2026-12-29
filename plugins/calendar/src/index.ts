@@ -1,3 +1,4 @@
+import { transfer } from "./transfer.ts";
 import "./widgets.ts";
 import {
   defineCommand,
@@ -581,6 +582,7 @@ function localHour(value: string) {
   return date(d) + "T" + String(d.getHours()).padStart(2, "0") + ":" + value.slice(14);
 }
 definePlugin({
+  transfer,
   tools,
   mentionItems,
   preferredHeight: 820,

@@ -1,8 +1,12 @@
 # Notebook
 
+**Update [Beam to 0.2.10](https://github.com/x21labs/beam/releases/tag/v0.2.10) first** if you already use Notebook. Earlier versions of Beam treat the renamed package as a separate plugin.
+
+Keep the existing plugin installed and use **Settings → Plugins → Update**. Beam moves the installation from `quick-notes` to `notebook`, keeps compatible workspace access and preferences, and leaves Markdown files in place. Existing search aliases still work.
+
 Connect a **Workspace folder** in Settings → Plugins → Notebook → Settings, or choose **Open Notebook** and choose a folder. Beam reads local `.md` and `.markdown` files in that folder and its subfolders.
 
-Install [Beam 0.2.7](https://github.com/x21labs/beam/releases/tag/v0.2.7) or later for inline file renames, folder moves and image tabs. Compatible updates and reinstalls keep your workspace folder automatically. If you uninstall first, keep saved data to retain the folder.
+Compatible updates and reinstalls keep your workspace folder automatically. If you uninstall first, keep saved data to retain the folder.
 
 ## Launcher commands
 

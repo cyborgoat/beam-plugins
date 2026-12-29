@@ -60,6 +60,8 @@ function tool(
         },
       });
       if (op === "search") {
+        const offset = Number(args.cursor ?? 0);
+        if (!Number.isSafeInteger(offset) || offset < 0) throw Error("Invalid cursor");
         const tasks = data.todos.filter(
           (t) =>
             (!str("list") || t.listId === target.id) &&
@@ -73,7 +75,8 @@ function tool(
             lists: data.lists.map((l) => l.name),
             defaultList: current.name,
             total: tasks.length,
-            tasks: tasks.slice(0, 30).map(({ id, title, dueDate, priority, tags, listId, completed, repeat, reminder, subtasks }) => ({
+            nextCursor: offset + 30 < tasks.length ? String(offset + 30) : undefined,
+            tasks: tasks.slice(offset, offset + 30).map(({ id, title, dueDate, priority, tags, listId, completed, repeat, reminder, subtasks }) => ({
               id,
               title,
               dueDate,
@@ -208,7 +211,7 @@ export const tools = {
     "List todos",
     ["find todos", "search todos", "list tasks"],
     "Show available groups and find tasks by title, tag or filters. Returns up to 30 matching tasks.",
-    { query: text, list, completed: fields.completed, dueDate: text, priority: fields.priority },
+    { cursor: text, query: text, list, completed: fields.completed, dueDate: text, priority: fields.priority },
     [],
     "search",
   ),
