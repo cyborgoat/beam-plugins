@@ -161,9 +161,9 @@ export function tokenPrompt(mode: TokenMode, name: string, token: string, copied
   };
 }
 
-export function editor(item: Item, existing: boolean, error?: FormError): FormView {
+export function editor(item: Item, existing: boolean, error?: FormError, concealed: string[] = []): FormView {
   return {
-    kind: "form", title: (existing ? "Edit " : "New ") + categories[item.kind].label,
+    kind: "form", preferredHeight: 820, title: (existing ? "Edit " : "New ") + categories[item.kind].label,
     composition: {
       kind: "grouped", icon: categories[item.kind].icon, titleField: "title", toggle: { field: "favorite", icon: "star" },
       groups: [...groups[item.kind], [["notes"]]],
@@ -176,8 +176,8 @@ export function editor(item: Item, existing: boolean, error?: FormError): FormVi
       { kind: "text", id: "title", label: "Title", placeholder: "Item title", value: item.title, autoFocus: true, maxLength: 180, required: true },
       ...fields(item.kind).map(({ id, label, secret, multiline }) => {
         const value = valueOf(item, id);
-        if (multiline) return { kind: "textarea" as const, id, label, value, rows: id === "notes" ? 3 : 5,
-          collapsed: (id !== "body" || existing) };
+        if (multiline) return { kind: "textarea" as const, id, label, value, rows: id === "body" ? 16 : 10,
+          collapsed: existing || concealed.includes(id) || id === "privateKey" || (id === "notes" && item.kind === "note") };
         return secret ? { ...masked(id, label, value), generator: id === "password" ? generator : undefined } : { kind: "text" as const, id, label, value };
       }),
       { kind: "checkbox", id: "favorite", label: "Favorite", value: item.favorite ? "true" : "false" },

@@ -120,6 +120,9 @@ test("all item types, protected fields, favorites, search, editing and confirmed
   for (const kind of kinds) {
     await f.action("new");
     const editor = await f.action("choose", kind);
+    assert.equal(editor.preferredHeight, 820);
+    const longField = editor.fields.find(field => field.id === (kind === "note" ? "body" : "notes"));
+    assert.ok(longField.rows >= 10 && !longField.collapsed);
     assert.deepEqual(editor.composition.groups.flat(2).sort(), fields(kind).map(field => field.id).sort());
     assert.deepEqual(editor.fields.filter(field => field.generator).map(field => field.id),
       ["login", "server", "wifi", "database"].includes(kind) ? ["password"] : []);
@@ -569,4 +572,28 @@ test("a damaged Personal vault does not block another vault or get overwritten",
   await f.change("vault", id);
   assert.equal((await f.submit("unlock", { master })).kind, "list");
   assert.equal(f.data.records.get(personal.key), damaged);
+});
+
+test("private sessions keep item edits concealed and recheck the same vault on return", async () => {
+  const f = fixture();
+  await seedVault(f);
+  assert.equal((await f.start()).privateSession, undefined);
+  f.ctx.capabilities = [...capabilities, "privateSession"];
+  assert.equal(f.view().privateSession, "locked");
+  assert.equal((await f.submit("unlock", { master })).privateSession, "open");
+  await f.action("new");
+  assert.equal((await f.action("choose", "database")).privateSession, "draft");
+  await f.change("notes", "fictional notes");
+  await f.send({ type: "action", actionId: "session.suspend",
+    payload: { dirty: true, maskedValues: { password: "fictional password", master: "ignored" } } });
+  const draft = await f.action("session.resume");
+  assert.equal(draft.dirty, true);
+  assert.ok(draft.fields.find(field => field.id === "notes").collapsed);
+  const password = draft.fields.find(field => field.id === "password");
+  assert.ok(password.masked && password.value === "fictional password");
+  assert.doesNotMatch(JSON.stringify(f.state()), /ignored/);
+  assert.doesNotMatch(f.data.raw, /fictional/);
+  f.data.raw = (await prepare(master)).vault.stored;
+  assert.equal((await f.action("session.resume")).privateSession, "locked");
+  assert.ok(!("vault" in f.state()));
 });

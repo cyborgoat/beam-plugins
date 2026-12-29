@@ -10,6 +10,12 @@
   "icon": "database",
   "iconFile": "icon.webp",
   "showcase": "showcase.json",
+  "presentation": {
+    "mode": "detachable",
+    "window": { "layout": "tabs", "width": 960, "height": 720, "minWidth": 540, "minHeight": 440 },
+    "newTabCommand": "open",
+    "openTabCommand": "open"
+  },
   "permissions": ["storage", "clipboard"],
   "settingsAction": {
     "commandId": "manage-vaults",

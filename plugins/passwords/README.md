@@ -1,6 +1,6 @@
 # Passwords
 
-Passwords 0.0.10 requires Beam 0.2.3 or later for the password generator. Update Beam before installing the plugin.
+The password generator requires Beam 0.2.3 or later. Update both Beam and Passwords for separate windows and one-minute resume.
 
 Install [Passwords](https://beam.x21labs.com/plugins/passwords) from the plugin catalog, then search for `passwords` or `password` in Beam. The shortcut is `pw`. Each local vault has its own ID, name, Mastercode, encryption key and recovery token.
 
@@ -34,7 +34,7 @@ Beam’s **Reset to Defaults** only resets plugin settings and aliases. Removing
 
 ## Use the vault
 
-Choose **New Item** and select Login, API Key, Secure Note, Bank Card, Bank Account, Server, Wi-Fi or Database. Enter a title and fill in the fields you need. Expand existing notes and private keys to edit them. Pressing Esc with unsaved edits asks for confirmation in the grouped editor.
+Choose **New Item** and select Login, API Key, Secure Note, Bank Card, Bank Account, Server, Wi-Fi or Database. Enter a title and fill in the fields you need. New items open with a larger notes area. Secure Notes give more space to private content. Expand saved notes and private keys to edit them. Drag the bottom grip to resize the launcher or double-click it to restore automatic sizing. Pressing Esc with unsaved edits asks for confirmation in the grouped editor.
 
 Search inside the unlocked vault by title, category or descriptive fields such as username and website. Keep secrets in the protected fields. The category filter includes Favorites.
 
@@ -54,7 +54,11 @@ Use the star or pencil in the preview to favorite or edit the selected item. Eac
 
 If you see a padlock beside **Actions**, click it to **Keep on screen**. Copy a username, switch apps to paste it, then return for the password. The same item stays selected, and displayed fields remain visible to anyone who can see your screen. Click the padlock again for **Hide when unfocused**. Beam remembers your choice for Passwords.
 
-The padlock controls window visibility. Press **Cmd/Ctrl + L** to lock the vault immediately. Hiding Beam, leaving Passwords or going five minutes without interacting with Beam locks the vault and discards unsaved changes. On builds with the padlock, reopening Beam after hiding Passwords brings you back to the unlock screen.
+Choose **Open in Separate Window** in the toolbar or Actions to move the current session into a resizable window. Opening Passwords again focuses that window.
+
+When you hide the launcher, leave an unlocked vault or close its window, you have **60 seconds** to reopen Passwords without entering the Mastercode. Beam’s shortcut opens normal search. Open Passwords explicitly to resume. Item drafts stay in memory with protected values concealed on return. Mastercode, reset and recovery prompts do not resume.
+
+Use **Lock Vault** (**Cmd/Ctrl + L**) before stepping away. This locks immediately and discards unsaved edits. The vault also locks after five minutes of inactivity while open, when the minute away expires or when Beam quits. Older builds without one-minute resume lock on hide.
 
 ## Generate a password
 

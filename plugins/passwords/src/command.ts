@@ -9,7 +9,7 @@ import { chooser, detail, editor, deletionForm, gate, list, minimumLength, token
 type Screen = { kind: "list" } | { kind: "choose"; query: string } | { kind: "change" } |
   { kind: "settings" } | { kind: "wipe" } |
   { kind: "detail"; itemId: string } |
-  { kind: "edit"; draft: Item; from: "choose" | "detail" | "list" };
+  { kind: "edit"; draft: Item; concealed?: string[]; dirty?: boolean; from: "choose" | "detail" | "list" };
 type Open = Feedback & {
   revealTimer?: ReturnType<typeof setTimeout>;
   copyTimer?: ReturnType<typeof setTimeout>;
@@ -93,7 +93,7 @@ function view(state: State): PluginView {
     case "wipe": return wipeForm(ref.name, vault.items.length, error);
     case "change": return gate("change", error, { ref });
     case "choose": return chooser(screen.query);
-    case "edit": return editor(screen.draft, screen.from !== "choose", error);
+    case "edit": return { ...editor(screen.draft, screen.from !== "choose", error, screen.concealed), dirty: screen.dirty };
     case "detail": return detail(vault.items.find(i => i.id === screen.itemId)!, false, state);
   }
 }
@@ -338,6 +338,32 @@ async function handle(state: Open, event: PluginEvent, ctx: CommandContext) {
   }
 }
 
+// Only the item editor may retain unsubmitted masked input. Authentication,
+// token issuance and destructive prompts never qualify for a warm return.
+function privateMode(state: State): "locked" | "open" | "draft" | undefined {
+  if ("stored" in state && !state.route) return "locked";
+  if (!("vault" in state)) return;
+  if (state.screen.kind === "edit") return "draft";
+  if (state.screen.kind !== "wipe" && state.screen.kind !== "change") return "open";
+}
+
+function suspend(state: Open, payload: unknown) {
+  conceal(state);
+  const { screen } = state;
+  if (screen.kind !== "edit") return;
+  screen.concealed = fields(screen.draft.kind)
+    .filter(field => field.multiline && valueOf(screen.draft, field.id))
+    .map(field => field.id);
+  const input = payload as { dirty?: boolean; maskedValues?: Record<string, string> } | undefined;
+  if (input?.dirty) screen.dirty = true;
+  for (const field of fields(screen.draft.kind)) {
+    const value = input?.maskedValues?.[field.id];
+    if (field.secret && !field.multiline && typeof value === "string") {
+      Object.assign(screen.draft.values, { [field.id]: value });
+    }
+  }
+}
+
 export const command = defineCommand<State>({
   async init(ctx) {
     if (!["maskedFields", "sensitiveSession", "temporaryClipboard", "passwordGenerator"].every(c => ctx.capabilities.includes(c))) {
@@ -348,14 +374,25 @@ export const command = defineCommand<State>({
     }
     return locked(ctx, undefined, ctx.commandId === "manage-vaults");
   },
-  render(state) {
+  render(state, ctx) {
     const content = view(state);
     const canGoBack = "pending" in state || ("vault" in state
       ? state.screen.kind !== "list" : "stored" in state && !!(state.route || state.manage));
-    return { ...content, canGoBack, sensitiveSession: !("blocked" in state),
+    return { ...content, canGoBack,
+      privateSession: ctx.capabilities.includes("privateSession") ? privateMode(state) : undefined,
+      sensitiveSession: !("blocked" in state),
       navigationKey: "vault" in state ? state.screen.kind : content.navigationKey };
   },
   async onEvent(event, state, ctx) {
+    if (event.type === "action" && "vault" in state) {
+      if (event.actionId === "session.suspend") return suspend(state, event.payload);
+      if (event.actionId === "session.resume") {
+        conceal(state);
+        const stored = await slot(ctx.storage, state.ref).get().catch(() => null);
+        if (stored !== state.vault.stored) return locked(ctx, state.ref.id);
+        return;
+      }
+    }
     if ("pending" in state) return issue(state, event, ctx);
     if (event.type === "pop" && !("vault" in state)) {
       if ("stored" in state) {
