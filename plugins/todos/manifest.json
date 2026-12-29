@@ -1,11 +1,12 @@
 {
   "apiVersion": 1,
   "tools": true,
+  "transfer": {"format": "scheduled-event-v1", "direction": "source", "key": "todos:v2", "description": "All open tasks across groups that describe scheduled events with a date and start time. Excludes deadlines and reminder-only tasks."},
   "id": "todo",
   "name": "Todos",
   "primaryCommand": "list",
   "alternateNames": ["Todo", "Task", "Tasks"],
-  "version": "0.0.19",
+  "version": "0.0.20",
   "description": "Plan tasks with a calendar, reminders and subtasks. Desktop widgets and editor controls require Beam 0.1.22 or later.",
   "icon": "check-square",
   "entry": "dist/index.js",

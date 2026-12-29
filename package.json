@@ -10,7 +10,7 @@
     "test": "node --test plugins/*/*.test.mjs"
   },
   "devDependencies": {
-    "@x21labs/beam-plugin-sdk": "0.2.9",
+    "@x21labs/beam-plugin-sdk": "0.2.10",
     "fflate": "^0.8.4",
     "ical.js": "2.2.1",
     "semver": "7.8.6",

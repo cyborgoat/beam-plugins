@@ -2,7 +2,7 @@
   "apiVersion": 1,
   "id": "calendar",
   "name": "Calendar",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Plan your day with local events, reminders, calendar widgets and Beam AI.",
   "primaryCommand": "open",
   "alternateNames": ["Agenda", "Schedule", "Planner"],
@@ -10,6 +10,7 @@
   "iconFile": "icon.webp",
   "entry": "dist/index.js",
   "tools": true,
+  "transfer": {"format": "scheduled-event-v1", "direction": "destination", "key": "events:v1", "description": "Timed calendar events. Review times, conflicts and destination calendar. Default duration one hour."},
   "permissions": ["storage", "reminders", "files:pick", "calendar:read"],
   "widgets": [
     {

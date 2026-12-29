@@ -16,3 +16,7 @@ Use `cal import` to pick an .ics file up to 2 MB. Review the event count and sam
 ## Beam AI
 
 Enable Calendar in Beam AI to search or summarize events and find free time. For example, ask “When am I free tomorrow afternoon?” Enable private reads to include details such as notes. Review proposed creates, edits and deletions before applying them. Enabled tools can send results to the configured model.
+
+## Review scheduled tasks
+
+With both Calendar and Todos enabled for Beam AI, ask to move or copy scheduled tasks. The review uses the primary calendar and suggests an hour when a start has no end or duration. Expand a row to edit the title, local start, end, calendar, repeat, reminder and notes. Existing matches are disabled. Overlaps with saved events are flagged for review. The transfer checks both saved collections again before applying the selection.
