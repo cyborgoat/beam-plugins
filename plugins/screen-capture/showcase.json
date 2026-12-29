@@ -6,7 +6,7 @@
     { "input": "cap region", "description": "Record part of a display as a GIF." }
   ],
   "previews": [
-    { "file": "capture-dark.webp", "label": "Screenshot", "alt": "Capture bar with display and area controls" },
-    { "file": "capture-light.webp", "label": "GIF recording", "alt": "GIF quality, duration and pointer controls" }
+    { "file": "capture-dark.webp", "label": "Capture bar", "alt": "Full and Area actions for screenshots and GIFs" },
+    { "file": "capture-light.webp", "label": "Options", "alt": "GIF quality, duration and pointer controls" }
   ]
 }

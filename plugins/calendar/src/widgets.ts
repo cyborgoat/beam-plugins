@@ -3,7 +3,7 @@ import { date, add, load, palette, range, pad } from "./model.ts";
 
 export function card(month: boolean): WidgetDefinition {
   return {
-    render({ record, selections, month: cursor, page }) {
+    render({ record, selections, month: cursor, page, rowLeading }) {
       const data = load(record);
       const today = date();
       const selected = data.calendars.filter((c) => selections?.calendars?.includes(c.id)).map((c) => c.id);
@@ -50,15 +50,19 @@ export function card(month: boolean): WidgetDefinition {
       const current = events.find((e) => !e.allDay && +new Date(e.end) > now);
       const rows = events.slice(offset, offset + limit).map((e) => {
         const time = new Date(e.start);
+        const label = e.allDay
+          ? "All day"
+          : e.start.slice(0, 10) < today
+            ? e.start.slice(5, 10).replace("-", "/")
+            : pad(time.getHours()) + ":" + pad(time.getMinutes());
+        const status = current === e ? (+time <= now ? "Now" : "Next") : undefined;
+        const group = data.calendars.find((c) => c.id === e.calendar);
         return {
           id: e.id,
           title: e.title,
-          detail: e.allDay
-            ? "All day"
-            : (current === e ? (+time <= now ? "Now · " : "Next · ") : "") +
-              pad(time.getHours()) +
-              ":" +
-              pad(time.getMinutes()),
+          ...(rowLeading
+            ? { leading: { label, color: group && palette[group.color] }, detail: status }
+            : { detail: status ? status + " · " + label : label }),
           open: open(e.id, "Open event"),
         };
       });

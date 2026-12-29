@@ -1,6 +1,6 @@
 # Screen Capture
 
-Open **Screen Capture** or type `cap show`. The bar starts on the display under the pointer. Choose a different display, switch between screenshot and GIF, or select an area. No additional global shortcuts are registered.
+Open **Screen Capture** or type `cap show`. The bar starts on the display under the pointer. Choose **Full** or **Area** under **Screenshot** or **GIF** to start immediately. Open **Options** to switch displays, adjust GIF recording or choose what happens after capture. These choices apply to this session. Set permanent defaults under **Settings → Plugins**.
 
 | Command | Result |
 | --- | --- |

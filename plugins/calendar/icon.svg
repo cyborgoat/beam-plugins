@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="tile" x1=".3" y1="0" x2=".65" y2="1">
+      <stop stop-color="#ff946d"/><stop offset=".48" stop-color="#ff514f"/><stop offset="1" stop-color="#c61042"/>
+    </linearGradient>
+    <linearGradient id="page" x1=".1" y1=".2" x2=".6" y2="1">
+      <stop stop-color="#fff"/><stop offset=".72" stop-color="#fff6e5"/><stop offset="1" stop-color="#ffcfbd"/>
+    </linearGradient>
+    <linearGradient id="spine" x2="0" y2="1">
+      <stop stop-color="#ff7960"/><stop offset="1" stop-color="#ef334c"/>
+    </linearGradient>
+    <linearGradient id="fold" x2=".72" y2="1">
+      <stop stop-color="#ffb29c"/><stop offset=".56" stop-color="#fffdf1"/><stop offset="1" stop-color="#ffdbb8"/>
+    </linearGradient>
+    <linearGradient id="ring" x2="1" y2="0">
+      <stop stop-color="#ffdbbb"/><stop offset=".42" stop-color="#fff"/><stop offset="1" stop-color="#ffc2ab"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="31" fill="url(#tile)"/>
+  <rect x="16" y="27" width="96" height="88" rx="15" fill="#840029" opacity=".4"/>
+  <rect x="16" y="25" width="96" height="86" rx="15" fill="#ff9d88"/>
+  <path d="M16 42h96v33Q112 83 105 90L88 103Q83 107 73 107H31Q16 107 16 92Z" fill="#db3e46"/>
+  <path d="M16 41H112V71Q112 79 106 85L90 99Q85 104 75 104H31Q16 104 16 89Z" fill="url(#page)"/>
+  <path d="M16 47V37Q16 22 31 22H97Q112 22 112 37V47Z" fill="url(#spine)"/>
+  <path d="M16 38Q16 22 31 22H97Q112 22 112 38" stroke="#fff" opacity=".45" stroke-width="2" fill="none"/>
+  <g stroke-linecap="round" fill="none">
+    <path d="M39 24V35M89 24V35" stroke="#a2263d" stroke-width="15"/>
+    <path d="M39 17V34M89 17V34" stroke="url(#ring)" stroke-width="10"/>
+  </g>
+  <g fill="#f55151">
+    <rect x="29" y="57" width="14" height="13" rx="4"/>
+    <rect x="53" y="57" width="14" height="13" rx="4"/>
+    <rect x="77" y="57" width="14" height="13" rx="4"/>
+    <rect x="29" y="80" width="14" height="13" rx="4"/>
+  </g>
+  <circle cx="60" cy="86" r="9" fill="#ce103e"/>
+  <path d="M75 104Q84 102 82 91Q79 77 94 79Q108 82 112 72Q111 83 103 90L90 100Q85 104 75 104" fill="#b2263d" opacity=".26"/>
+  <path d="M75 104Q89 103 87 89Q85 78 97 79Q110 81 112 71Q112 79 106 85L90 99Q85 104 75 104" fill="url(#fold)"/>
+  <rect x="1" y="1" width="126" height="126" rx="30" fill="none" stroke="white" stroke-opacity=".23" stroke-width="2"/>
+</svg>

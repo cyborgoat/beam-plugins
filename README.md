@@ -115,9 +115,11 @@ Click a file in the Notebook sidebar to open a temporary tab. Double-click it or
 
 Install [Beam](https://github.com/x21labs/beam/releases/latest) to run the plugins you build.
 
-| [![Color Picker](plugins/color-picker/icon.webp)](plugins/color-picker) | [![Passwords](plugins/passwords/icon.webp)](plugins/passwords) | [![Notebook](plugins/notebook/icon.webp)](plugins/notebook) | [![Snippets](plugins/snippets/icon.webp)](plugins/snippets) | [![Todos](plugins/todos/icon.webp)](plugins/todos) | [![Units](plugins/unit-converter/icon.webp)](plugins/unit-converter) |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| [Color Picker](plugins/color-picker) | [Passwords](plugins/passwords) | [Notebook](plugins/notebook) | [Snippets](plugins/snippets) | [Todos](plugins/todos) | [Units](plugins/unit-converter) |
+| [![Calendar](plugins/calendar/icon.webp)](plugins/calendar) | [![Color Picker](plugins/color-picker/icon.webp)](plugins/color-picker) | [![Passwords](plugins/passwords/icon.webp)](plugins/passwords) | [![Notebook](plugins/notebook/icon.webp)](plugins/notebook) |
+| :---: | :---: | :---: | :---: |
+| [Calendar](plugins/calendar) | [Color Picker](plugins/color-picker) | [Passwords](plugins/passwords) | [Notebook](plugins/notebook) |
+| [![Screen Capture](plugins/screen-capture/icon.webp)](plugins/screen-capture) | [![Snippets](plugins/snippets/icon.webp)](plugins/snippets) | [![Todos](plugins/todos/icon.webp)](plugins/todos) | [![Units](plugins/unit-converter/icon.webp)](plugins/unit-converter) |
+| [Screen Capture](plugins/screen-capture) | [Snippets](plugins/snippets) | [Todos](plugins/todos) | [Units](plugins/unit-converter) |
 
 ```sh
 git clone https://github.com/x21labs/beam-plugins.git

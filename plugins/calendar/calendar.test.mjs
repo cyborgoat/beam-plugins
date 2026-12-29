@@ -113,3 +113,14 @@ test("launcher forms validate, persist and open an event", async (t) => {
   assert.equal(saved.events[0].title, "Demo");
   assert.equal((await update({ type: "action", itemId: saved.events[0].id, actionId: "details" })).title, "Demo");
 });
+
+test("agenda separates the calendar marker and time while older hosts keep the time", () => {
+  const data = load(null);
+  data.events.push({ ...blank("personal", date(), "Demo"), start: date() + "T08:30", end: date() + "T09:30" });
+  const ctx = { record: encode(data), preferences: {}, size: "small" };
+  const agenda = card(false);
+  const row = agenda.render({ ...ctx, rowLeading: true }).rows[0];
+  assert.equal(row.leading.label, "08:30");
+  assert.match(row.leading.color, /^#[0-9a-f]{6}$/i);
+  assert.match(agenda.render(ctx).rows[0].detail, /08:30$/);
+});

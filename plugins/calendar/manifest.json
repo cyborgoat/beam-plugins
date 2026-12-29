@@ -7,13 +7,14 @@
   "primaryCommand": "open",
   "alternateNames": ["Agenda", "Schedule", "Planner"],
   "icon": "calendar",
+  "iconFile": "icon.webp",
   "entry": "dist/index.js",
   "tools": true,
   "permissions": ["storage", "reminders", "files:pick", "calendar:read"],
   "widgets": [
     {
       "id": "today",
-      "title": "Today",
+      "title": "Today’s Agenda",
       "description": "See today's agenda and open any event.",
       "storageKey": "events:v1"
     },

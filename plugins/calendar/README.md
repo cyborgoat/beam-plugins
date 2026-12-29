@@ -5,7 +5,7 @@ Open **Calendar** or type `cal today`. Pick a date to see the agenda from that d
 - Use `cal new Team review` for a timed or all-day event. For an all-day event, select the last included day. Reminders count back from 9 AM for all-day events. Keep Beam running for alerts.
 - Repeat daily, weekly, monthly or yearly with an optional last date. Missing dates such as February 30 are skipped. Open an occurrence in the agenda to edit or delete that date or the entire series. Editing one date creates an independent exception. Deleting the series also deletes its exceptions.
 - Search titles, locations and notes with `cal search`. Search results show each series once.
-- Add **Today** or **Month** under **Settings → Widgets**. Filter each separately. Use the arrows to browse months, the month name to return to today and a date to open its agenda.
+- Add **Today’s Agenda** or **Month** under **Settings → Widgets**. Filter each separately. Use the arrows to browse months, the month name to return to today and a date to open its agenda.
 
 ## Import
 
