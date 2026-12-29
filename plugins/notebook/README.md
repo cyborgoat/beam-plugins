@@ -134,3 +134,7 @@ The model can receive saved note bodies. If an approved edit overlaps an unsaved
 ### Referencing saved notes
 
 In the Beam AI panel, type `@` and search by title or group to reference a saved note, even when it is outside the current filter. Unsaved edits stay in the editor. Right-click a note in the list to see its available actions.
+
+## Upgrading from Quick Notes
+
+Notebook uses the package ID `notebook`. Update Beam before installing the renamed package. Compatible updates inherit your workspace and preferences from `quick-notes` and leave the Markdown files in place. The existing search aliases still work.
