@@ -66,7 +66,7 @@ function mutation(op: "create" | "edit" | "delete"): ToolDefinition {
           ? "Entire series"
           : "Event";
       const overlaps = next
-        ? range(data, next.start.slice(0, 10), next.start.slice(0, 10)).filter(
+        ? range(data, next.start.slice(0, 10), next.end.slice(0, 10)).filter(
             (o) => o.id.split("@")[0] !== e.id && o.end > e.start && o.start < e.end,
           )
         : [];

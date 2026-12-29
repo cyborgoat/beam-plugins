@@ -43,3 +43,32 @@ test("paged scan, selected move, edited event, duplicate protection and reminder
   assert.equal(left.$beamReminders.length,100);
   assert.equal(left.todos.some(t=>t.id===row.id),false);
 });
+
+test("ambiguous times and month-end repeat differences need review", () => {
+  for (const title of ["Call 3 PM PT", "Meeting 15:00 CET", "Call 3pm for 1 hour 30 minutes"]) {
+    assert.equal(proposal({ ...task, title }, "Work").disabled, true, title);
+  }
+  for (const title of ["Meeting 3 PM for 1.5 hours", "会议 下午3点 1.5小时"]) {
+    assert.equal(proposal({ ...task, title }, "Work").values.end, "2030-05-14T16:30");
+  }
+  for (const [repeat, dueDate, anchorDate] of [
+    ["monthly", "2030-02-28", "2030-01-31"], ["yearly", "2028-02-29", "2028-02-29"],
+  ]) {
+    const row = proposal({ ...task, dueDate, repeat, anchorDate, reminder: "" }, "Work");
+    assert.equal(row.unchecked, true);
+    assert.match(row.warning, /skips missing dates/);
+  }
+});
+
+test("transfer review flags both sides of nested overlaps, excluding duplicates and adjacent times", async () => {
+  const rows = ["Call 4pm", "Lunch 12–4pm", "Interview 1pm", "Sync 2pm", "Sync 2pm"].map(
+    (title, i) => proposal({ ...task, id: String(i), title, reminder: "" }, "Work"),
+  );
+  const preview = await calendar({ phase: "preview", rows }, null);
+  assert.deepEqual(preview.rows.map(r => r.id), rows.map(r => r.id));
+  assert.equal(preview.rows[0].warning, undefined);
+  for (const r of preview.rows.slice(1, 4)) assert.match(r.warning, /another proposed event/);
+  assert.equal(preview.rows[4].disabled, true);
+  const revised = await calendar({ phase: "preview", rows: [rows[2], rows[3]] }, null);
+  assert.ok(revised.rows.every(r => !r.warning));
+});
