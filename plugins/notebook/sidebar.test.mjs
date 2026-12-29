@@ -66,7 +66,7 @@ test("a file that cannot be edited can still be moved by its listing revision", 
 test("the Files tree binds every real folder and opts into host-managed attachments and drops", () => {
   const data = { workspace: "w", folders: ["", "assets", "assets/images"], items: [] };
   const sidebar = fileSidebar(data);
-  assert.deepEqual(sidebar.workspaceFiles, { workspace: "w", sectionId: "files", acceptDrops: true });
+  assert.deepEqual(sidebar.workspaceFiles, { workspace: "w", sectionId: "files", acceptDrops: true, moveFolders: true, copyRelativePath: true, imageTabArgument: "image-preview" });
   const group = sidebar.sections[0].items[0];
   assert.equal(group.workspaceFolder, "assets");
   assert.equal(group.children[0].workspaceFolder, "assets/images");
@@ -92,4 +92,25 @@ test("a move rebases image paths on disk and preserves unsaved edits in their ta
   assert.equal(merged.draft.folder, "Team");
   assert.equal(inFolder(merged.draft, "").body, local.body);
   assert.equal(mergeNote(original, local, { ...saved, body: body + " disk edit" }).conflict, true);
+});
+
+test("rename uses the full filename and rejects stale or unsafe edits", async () => {
+  const file = { id: "doc", path: "Design.v1.Markdown", revision: "stat:1", problem: "Unsupported encoding" };
+  const data = { workspace: "w", folders: [""], items: [file] };
+  const tree = fileSidebar(data, "other", undefined, true);
+  const rename = tree.sections[0].items[0].actions.find(a => a.rename === "file");
+  assert.equal(rename.promptValue, file.path);
+  assert.equal(rename.workspaceRevision, file.revision);
+  assert.ok(tree.workspaceFiles.renameAttachments);
+  const calls = [];
+  const ctx = { workspace: { rename: (...args) => calls.push(args) } };
+  const run = value => handleSidebar({ type: "sidebar_action", actionId: rename.id, itemId: file.id, value }, data, ctx);
+  await assert.rejects(run("../escape"));
+  await assert.rejects(run(" "));
+  await run("Design.v1.Markdown");
+  await run("Design.v2.md");
+  await run("Design.txt");
+  file.revision = "stat:2";
+  await assert.rejects(run("stale"));
+  assert.deepEqual(calls, [["doc", "stat:1", "Design.v2.md"], ["doc", "stat:1", "Design.txt"]]);
 });

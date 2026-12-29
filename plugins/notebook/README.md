@@ -2,7 +2,7 @@
 
 Connect a **Workspace folder** in Settings → Plugins → Notebook → Settings, or choose **Open Notebook** and choose a folder. Beam reads local `.md` and `.markdown` files in that folder and its subfolders.
 
-Install [Beam 0.2.5](https://github.com/x21labs/beam/releases/tag/v0.2.5) or later before updating Notebook for file drops, folder actions and sidebar drafts. Keep saved data when reinstalling to retain your workspace folder. Beam also remembers the folder across compatible plugin updates.
+Install [Beam 0.2.7](https://github.com/x21labs/beam/releases/tag/v0.2.7) or later for inline file renames, folder moves and image tabs. Compatible updates and reinstalls keep your workspace folder automatically. If you uninstall first, keep saved data to retain the folder.
 
 ## Launcher commands
 
@@ -36,16 +36,18 @@ Press Enter or double-click a note to open it in the Notebook window. In **Setti
 
 ## Browse files in the editor
 
-Click a Markdown file once in **Files** to preview it in a temporary tab with an italic title. Switching files replaces that preview. Double-click the file or its tab to keep it open. Editing a preview keeps it open automatically. Choosing **Open** from the context menu also keeps the tab. Clicking a file that’s already open focuses its tab.
+Click a Markdown file or image once in **Files** to preview it in a temporary tab with an italic title. Switching files replaces that preview. Double-click the file or its tab to keep it open. Editing a preview keeps it open automatically. Choosing **Open** from the context menu also keeps the tab. Clicking a file that’s already open focuses its tab.
 
 Groups follow your folders, including empty subfolders. Ungrouped files appear at the root. Drag the divider to resize the sidebar or press ⌘B (Windows Ctrl+B) to toggle it. Beam remembers your layout for each notebook and temporarily hides the sidebar when Beam AI needs the space. Use the sidebar button to reopen the tree over the editor.
 
 - Right-click a group to create a note or subgroup there. Use the **Files** header buttons or right-click empty space to create at the root.
-- Right-click a group and choose **Rename Group** to edit its name in place. Press Enter to confirm or Escape to cancel. A rename changes the directory only. Check links from other notes that mention the old path.
+- Choose **Copy Relative Path** on a saved file or folder to copy its path from the notebook root.
+- Right-click a saved note, image, other attachment or folder and choose **Rename**. The name before the last dot is selected. Edit the full filename to change or remove the extension. Enter confirms and Escape cancels. Renaming changes the filename without converting the contents. Files ending in `.md` or `.markdown` appear as notes. Existing links keep their original text, so update any that use the old name. Rename an unsaved draft by editing its title.
 - Right-click a saved note, image or other attachment in **Files** and choose **Move to Trash**. Check the path before confirming. Unsaved edits to a deleted note stay in its tab, where you can save a copy. Links to deleted attachments stay in the Markdown. This action requires Beam 0.2.6 or later.
 - For folders, **Move to Trash** moves the entire group, including subgroups and files, to the system Trash after confirmation. Open edits stay in recoverable drafts. Choose a group before saving them.
-- If a group contains images or other files outside Notebook’s access, Beam asks before renaming or trashing the group. Those files move with the folder and stay private.
+- If a group contains images or other files outside Notebook’s access, Beam asks before moving, renaming or trashing the group. Those files move with the folder and stay private.
 - In the launcher, filter by a group and open **Actions** to rename, reveal or trash it. The notebook root cannot be renamed or removed.
+- Drag a group onto another group to nest it, or onto the header or empty space to move it to the root. Right-click **Move to** to choose a parent or **Root folder**. The entire subtree moves together. Groups cannot move inside themselves or overwrite another group.
 - Drag a file onto a group, or onto the header or empty space to move it to the root. You can also right-click a file and choose **Move to**, **Reveal in Finder** (**Reveal in File Explorer** on Windows) or **Open in Default Editor**. You can also reveal a group from its menu.
 - Moves take effect on disk immediately. Unsaved edits stay in their tab until you save. Discarding the edits leaves the file in its new group.
 
@@ -71,7 +73,7 @@ Drag files from Finder or File Explorer onto a group in **Files**, or onto empty
 
 Drag an image or other attachment within **Files** to move it to a different group. Drop on empty space for the root, or right-click and choose **Move to**. Beam leaves note text unchanged. Update links to the moved file manually.
 
-To link a file without copying it, write a Markdown image link in Source, such as `![Plan](plan.png)` or `![Plan](</Users/me/Pictures/Plan A.png>)`. Relative paths start from the note’s group. Absolute paths depend on the current computer. Beam displays local PNG, JPEG, GIF and WebP images up to 8 MiB, including files outside the notebook. Click a picture to enlarge it, click again for actual size, and press Escape to close. When you move a single note, Notebook updates relative image links and leaves absolute paths unchanged. Moves made in Finder or File Explorer do not update the Markdown.
+To link a file without copying it, write a Markdown image link in Source, such as `![Plan](plan.png)` or `![Plan](</Users/me/Pictures/Plan A.png>)`. Relative paths start from the note’s group. Absolute paths depend on the current computer. Beam displays local PNG, JPEG, GIF and WebP images up to 8 MiB, including files outside the notebook. Click a picture in a note to open it in the editor preview tab. Click the image in the tab to switch between fit and actual size. Use the tab’s close button or ⌘W (Windows Ctrl+W) to close it. When you move a single note, Notebook updates relative image links and leaves absolute paths unchanged. Moves made in Finder or File Explorer do not update the Markdown.
 
 ### Keyboard and code blocks
 

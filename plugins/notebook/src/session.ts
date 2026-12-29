@@ -53,7 +53,7 @@ export async function changed(s: State, ctx: CommandContext, documents?: Documen
   if (nextId === null) {
     if (ctx.presentation === "tab" || ctx.commandId === "new") {
       add(s, "");
-      s.error = "The previous note was moved to Trash.";
+      s.error = "The previous file is no longer a note in this notebook.";
     } else {
       start(s);
     }

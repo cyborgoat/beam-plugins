@@ -3,7 +3,7 @@ import { groupActions, newGroup, edit } from "./actions.ts";
 import { filterFor, groupOptions, actions, hasTag, modifiedLabel } from "./library.ts";
 import { editor } from "./editor.ts";
 import { sharedTab, find, load, readRecoveries, pin, readPins } from "./workspace.ts";
-import { draftRow, fileSidebar, handleSidebar, tabArgument } from "./sidebar.ts";
+import { draftRow, fileSidebar, handleSidebar, imageTabArgument, tabArgument } from "./sidebar.ts";
 import { manageGroup, message } from "./groups.ts";
 import { dirty, start, add, copyDraft, recoveryFor, removeCopy, changed, beginGroup, saveGroup, save } from "./session.ts";
 import { allNotes, openNote } from "./widget.ts";
@@ -51,6 +51,7 @@ const command = defineCommand<State>({
         } catch { s.error = "This note is no longer available."; }
       } else s.error = "This note is no longer available.";
     } else if (s.data && ctx.commandId === "new") {
+      if (sharedTab(ctx) && ctx.argument === imageTabArgument) return { ...s, imagePreview: true };
       if (sharedTab(ctx) && ctx.argument) {
         const { workspace, folder } = JSON.parse(ctx.argument);
         if (workspace !== s.data.workspace || !s.data.folders.includes(folder)) throw Error("This group is no longer available.");
@@ -89,6 +90,13 @@ const command = defineCommand<State>({
     } : undefined;
     const recovery = recoveryFor(s);
     const sidebar = sharedTab(ctx) ? fileSidebar(data, s.draft?.id, s.remappedIds, ctx.capabilities.includes("sidebarConfirmation")) : undefined;
+    // The host owns the image and its path. This tab only supplies the shared file tree.
+    if (s.imagePreview) return {
+      kind: "detail", title: "Image", body: "", metadata: [], canGoBack: false, sidebar,
+      tab: { workspace: data.workspace, title: "Image", dirty: false },
+      ...(s.error && { status: { kind: "error" as const, message: s.error } }),
+      aiPlaceholder: "Type @ to reference a saved note…",
+    };
     if (s.group) return {
       recovery, sidebar, tab: ctx.presentation === "tab" ? tab : undefined,
       kind: "form", canGoBack: true, navigationKey: "group", title: s.group.path ? "Rename Group" : "New Group",
@@ -178,7 +186,7 @@ const command = defineCommand<State>({
       try { await handleSidebar(e as SidebarEvent, s.data, ctx); }
       catch (error) {
         // Prompt failures go back to the still-mounted field via the event acknowledgement.
-        if (e.type === "sidebar_action" && (e.actionId === "group" || e.actionId === "group.rename")) throw error;
+        if (e.type === "sidebar_action" && (e.actionId === "group" || e.actionId === "group.rename" || e.actionId.startsWith("rename:"))) throw error;
         s.error = message(error);
       }
       return;

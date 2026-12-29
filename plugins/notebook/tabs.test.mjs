@@ -209,6 +209,14 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
 
   item = savedItem;
   const tab = { ...mount, presentation: "tab", capabilities: [...mount.capabilities, "sidebar"] };
+  send({ ...tab, argument: detached.sidebar.workspaceFiles.imageTabArgument });
+  const image = await last();
+  assert.equal(image.kind, "detail");
+  assert.equal(image.tab.workspace, "test");
+  assert.equal(image.tab.dirty, false);
+  assert.equal(image.tab.sidebarDraft, undefined);
+  assert.equal(image.sidebar.selected, undefined);
+  assert.equal(image.sidebar.workspaceFiles.moveFolders, true);
   send({ ...tab, argument: JSON.stringify({ workspace: "test", folder: "Work" }) });
   const nested = await last();
   assert.equal(nested.sidebar.sections[0].kind,"tree");

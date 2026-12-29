@@ -1,19 +1,22 @@
 import {
-  rebaseMarkdownImages, type Sidebar, type TabMetadata, type SidebarItem, type SidebarEvent, type CommandContext, type WorkspaceListing,
+  rebaseMarkdownImages, workspaceNameError, type Sidebar, type TabMetadata, type SidebarItem, type SidebarEvent, type CommandContext, type WorkspaceListing,
 } from "@x21labs/beam-plugin-sdk";
 import { filename, folder, noteFilename, type Draft } from "./draft.ts";
-import { groupActions, reveal, trashNote } from "./actions.ts";
+import { reveal, trashNote } from "./actions.ts";
 import { manageGroup } from "./groups.ts";
 
 const create = [
   { id: "new", label: "New Note", icon: "plus" },
   { id: "group", label: "New Group", icon: "folder", prompt: "Group name" },
 ];
+export const imageTabArgument = "image-preview";
+const fileTreeOptions = { moveFolders: true, copyRelativePath: true, imageTabArgument };
+const folderRename = { rename: "folder" as const };
 const open = { id: "open", label: "Open" };
 const move = { id: "move", label: "Move to", chooseTarget: true };
 const external = [
-  { id: reveal.id, label: reveal.label },
   { id: "external", label: "Open in Default Editor" },
+  { id: reveal.id, label: reveal.label },
 ];
 export const tabArgument = (workspace: string, folder: string) => JSON.stringify({ workspace, folder });
 
@@ -46,12 +49,20 @@ export function fileSidebar(
         children: groups.get(path),
         dropTarget: true,
         workspaceFolder: path,
-        actions: [...create, ...groupActions.map(({id, label, style}) => id === "group.rename"
-          ? { id, label, prompt: "Group name", promptValue: filename(path) }
-          : { id, label: id === "group.trash" ? "Move to Trash" : reveal.label, style })],
+        actions: [
+          ...create,
+          { id: "group.reveal", label: reveal.label },
+          { id: "group.rename", label: "Rename", prompt: "Folder name", promptValue: filename(path), ...folderRename },
+          { id: "group.trash", label: "Move to Trash", style: "destructive" },
+        ],
         icon: "folder",
       });
   for (const item of data.items) {
+    // Bind the prompt to the version shown when it opened, even if the tree refreshes.
+    const rename = {
+      id: "rename:" + item.revision, label: "Rename", rename: "file" as const, workspaceRevision: item.revision,
+      prompt: "File name", promptValue: filename(item.path),
+    };
     groups.get(folder(item.path))?.push({
       id: item.id,
       documentId: item.id,
@@ -59,7 +70,7 @@ export function fileSidebar(
       title: filename(item.path),
       icon: "file",
       draggable: true,
-      actions: [open, move, ...external, ...(canConfirm ? [trashNote(item.path, item.revision)] : [])],
+      actions: [open, ...external, move, rename, ...(canConfirm ? [trashNote(item.path, item.revision)] : [])],
     });
   }
   for (const children of groups.values())
@@ -68,7 +79,8 @@ export function fileSidebar(
     id: data.workspace,
     title: "Files",
     rootLabel: "Root folder",
-    workspaceFiles: { workspace: data.workspace, sectionId: "files", acceptDrops: true, ...(canConfirm && { trashAttachments: true }) },
+    workspaceFiles: { workspace: data.workspace, sectionId: "files", acceptDrops: true, ...fileTreeOptions,
+      ...(canConfirm && { trashAttachments: true, renameAttachments: true }) },
     selected,
     remappedIds,
     actions: create,
@@ -107,6 +119,14 @@ export async function handleSidebar(e: SidebarEvent, data: WorkspaceListing, ctx
       }
       await ctx.workspace.move(item.id, item.revision, destination);
     }
+    return;
+  }
+  if (e.type === "sidebar_action" && action.startsWith("rename:")) {
+    if (!item || action !== "rename:" + item.revision) throw Error("The note changed. Refresh and try again.");
+    const value = e.value?.trim() ?? "";
+    const error = workspaceNameError(value, "file name");
+    if (error) throw Error(error);
+    if (filename(item.path) !== value) await ctx.workspace.rename(item.id, item.revision, value);
     return;
   }
   if (e.type === "sidebar_action" && action === "trash") {

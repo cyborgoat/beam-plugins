@@ -9,6 +9,7 @@ export interface Recovery {
   modified: number;
 }
 export interface State {
+  imagePreview?: boolean;
   draftKey?: string;
   editedAt?: number;
   recovered: { key: string; title: string; modified: number }[];
