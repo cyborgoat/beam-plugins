@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { validMessage, viewError } from "@x21labs/beam-plugin-sdk";
+import manifest from "./manifest.json" with { type: "json" };
+
+test("task and tasks are exact launcher names for the main list", () => {
+  const names = [manifest.name, ...manifest.alternateNames].map(name => name.toLowerCase());
+  for (const query of ["todo", "todos", "task", "tasks"]) assert.ok(names.includes(query));
+  assert.equal(manifest.primaryCommand, "list");
+  assert.equal(manifest.aliasGroup.alias, "td");
+});
 
 const legacy = [
   { id: "a", title: "Pick up keys", list: "Travel", priority: "high", notes: "Before lunch" },

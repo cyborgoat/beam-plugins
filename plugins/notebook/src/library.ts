@@ -1,7 +1,7 @@
 import { parseTags, shortcuts, type ActionItem, type ListFilter, type WorkspaceItem, type WorkspaceListing } from "@x21labs/beam-plugin-sdk";
 import { groupName } from "./draft.ts";
 import type { State } from "./state.ts";
-import { newGroup, open, reveal, edit, duplicate } from "./actions.ts";
+import { newGroup, open, reveal, edit, duplicate, trashNote } from "./actions.ts";
 
 const time = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
 const date = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
@@ -27,11 +27,7 @@ export function actions(s: State, item: WorkspaceItem): ActionItem[] {
     pinAction,
     { id: "copy", label: "Copy Markdown", keybinding: shortcuts.copy, group: 2 },
     { ...duplicate, label: "Duplicate", group: 2 }, open, reveal,
-    {
-      id: "trash", keybinding: shortcuts.delete, label: "Move to Trash", group: 4, style: "destructive",
-      payload: item.revision,
-      confirmation: { title: "Move to Trash?", description: item.path, confirmLabel: "Move to Trash" },
-    },
+    { ...trashNote(item.path), keybinding: shortcuts.delete, group: 4, payload: item.revision },
   ];
 }
 export function groupOptions(data: WorkspaceListing) {

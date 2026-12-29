@@ -16,7 +16,7 @@ The panel fits its content up to 820 px or the available screen height, then scr
 
 | Launcher input | Action |
 | --- | --- |
-| `todo` or `todos` | Open **Todos**. Search for **List Todo Items** to find the same command by title. |
+| `todo`, `todos`, `task` or `tasks` | Open **Todos**. Search for **List Todo Items** to find the same command by title. |
 | `td` | Show available Todo commands |
 | `td new` | Open **Add Todo** |
 | `td new Buy milk` | Start a task titled “Buy milk” |

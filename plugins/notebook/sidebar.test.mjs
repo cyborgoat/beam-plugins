@@ -28,6 +28,28 @@ test("the plugin owns the hierarchy, tab arguments and revision-bound moves", as
   await assert.rejects(handleSidebar({ type: "sidebar_drop", itemId: "doc", targetId: "group:gone" }, files, ctx));
 });
 
+test("trash requires confirmation for the exact saved row and revision", async () => {
+  const file = { id: "doc", path: "Team/Plan.md", revision: "r1" };
+  const data = { workspace: "w", folders: ["", "Team"], items: [file] };
+  const row = tree => tree.sections[0].items[0].children[0];
+  assert.ok(!row(fileSidebar(data)).actions.some(a => a.id === "trash"));
+  const tree = fileSidebar(data, "other", undefined, true);
+  assert.equal(tree.workspaceFiles.trashAttachments, true);
+  const trash = row(tree).actions.at(-1);
+  assert.equal(trash.id, "trash");
+  assert.equal(trash.style, "destructive");
+  assert.equal(trash.confirmation.description, file.path);
+  const calls = [];
+  const ctx = { workspace: { trash: (...args) => calls.push(args) } };
+  const event = { type: "sidebar_action", actionId: trash.id, itemId: file.id, value: trash.confirmation.value };
+  await handleSidebar(event, data, ctx);
+  await assert.rejects(handleSidebar({ ...event, confirmed: true, value: "stale" }, data, ctx));
+  await assert.rejects(handleSidebar({ ...event, confirmed: true, itemId: "gone" }, data, ctx));
+  assert.deepEqual(calls, []);
+  await handleSidebar({ ...event, confirmed: true }, data, ctx);
+  assert.deepEqual(calls, [["doc", "r1"]]);
+});
+
 test("a file that cannot be edited can still be moved by its listing revision", async () => {
   const file = { id: "raw", path: "Archive.md", problem: "Unsupported encoding", revision: "stat:123" };
   const data = { workspace: "w", folders: ["", "Team"], items: [file] };

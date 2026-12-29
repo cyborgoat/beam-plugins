@@ -5,6 +5,10 @@ export const open = { id: "open", label: "Open in Default Editor", keybinding: s
 const manager = /Mac/.test(navigator.platform) ? "Finder" : "File Explorer";
 const revealLabel = "Reveal in " + manager;
 export const reveal = { id: "reveal", label: revealLabel, icon: "folder", group: 2 };
+export const trashNote = (path: string, revision?: string) => ({
+  id: "trash", label: "Move to Trash", style: "destructive" as const,
+  confirmation: { title: "Move to Trash?", description: path, confirmLabel: "Move to Trash", ...(revision && { value: revision }) },
+});
 export const groupActions = [
   { id: "group.rename", label: "Rename Group", group: 3 },
   { id: "group.reveal", label: "Reveal Group in " + manager, group: 3 },

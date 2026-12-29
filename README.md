@@ -10,7 +10,7 @@ See the [future plugin memo](FUTURE_PLUGINS.md) for proposed workflows and SDK w
 
 Every plugin in this repository is optional. In Beam, open **Settings → Plugins**, browse the catalog and choose **Install**. Beam AI is built into the app.
 
-Notebook 0.0.18 requires [Beam 0.2.5](https://github.com/x21labs/beam/releases/tag/v0.2.5) or later for folder actions, attachment moves and drafts in the file tree. Passwords requires Beam 0.2.3 or later.
+Notebook 0.0.19 supports folder actions, attachment moves and drafts in the file tree with Beam 0.2.5 or later. Install Beam 0.2.6 or later to move individual files to Trash from the tree. Passwords requires Beam 0.2.3 or later.
 
 ## Create a plugin
 
@@ -33,7 +33,7 @@ Follow the [developer guide](https://github.com/x21labs/beam/blob/main/docs/plug
 
 ## Finding a plugin
 
-After installing [Todos](plugins/todos), search for `todo` or `todos` to open **Todos** with Enter. **Add Todo** appears with **Todos** on the right. Search for `List Todo Items` to find the main command by its full title. Shortcuts such as `td new Buy milk` still go straight to a command.
+After installing [Todos](plugins/todos), search for `todo`, `todos`, `task` or `tasks` to open **Todos** with Enter. **Add Todo** appears with **Todos** on the right. Search for `List Todo Items` to find the main command by its full title. Shortcuts such as `td new Buy milk` still go straight to a command.
 
 Set `primaryCommand` in the plugin manifest to the command ID that opens the plugin. Beam uses the only command by default. For a plugin with several commands, omitting the field keeps each result under its own command title. Use `alternateNames` for additional exact names such as `["Todo"]`. See the [manifest guide](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#manifestjson).
 

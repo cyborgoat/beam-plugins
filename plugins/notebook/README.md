@@ -42,7 +42,8 @@ Groups follow your folders, including empty subfolders. Ungrouped files appear a
 
 - Right-click a group to create a note or subgroup there. Use the **Files** header buttons or right-click empty space to create at the root.
 - Right-click a group and choose **Rename Group** to edit its name in place. Press Enter to confirm or Escape to cancel. A rename changes the directory only. Check links from other notes that mention the old path.
-- **Move to Trash** moves the entire group, including subgroups and files, to the system Trash after confirmation. Open edits stay in recoverable drafts. Choose a group before saving them.
+- Right-click a saved note, image or other attachment in **Files** and choose **Move to Trash**. Check the path before confirming. Unsaved edits to a deleted note stay in its tab, where you can save a copy. Links to deleted attachments stay in the Markdown. This action requires Beam 0.2.6 or later.
+- For folders, **Move to Trash** moves the entire group, including subgroups and files, to the system Trash after confirmation. Open edits stay in recoverable drafts. Choose a group before saving them.
 - If a group contains images or other files outside Notebook’s access, Beam asks before renaming or trashing the group. Those files move with the folder and stay private.
 - In the launcher, filter by a group and open **Actions** to rename, reveal or trash it. The notebook root cannot be renamed or removed.
 - Drag a file onto a group, or onto the header or empty space to move it to the root. You can also right-click a file and choose **Move to**, **Reveal in Finder** (**Reveal in File Explorer** on Windows) or **Open in Default Editor**. You can also reveal a group from its menu.

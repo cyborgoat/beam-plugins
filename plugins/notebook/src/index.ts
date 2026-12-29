@@ -88,7 +88,7 @@ const command = defineCommand<State>({
       title: s.draft.title, dirty: dirty(s) || !!s.group?.name || !!s.conflict || (!s.draft.id && !!s.draft.title),
     } : undefined;
     const recovery = recoveryFor(s);
-    const sidebar = sharedTab(ctx) ? fileSidebar(data, s.draft?.id, s.remappedIds) : undefined;
+    const sidebar = sharedTab(ctx) ? fileSidebar(data, s.draft?.id, s.remappedIds, ctx.capabilities.includes("sidebarConfirmation")) : undefined;
     if (s.group) return {
       recovery, sidebar, tab: ctx.presentation === "tab" ? tab : undefined,
       kind: "form", canGoBack: true, navigationKey: "group", title: s.group.path ? "Rename Group" : "New Group",

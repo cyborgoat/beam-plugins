@@ -2,7 +2,7 @@ import {
   rebaseMarkdownImages, type Sidebar, type TabMetadata, type SidebarItem, type SidebarEvent, type CommandContext, type WorkspaceListing,
 } from "@x21labs/beam-plugin-sdk";
 import { filename, folder, noteFilename, type Draft } from "./draft.ts";
-import { groupActions, reveal } from "./actions.ts";
+import { groupActions, reveal, trashNote } from "./actions.ts";
 import { manageGroup } from "./groups.ts";
 
 const create = [
@@ -28,11 +28,14 @@ export function draftRow(draft: Draft): TabMetadata["sidebarDraft"] {
   };
 }
 const compare = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
-const cache = new WeakMap<WorkspaceListing, Sidebar>();
+const cache = new WeakMap<WorkspaceListing, { sidebar: Sidebar; canConfirm: boolean }>();
 
-export function fileSidebar(data: WorkspaceListing, selected?: string, remappedIds?: Sidebar["remappedIds"]): Sidebar {
+export function fileSidebar(
+  data: WorkspaceListing, selected?: string, remappedIds?: Sidebar["remappedIds"], canConfirm = false,
+): Sidebar {
   const previous = cache.get(data);
-  if (previous && previous.selected === selected && previous.remappedIds === remappedIds) return previous;
+  if (previous?.canConfirm === canConfirm && previous.sidebar.selected === selected &&
+      previous.sidebar.remappedIds === remappedIds) return previous.sidebar;
   const { folders } = data;
   const groups = new Map(folders.map((path) => [path, [] as SidebarItem[]]));
   for (const path of folders)
@@ -48,7 +51,7 @@ export function fileSidebar(data: WorkspaceListing, selected?: string, remappedI
           : { id, label: id === "group.trash" ? "Move to Trash" : reveal.label, style })],
         icon: "folder",
       });
-  for (const item of data.items)
+  for (const item of data.items) {
     groups.get(folder(item.path))?.push({
       id: item.id,
       documentId: item.id,
@@ -56,21 +59,22 @@ export function fileSidebar(data: WorkspaceListing, selected?: string, remappedI
       title: filename(item.path),
       icon: "file",
       draggable: true,
-      actions: [open, move, ...external],
+      actions: [open, move, ...external, ...(canConfirm ? [trashNote(item.path, item.revision)] : [])],
     });
+  }
   for (const children of groups.values())
     children.sort((a, b) => Number(!!b.children) - Number(!!a.children) || compare.compare(a.title, b.title));
   const sidebar: Sidebar = {
     id: data.workspace,
     title: "Files",
     rootLabel: "Root folder",
-    workspaceFiles: { workspace: data.workspace, sectionId: "files", acceptDrops: true },
+    workspaceFiles: { workspace: data.workspace, sectionId: "files", acceptDrops: true, ...(canConfirm && { trashAttachments: true }) },
     selected,
     remappedIds,
     actions: create,
     sections: [{ kind: "tree", id: "files", items: groups.get("") ?? [] }],
   };
-  cache.set(data, sidebar);
+  cache.set(data, { sidebar, canConfirm });
   return sidebar;
 }
 
@@ -104,6 +108,11 @@ export async function handleSidebar(e: SidebarEvent, data: WorkspaceListing, ctx
       await ctx.workspace.move(item.id, item.revision, destination);
     }
     return;
+  }
+  if (e.type === "sidebar_action" && action === "trash") {
+    if (!("confirmed" in e) || e.confirmed !== true) return;
+    if (!item || !e.value || e.value !== item.revision) throw Error("The note changed. Refresh and try again.");
+    return ctx.workspace.trash(item.id, e.value);
   }
   if (!item) return;
   if (action === "open") return ctx.tabs.open(item.id);
