@@ -1,0 +1,16 @@
+# Calendar
+
+Open **Calendar** or type `cal today`. Pick a date to see the agenda from that day onward. Filter by one or more calendars. Use **Actions → Manage Calendars** to add, recolor or choose a default calendar. Move events before deleting an empty calendar.
+
+- Use `cal new Team review` for a timed or all-day event. For an all-day event, select the last included day. Reminders count back from 9 AM for all-day events. Keep Beam running for alerts.
+- Repeat daily, weekly, monthly or yearly with an optional last date. Missing dates such as February 30 are skipped. Open an occurrence in the agenda to edit or delete that date or the entire series. Editing one date creates an independent exception. Deleting the series also deletes its exceptions.
+- Search titles, locations and notes with `cal search`. Search results show each series once.
+- Add **Today** or **Month** under **Settings → Widgets**. Filter each separately. Use the arrows to browse months, the month name to return to today and a date to open its agenda.
+
+## Import
+
+Use `cal import` to pick an .ics file up to 2 MB. Review the event count and sample before choosing a destination. Imports skip duplicate UIDs, cancelled events and unsupported recurrence rules such as multiple weekdays, counts or separate overrides. Imported reminders are off. Times convert to local time, and repetitions follow the local clock. There is no account or sync.
+
+## Beam AI
+
+Enable Calendar in Beam AI to search or summarize events and find free time. For example, ask “When am I free tomorrow afternoon?” Enable private reads to include details such as notes. Review proposed creates, edits and deletions before applying them. Enabled tools can send results to the configured model.

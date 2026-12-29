@@ -1,0 +1,12 @@
+{
+  "about": "Capture a full display or drag to select an area. Take a PNG screenshot or record a GIF up to 60 seconds long. Review the result before copying or saving it, or skip the preview in settings.",
+  "examples": [
+    { "input": "cap show", "description": "Choose the display and capture mode." },
+    { "input": "cap area", "description": "Select an area for a screenshot." },
+    { "input": "cap region", "description": "Record part of a display as a GIF." }
+  ],
+  "previews": [
+    { "file": "capture-dark.webp", "label": "Screenshot", "alt": "Capture bar with display and area controls" },
+    { "file": "capture-light.webp", "label": "GIF recording", "alt": "GIF quality, duration and pointer controls" }
+  ]
+}

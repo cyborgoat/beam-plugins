@@ -33,6 +33,8 @@ Follow the [developer guide](https://github.com/x21labs/beam/blob/main/docs/plug
 
 ## Finding a plugin
 
+[Calendar](plugins/calendar) adds a local agenda, repeating events, reminders, two widgets and optional Beam AI tools. [Screen Capture](plugins/screen-capture) offers screenshots and GIF recording. Both require the updated Beam host. Until the corresponding SDK is published, build the SDK in the adjacent Beam checkout and run `pnpm verify:candidate ../beam/packages/plugin-sdk/dist` here. The installable files appear in `dist/candidate`.
+
 After installing [Todos](plugins/todos), search for `todo`, `todos`, `task` or `tasks` to open **Todos** with Enter. **Add Todo** appears with **Todos** on the right. Search for `Open Todos` to find the main command by its full title. Shortcuts such as `td new Buy milk` still go straight to a command.
 
 Set `primaryCommand` in the plugin manifest to the command ID that opens the plugin. Beam uses the only command by default. For a plugin with several commands, omitting the field keeps each result under its own command title. Use `alternateNames` for additional exact names such as `["Todo"]`. See the [manifest guide](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#manifestjson).

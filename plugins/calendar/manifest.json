@@ -1,0 +1,50 @@
+{
+  "apiVersion": 1,
+  "id": "calendar",
+  "name": "Calendar",
+  "version": "0.0.1",
+  "description": "Plan your day with local events, reminders, calendar widgets and Beam AI.",
+  "primaryCommand": "open",
+  "alternateNames": ["Agenda", "Schedule", "Planner"],
+  "icon": "calendar",
+  "entry": "dist/index.js",
+  "tools": true,
+  "permissions": ["storage", "reminders", "files:pick", "calendar:read"],
+  "widgets": [
+    {
+      "id": "today",
+      "title": "Today",
+      "description": "See today's agenda and open any event.",
+      "storageKey": "events:v1"
+    },
+    {
+      "id": "month",
+      "title": "Month",
+      "description": "Browse months and open a day's agenda.",
+      "storageKey": "events:v1"
+    }
+  ],
+  "aliasGroup": {
+    "alias": "cal",
+    "subcommands": {
+      "open": ["show"],
+      "today": ["today"],
+      "new": ["new", "add"],
+      "search": ["search", "find"],
+      "import": ["import"]
+    }
+  },
+  "commands": [
+    { "id": "open", "name": "Calendar", "keywords": ["calendar", "events", "schedule", "agenda"] },
+    { "id": "today", "name": "Today's Schedule", "keywords": ["calendar", "today", "agenda"] },
+    { "id": "new", "name": "New Calendar Event", "keywords": ["schedule", "meeting", "appointment"] },
+    { "id": "search", "name": "Search Calendar", "keywords": ["events", "find"] },
+    { "id": "import", "name": "Import Calendar", "keywords": ["ics", "iCalendar"], "acceptsArgument": false }
+  ],
+  "searchExample": {
+    "commandId": "new",
+    "argument": "Team meeting",
+    "description": "Create an event and choose a time."
+  },
+  "showcase": "showcase.json"
+}

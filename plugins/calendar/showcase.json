@@ -1,0 +1,25 @@
+{
+  "about": "Choose a day to see what’s coming up across your calendars. Set reminders, repeat events and make exceptions for individual dates. Import .ics files locally or enable Beam AI to find openings and propose changes for your review.",
+  "examples": [
+    { "input": "cal today", "description": "See today’s schedule." },
+    { "input": "cal new Team review", "description": "Set the time and choose a calendar." },
+    { "input": "cal search Lunch", "description": "Find events by title, notes or location." }
+  ],
+  "previews": [
+    {
+      "file": "agenda.webp",
+      "label": "Month and agenda",
+      "alt": "December dates and an agenda with events from three color-coded calendars"
+    },
+    {
+      "file": "widget-month-dark.webp",
+      "label": "Month widget",
+      "alt": "Interactive month with colored dots under scheduled dates"
+    },
+    {
+      "file": "widget-today-light.webp",
+      "label": "Today widget",
+      "alt": "A compact agenda with the current meeting highlighted by time"
+    }
+  ]
+}

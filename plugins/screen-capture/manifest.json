@@ -1,0 +1,89 @@
+{
+  "apiVersion": 1,
+  "id": "screen-capture",
+  "name": "Screen Capture",
+  "version": "0.0.1",
+  "primaryCommand": "open",
+  "alternateNames": ["Screenshot", "Screen Recording", "Snipping Tool", "GIF Recorder"],
+  "description": "Take screenshots and record short GIFs. Copy the result or save it to a file.",
+  "icon": "camera",
+  "entry": "dist/index.js",
+  "permissions": ["screen:capture"],
+  "preferences": [
+    {
+      "key": "finish",
+      "group": "Output",
+      "label": "After capture",
+      "type": "select",
+      "options": ["Preview", "Copy immediately", "Save As immediately"],
+      "default": "Preview"
+    },
+    {
+      "key": "quality",
+      "group": "Recording",
+      "label": "GIF quality",
+      "type": "select",
+      "options": ["Small", "Balanced", "High"],
+      "default": "Balanced"
+    },
+    {
+      "key": "duration",
+      "group": "Recording",
+      "label": "Maximum seconds",
+      "type": "number",
+      "min": 5,
+      "max": 60,
+      "default": "30"
+    },
+    {
+      "key": "cursor",
+      "group": "Recording",
+      "label": "Include pointer in GIFs",
+      "type": "toggle",
+      "default": "true"
+    }
+  ],
+  "aliasGroup": {
+    "alias": "cap",
+    "subcommands": { "open": ["show"], "full": ["full"], "area": ["area"], "gif": ["gif"], "region": ["region"] }
+  },
+  "commands": [
+    {
+      "id": "open",
+      "capture": "bar",
+      "name": "Screen Capture",
+      "keywords": ["screenshot", "record", "capture", "gif", "snip"],
+      "acceptsArgument": false
+    },
+    {
+      "id": "full",
+      "capture": "display",
+      "name": "Screenshot Full Display",
+      "keywords": ["screenshot", "screen", "full"],
+      "acceptsArgument": false
+    },
+    {
+      "id": "area",
+      "capture": "area",
+      "name": "Screenshot Selected Area",
+      "keywords": ["snip", "screenshot", "region"],
+      "acceptsArgument": false
+    },
+    {
+      "id": "gif",
+      "capture": "gif-display",
+      "name": "Record Display as GIF",
+      "keywords": ["record", "screen", "gif"],
+      "acceptsArgument": false
+    },
+    {
+      "id": "region",
+      "capture": "gif-area",
+      "name": "Record Area as GIF",
+      "keywords": ["record", "region", "gif"],
+      "acceptsArgument": false
+    }
+  ],
+  "searchExample": { "commandId": "open", "description": "Choose a screenshot or GIF and the area to capture." },
+  "showcase": "showcase.json"
+}
