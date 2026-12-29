@@ -80,7 +80,7 @@ The reminders permission lets Beam show the task title, group and due date on sc
 
 ## Working with tasks
 
-Beam asks before discarding changes when you use Back, Esc or Cancel. Restoring the original values clears that prompt.
+In Beam 0.2.8 or later, leaving an edited task, group or bulk edit lets you choose **Save**, **Discard** or **Cancel**. This also applies when Beam would hide or a widget opens another task. Save runs the usual checks. If you create a group while editing a task, Beam asks about each edited item separately. Restoring the original task values clears the prompt.
 
 In **Todos**, click a row to select it or double-click it to open **Edit Todo**. The row checkbox changes completion immediately. In **Edit Todo**, choose **Mark as Done** or **Reopen** in the footer to save your edits and change the task’s status. The editor stays open. A blue circle beside the title means **Open**. A green check means **Completed**. For a repeating task, you stay on the occurrence you completed. **Save Changes** keeps the current status and returns to the list. To delete the task, click the trash icon beside the completion button in the footer and confirm. Set priority and due date in the same editor. Completed tasks move to **Completed** by default, and **All Groups → Show Completed** controls their visibility. Enter opens the editor by default and follows any saved **Primary Enter action** preference.
 

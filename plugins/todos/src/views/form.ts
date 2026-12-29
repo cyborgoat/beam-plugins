@@ -134,7 +134,7 @@ export function renderFormView(state: TodoState, draft: TodoDraft): FormView {
         label: "Notes",
         value: draft.notes,
         placeholder: "Add notes…",
-        rows: 5,
+        rows: 10,
         maxLength: 4000,
       },
     ],

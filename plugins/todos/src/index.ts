@@ -3,7 +3,7 @@ import { renderBatch } from "./batch.ts";
 import { tools, mentionItems } from "./tools.ts";
 import { defineCommand, definePlugin, readListPreference, saveListPreference } from "@x21labs/beam-plugin-sdk";
 import { handleTodoEvent } from "./events.ts";
-import { todayIso, draftGroup, groupFilters, validFilters, createDraft, editDraft, type TodoState } from "./model.ts";
+import { isDraftDirty, todayIso, draftGroup, groupFilters, validFilters, createDraft, editDraft, type TodoState } from "./model.ts";
 import { loadTodos } from "./storage.ts";
 import { renderFormView } from "./views/form.ts";
 import { renderListView } from "./views/list.ts";
@@ -38,10 +38,14 @@ const command = defineCommand<TodoState>({
     };
   },
   render(state, ctx) {
-    if (state.batch) return { ...renderBatch(state, state.batch), canGoBack: true, navigationKey: "batch" };
+    const confirmLeave = { cancelActionId: "form.cancel" };
+    if (state.batch) return { confirmLeave, ...renderBatch(state, state.batch), canGoBack: true, navigationKey: "batch" };
     if (state.manager) return { ...renderManager(state, state.manager), canGoBack: true,
+      ...(state.manager.draft && { confirmLeave: {
+        ...confirmLeave, parentDirty: !!state.draft && isDraftDirty(state, state.draft),
+      } }),
       navigationKey: state.manager.draft ? "edit-list" : "lists" };
-    if (state.draft) return { ...renderFormView(state, state.draft),
+    if (state.draft) return { confirmLeave, ...renderFormView(state, state.draft),
       canGoBack: !state.startedInForm, navigationKey: "edit-task" };
     return { ...renderListView(state, ctx), canGoBack: false, navigationKey: state.mode };
   },

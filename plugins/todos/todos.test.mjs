@@ -143,8 +143,10 @@ test("batch edits affect only selected rows and validate the entire selection be
   const list = await w.mount();
   const act = (key, confirmed, itemIds = ["a", "b"]) => w.event({ type: "action", actionId: "batch." + key, confirmed, itemIds });
   const edit = async (key, value) => {
-    assert.equal((await act(key)).kind, "form");
-    await w.field(key, value);
+    const form = await act(key);
+    assert.equal(form.kind, "form");
+    assert.equal(form.confirmLeave.cancelActionId, "form.cancel");
+    assert.equal((await w.field(key, value)).dirty, true);
     return w.submit();
   };
   assert.ok(list.batchActions.find(a => a.id === "batch.delete").confirmation);
@@ -409,7 +411,10 @@ test("create a group from the editor without saving or losing the task draft", a
   const create = listField(edit).options.find(option => option.label === "New Group…");
   const open = () => w.field("list", create.value);
   const draft = await w.field("notes", "Unsaved notes");
-  assert.equal((await open()).title, "New Group");
+  assert.equal(draft.confirmLeave.cancelActionId, "form.cancel");
+  const group = await open();
+  assert.equal(group.title, "New Group");
+  assert.equal(group.confirmLeave.parentDirty, true);
   assert.equal((await w.field("name", "Trip")).dirty, true);
   assert.deepEqual((await w.back()).fields, draft.fields);
   await open();
@@ -462,7 +467,7 @@ test("schedule, checklists, reminder navigation and repeating task history", asy
   assert.deepEqual(editor.fields.map(f => f.id), [
     "title", "tags", "priority", "list", "dueDate", "repeat", "reminder", "subtasks", "notes",
   ]);
-  assert.equal(editor.fields.at(-1).rows, 5);
+  assert.equal(editor.fields.at(-1).rows, 10);
   assert.equal(editor.fields.find(f => f.id === "repeat").value, "never");
   assert.equal(editor.fields.find(f => f.id === "reminder").kind, "datetime");
   await w.field("title", "Check supplies");

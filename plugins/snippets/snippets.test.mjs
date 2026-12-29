@@ -33,6 +33,20 @@ async function snippets(t, overrides = {}, preferences = {}) {
   return { update, calls, get item() { return item; } };
 }
 
+test("an older code snippet opens with editable defaults and validates before leaving", async t => {
+  const w = await snippets(t, { format: "Code", language: undefined, category: undefined });
+  await w.update();
+  const edit = await w.update({ type: "action", actionId: "snippet.edit", itemId: w.item.id });
+  assert.ok(edit.confirmLeave);
+  assert.equal(edit.dirty, false);
+  for (const id of ["language", "category"]) assert.equal(edit.fields.find(f => f.id === id).value, "");
+  assert.ok(edit.fields.find(f => f.id === "body").rows >= 10);
+  await w.update({ type: "form_change", fieldId: "title", value: "" });
+  const invalid = await w.update({ type: "form_submit", actionId: "save" });
+  assert.ok(invalid.dirty && invalid.notice);
+  assert.equal(w.item.title, "Greeting");
+});
+
 test("legacy tags stay stored but aren't searchable, displayed or editable", async t => {
   const worker = await snippets(t);
   const { update, item } = worker;

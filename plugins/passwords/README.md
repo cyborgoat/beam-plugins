@@ -1,6 +1,6 @@
 # Passwords
 
-The password generator requires Beam 0.2.3 or later. Update both Beam and Passwords for separate windows and one-minute resume.
+The password generator requires Beam 0.2.3 or later. Separate windows and one-minute resume require Beam 0.2.8 and Passwords 0.0.12 or later.
 
 Install [Passwords](https://beam.x21labs.com/plugins/passwords) from the plugin catalog, then search for `passwords` or `password` in Beam. The shortcut is `pw`. Each local vault has its own ID, name, Mastercode, encryption key and recovery token.
 

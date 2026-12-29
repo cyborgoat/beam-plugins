@@ -22,6 +22,7 @@ interface Snippet {
   pinned: boolean;
 }
 interface State {
+  unreadable: number;
   items: Snippet[];
   query: string;
   filter: string;
@@ -98,16 +99,33 @@ async function save(s: State, item: Snippet, ctx: CommandContext) {
   await ctx.storage.setJson(item.id, item);
   s.items = [item, ...s.items.filter((x) => x.id !== item.id)];
 }
+function decode(key: string, raw: string | null): Snippet | undefined {
+  if (!raw) return;
+  let item;
+  try { item = JSON.parse(raw); } catch { return; }
+  if (item?.version !== 1 || item.id !== key || typeof item.title !== "string" || typeof item.body !== "string" ||
+      !["Text", "Code", "Template"].includes(item.format ?? "Text")) return;
+  return { ...item, format: item.format ?? "Text", pinned: item.pinned === true,
+    category: typeof item.category === "string" ? item.category : "",
+    language: typeof item.language === "string" ? item.language : "" };
+}
+
+async function load(ctx: CommandContext) {
+  const keys = await ctx.storage.list();
+  const ids = keys.filter(k => k.startsWith("snippet-"));
+  const rows = await Promise.all(ids.map(async key => decode(key, await ctx.storage.get(key))));
+  const items = rows.filter((item): item is Snippet => !!item);
+  return { keys, items, unreadable: ids.length - items.length };
+}
+
 const command = defineCommand<State>({
   async init(ctx) {
-    const keys = await ctx.storage.list();
-    const items = (
-      await Promise.all(
-        keys.filter((k) => k.startsWith("snippet-")).map((k) => ctx.storage.getJson<Snippet>(k)),
-      )
-    ).filter((x): x is Snippet => x?.version === 1);
-    const s: State = { items, query: ctx.commandId === "list" ? (ctx.argument ?? "") : "", filter: (await readListPreference(ctx.storage)).filter };
-    if (!keys.includes("started-v1")) {
+    const { keys, items, unreadable } = await load(ctx);
+    const s: State = {
+      items, unreadable, query: ctx.commandId === "list" ? (ctx.argument ?? "") : "",
+      filter: (await readListPreference(ctx.storage)).filter,
+    };
+    if (!unreadable && !keys.includes("started-v1")) {
       if (!items.length) {
         await save(
           s,
@@ -152,7 +170,7 @@ const command = defineCommand<State>({
     if (d)
       return {
         kind: "form", canGoBack: ctx.commandId !== "new", navigationKey: "edit",
-        editor: true,
+        editor: true, preferredHeight: 820, confirmLeave: {},
         layout: "composer",
         dirty: s.original !== JSON.stringify(d),
         title: s.items.some((x) => x.id === d.id) ? "Edit Snippet" : "New Snippet",
@@ -167,7 +185,7 @@ const command = defineCommand<State>({
             value: d.title, autoFocus: !d.title.trim(), required: true, maxLength: 150,
           },
           {
-            kind: "textarea", id: "body", label: "Content", value: d.body, rows: 5,
+            kind: "textarea", id: "body", label: "Content", value: d.body, rows: 12,
             placeholder: d.format === "Code" ? "Paste your code…" : d.format === "Template" ? "Hi {name}, …" : "Text to copy…",
           },
           {
@@ -214,6 +232,7 @@ const command = defineCommand<State>({
     return {
       kind: "list", canGoBack: false, navigationKey: "list",
       title: "Snippets",
+      status: s.unreadable ? { kind: "error", message: "Some snippets could not be read. Their saved data is unchanged." } : undefined,
       searchPlaceholder: "Search snippets, categories or content…",
       searchValue: s.query,
       filter,
