@@ -1,12 +1,39 @@
 {
-  "about": "Capture a full display or drag to select an area. Take a PNG screenshot or record a GIF up to 60 seconds long. Review the result before copying or saving it, or skip the preview in settings.",
+  "about": "Capture a full display or drag to select an area. Take a PNG screenshot or record a GIF up to 60 seconds long. Review the result before copying or saving it, or skip the preview in settings. Requires Beam 0.2.9 or later.",
   "examples": [
-    { "input": "cap show", "description": "Choose the display and capture mode." },
-    { "input": "cap area", "description": "Select an area for a screenshot." },
-    { "input": "cap region", "description": "Record part of a display as a GIF." }
+    {
+      "input": "cap show",
+      "description": "Choose the display and capture mode."
+    },
+    {
+      "input": "cap area",
+      "description": "Select an area for a screenshot."
+    },
+    {
+      "input": "cap region",
+      "description": "Record part of a display as a GIF."
+    }
   ],
   "previews": [
-    { "file": "capture-dark.webp", "label": "Capture bar", "alt": "Full and Area actions for screenshots and GIFs" },
-    { "file": "capture-light.webp", "label": "Options", "alt": "GIF quality, duration and pointer controls" }
+    {
+      "file": "capture-dark.webp",
+      "label": "Capture bar",
+      "alt": "Full and Area actions for screenshots and GIFs"
+    },
+    {
+      "file": "capture-light.webp",
+      "label": "Options",
+      "alt": "GIF quality, duration and pointer controls"
+    },
+    {
+      "file": "countdown.webp",
+      "label": "Recording countdown",
+      "alt": "A ring shows two seconds until GIF recording starts, with a cancel button."
+    },
+    {
+      "file": "result.webp",
+      "label": "Capture preview",
+      "alt": "A GIF preview with file details and Discard, Save As and Copy actions."
+    }
   ]
 }

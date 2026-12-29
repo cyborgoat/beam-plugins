@@ -1,6 +1,6 @@
 {
   "name": "@x21labs/create-beam-plugin",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Create a standalone TypeScript plugin for the Beam desktop launcher.",
   "license": "MIT",
   "type": "module",

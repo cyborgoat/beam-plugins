@@ -10,7 +10,7 @@ See the [future plugin memo](FUTURE_PLUGINS.md) for proposed workflows and SDK w
 
 Every plugin in this repository is optional. In Beam, open **Settings → Plugins**, browse the catalog and choose **Install**. Beam AI is built into the app.
 
-Notebook 0.0.19 supports folder actions, attachment moves and drafts in the file tree with Beam 0.2.5 or later. Install Beam 0.2.6 or later to move individual files to Trash from the tree. Passwords requires Beam 0.2.3 or later.
+Notebook supports folder actions, attachment moves and drafts in the file tree with Beam 0.2.5 or later. Install Beam 0.2.6 or later to move individual files to Trash from the tree. Passwords requires Beam 0.2.3 or later.
 
 ## Create a plugin
 
@@ -33,7 +33,7 @@ Follow the [developer guide](https://github.com/x21labs/beam/blob/main/docs/plug
 
 ## Finding a plugin
 
-[Calendar](plugins/calendar) adds a local agenda, repeating events, reminders, two widgets and optional Beam AI tools. [Screen Capture](plugins/screen-capture) offers screenshots and GIF recording. Both require the updated Beam host. Until the corresponding SDK is published, build the SDK in the adjacent Beam checkout and run `pnpm verify:candidate ../beam/packages/plugin-sdk/dist` here. The installable files appear in `dist/candidate`.
+[Calendar](plugins/calendar) adds a local agenda, repeating events, reminders, two widgets and optional Beam AI tools. [Screen Capture](plugins/screen-capture) offers screenshots and GIF recording. Install Beam 0.2.9 or later to use either plugin.
 
 After installing [Todos](plugins/todos), search for `todo`, `todos`, `task` or `tasks` to open **Todos** with Enter. **Add Todo** appears with **Todos** on the right. Search for `Open Todos` to find the main command by its full title. Shortcuts such as `td new Buy milk` still go straight to a command.
 
@@ -195,7 +195,7 @@ To prepare an upgrade locally, run these commands from the repository root. Subs
 
 ```sh
 pnpm install --frozen-lockfile
-node tools/sync-sdk.mjs 0.2.5
+node tools/sync-sdk.mjs 0.2.9
 pnpm install --frozen-lockfile
 node tools/verify-sdk.mjs
 ```
