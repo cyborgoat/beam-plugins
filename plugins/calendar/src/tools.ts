@@ -122,8 +122,10 @@ export const tools: Record<string, ToolDefinition> = {
     access: "search",
     description:
       "Find events and calendars, including occurrences in a local date range up to a year. Without dates, searches titles across all series or shows today if no query.",
-    properties: { query: str, from: str, to: str },
-    async execute({ query = "", from, to }, ctx) {
+    properties: { cursor: str, query: str, from: str, to: str },
+    async execute({ query = "", from, to, cursor }, ctx) {
+      const offset = Number(cursor ?? 0);
+      if (!Number.isSafeInteger(offset) || offset < 0) throw Error("Invalid cursor");
       const a = String(from ?? date()),
         b = String(to ?? a);
       if (!validDate(a) || !validDate(b) || b < a || days(a, b) > 366)
@@ -136,7 +138,8 @@ export const tools: Record<string, ToolDefinition> = {
         data: {
           calendars: data.calendars.map((c) => c.name),
           total: list.length,
-          events: list.slice(0, 80).map((e) => ({
+          nextCursor: offset + 80 < list.length ? String(offset + 80) : undefined,
+          events: list.slice(offset, offset + 80).map((e) => ({
             id: e.id,
             series: e.id.split("@")[0],
             title: e.title,

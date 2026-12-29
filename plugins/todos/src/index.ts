@@ -1,3 +1,4 @@
+import { transfer } from "./transfer.ts";
 import "./widget.ts";
 import { renderBatch } from "./batch.ts";
 import { tools, mentionItems } from "./tools.ts";
@@ -64,6 +65,7 @@ const command = defineCommand<TodoState>({
 });
 
 definePlugin({
+  transfer,
   tools, mentionItems,
   preferredHeight: 820,
   commands: { list: command, add: command },

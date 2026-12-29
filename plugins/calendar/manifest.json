@@ -10,6 +10,7 @@
   "iconFile": "icon.webp",
   "entry": "dist/index.js",
   "tools": true,
+  "transfer": {"format": "scheduled-event-v1", "direction": "destination", "key": "events:v1", "description": "Timed calendar events. Review times, conflicts and destination calendar. Default duration one hour."},
   "permissions": ["storage", "reminders", "files:pick", "calendar:read"],
   "widgets": [
     {
