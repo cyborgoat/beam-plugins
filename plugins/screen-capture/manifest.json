@@ -2,7 +2,7 @@
   "apiVersion": 1,
   "id": "screen-capture",
   "name": "Screen Capture",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "primaryCommand": "open",
   "alternateNames": ["Screenshot", "Screen Recording", "Snipping Tool", "GIF Recorder"],
   "description": "Take screenshots and record short GIFs. Copy the result or save it to a file.",
