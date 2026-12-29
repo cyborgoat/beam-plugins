@@ -4,15 +4,15 @@ import { formActions } from "./form.ts";
 
 const newList: ActionItem = {
   id: "lists.new",
-  label: "New List",
+  label: "New Group",
   icon: "plus-circle",
   keybinding: shortcuts.new,
 };
 
 export function renderManager(data: TodoData, { search, draft }: ListManager): ListView | FormView {
   if (draft) {
-    const title = draft.id ? "Rename List" : "New List";
-    const submitLabel = draft.id ? "Save Changes" : "Create List";
+    const title = draft.id ? "Rename Group" : "New Group";
+    const submitLabel = draft.id ? "Save Changes" : "Create Group";
     const original = data.lists.find(list => list.id === draft.id)?.name ?? "";
     const dirty = draft.name !== original;
     return {
@@ -20,7 +20,7 @@ export function renderManager(data: TodoData, { search, draft }: ListManager): L
       title,
       badge: { icon: "folder", label: title },
       fields: [{
-        kind: "text", id: "name", label: "List name", value: draft.name,
+        kind: "text", id: "name", label: "Group name", value: draft.name,
         placeholder: "e.g. Groceries", required: true, autoFocus: true,
       }],
       errors: draft.error ? { name: draft.error } : {},
@@ -39,18 +39,18 @@ export function renderManager(data: TodoData, { search, draft }: ListManager): L
       const isDefault = id === data.defaultListId;
       const count = counts.get(id) ?? 0;
       const taskCount = count + (count === 1 ? " task" : " tasks");
-      const rename: ActionItem = { id: "lists.rename", label: "Rename List", icon: "tag", keybinding: shortcuts.edit };
+      const rename: ActionItem = { id: "lists.rename", label: "Rename Group", icon: "tag", keybinding: shortcuts.edit };
       const actions = [rename];
       if (!isDefault) {
         actions.push(
           { id: "lists.default", label: "Set as Default", icon: "star" },
           {
-            id: "lists.delete", label: "Delete List", icon: "trash", style: "destructive",
+            id: "lists.delete", label: "Delete Group", icon: "trash", style: "destructive",
             keybinding: shortcuts.delete, group: 2,
             confirmation: {
               title: `Delete “${name}”?`,
-              description: count ? `Move ${taskCount} to “${destination.name}” and delete this list.` : "This list is empty.",
-              confirmLabel: count ? "Move and Delete" : "Delete List",
+              description: count ? `Move ${taskCount} to “${destination.name}” and delete this group.` : "This group is empty.",
+              confirmLabel: count ? "Move and Delete" : "Delete Group",
             },
           },
         );
@@ -64,12 +64,12 @@ export function renderManager(data: TodoData, { search, draft }: ListManager): L
     });
   return {
     kind: "list",
-    title: "Manage Lists",
-    badge: { icon: "folder", label: "Manage Lists" },
+    title: "Manage Groups",
+    badge: { icon: "folder", label: "Manage Groups" },
     searchValue: search,
-    searchPlaceholder: "Search lists…",
-    sections: items.length ? [{ id: "lists", title: "Lists", items }] : [],
-    emptyState: { title: "No matching lists", description: "Try another name or create a list.", action: newList },
+    searchPlaceholder: "Search groups…",
+    sections: items.length ? [{ id: "lists", title: "Groups", items }] : [],
+    emptyState: { title: "No matching groups", description: "Try another name or create a group.", action: newList },
     primaryAction: newList,
     actions: [newList],
   };

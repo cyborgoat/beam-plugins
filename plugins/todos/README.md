@@ -1,14 +1,14 @@
 # Todos
 
-Todos opens in **Today**. Overdue tasks come first, followed by today’s tasks and a **Backlog** group for open tasks without a date. Backlog tasks keep their dates unset and also appear in **All Tasks**.
+Todos opens in **Today**. Overdue tasks come first, followed by today’s tasks and a **Backlog** section for open tasks without a date. Backlog tasks keep their dates unset and also appear in **All Tasks**.
 
 In **Upcoming**, the calendar stays in place while you scroll tasks from the selected day onward. Select a date before adding a task to use it as the due date. Choose **Today** beside the month arrows to return to the current date.
 
 A blue dot marks each day with tasks. The shade changes at 3 and 6 tasks. Hover over a date or move to it with the arrow keys to see the exact count.
 
-A due date takes precedence over a reminder. A task with only a reminder appears on its reminder day. Launcher searches open All Tasks. Use the upper-right filter to narrow any view by list, priority or tag.
+A due date takes precedence over a reminder. A task with only a reminder appears on its reminder day. Launcher searches open All Tasks. Use the upper-right filter in any view to select one or more groups, tags or priorities. Tasks matching any checked option appear. Switching categories clears the previous choices. For example, selecting High priority replaces Work and Personal. Choose **Clear Filter** to start again. **Show Completed** works independently.
 
-In **Settings**, set the default priority and due date for new tasks. Choose how to order tasks within each date group by due date, title or newest first. Existing deadlines stay unchanged.
+In **Settings**, set the default priority and due date for new tasks. **Default sort order** applies until you choose **Sort by** in the launcher or a widget. Choose Due date, Priority (highest first), Title A–Z, Newest first or Oldest first. Each date section sorts separately. Upcoming always shows dates in chronological order.
 
 The panel fits its content up to 820 px or the available screen height, then scrolls. Drag the grip in the center of the footer to choose a height. Double-click it to restore automatic sizing.
 
@@ -16,23 +16,23 @@ The panel fits its content up to 820 px or the available screen height, then scr
 
 | Launcher input | Action |
 | --- | --- |
-| `todo`, `todos`, `task` or `tasks` | Open **Todos**. Search for **List Todo Items** to find the same command by title. |
+| `todo`, `todos`, `task` or `tasks` | Open **Todos**. Search for **Open Todos** to find the same command by title. |
 | `td` | Show available Todo commands |
 | `td new` | Open **Add Todo** |
 | `td new Buy milk` | Start a task titled “Buy milk” |
-| `td list` or `td show` | Open **List Todo Items** |
+| `td list` or `td show` | Open **Todos** |
 | `td list groceries` or `td show groceries` | Search your tasks for “groceries” |
 
 Use **Settings → Plugins → Todos → Commands** to change the main alias or edit the comma-separated subcommands. To create a task, include `new` before the title. Unrecognized text after `td` never becomes a task title.
 
 ## Desktop widgets
 
-In **Settings → Widgets**, find the **Todos** card and enable either or both widgets. Each shows open tasks across all lists.
+In **Settings → Widgets**, find the **Todos** card and enable either or both widgets. Each shows open tasks. In the footer, choose **All Groups** to check one or more groups, or reset to all. Use the sort arrows to change the order. Each widget and the launcher remember their choices separately.
 
 - **Today** shows overdue tasks first, followed by today's tasks and tasks without a date.
 - **Upcoming** starts today and shows scheduled tasks in date order.
 
-Choose **Add task** to start a task due today or **View all** to open the corresponding tab. Scroll for more tasks. Click a title to edit or the circle to complete. Tasks with unfinished subtasks ask for confirmation. Recurring tasks advance as they do in the launcher. Changes appear in both widgets.
+Choose **+** to add a task due today. A single selected group is prefilled. Otherwise the default group is used. The **↗** arrow opens that widget’s tab, groups and sort order in the launcher for this session, leaving your regular launcher settings intact. Scroll for more tasks. Click a title to edit or the circle to complete. Tasks with unfinished subtasks ask for confirmation. Recurring tasks advance as they do in the launcher. Changes appear in both widgets.
 
 In Beam 0.1.26 or later, turn on **Today** and **Upcoming** from the switches under **Actions → Widgets**. They connect automatically when there’s room. Click the broken chain to connect to the nearest available widget, or drag one beside the other and release when both glow. Drag either header to move both. Click the linked chain to detach one widget, or hold Option on Mac or Alt on Windows as you start dragging.
 
@@ -40,15 +40,15 @@ Collapse a widget to a slim bar showing the Todos icon, name and widget title. C
 
 Use the **…** menu for either widget in Settings to change its size or reset its position. In Beam 0.1.22, look under **Settings → Plugins → Todos → Settings → Desktop Widgets**.
 
-## Manage lists
+## Manage groups
 
-In **Add Todo** or **Edit Todo**, open **List → New List…**. Enter a name and choose **Create List**. The new list is saved and selected in your draft. Save the task to apply the assignment.
+In **Add Todo** or **Edit Todo**, open **Group → New Group…**. Enter a name and choose **Create Group**. The new group is saved and selected in your draft. Save the task to apply the assignment.
 
-From the task list, **All Lists → New List…** creates a list and filters to it. Choose **All Lists → Manage Lists…** to manage Inbox, Work, Personal and your own lists. In Manage Lists, use **New List** (⌘N / Ctrl+N) to create another list. Press Enter on a list to rename it. The number beside each list includes completed tasks.
+From the task list, **All Groups → New Group…** creates a group and filters to it. Choose **All Groups → Manage Groups…** to manage Inbox, Work, Personal and your own groups. In Manage Groups, use **New Group** (⌘N / Ctrl+N) to create another group. Press Enter on a group to rename it. The number beside each group includes completed tasks.
 
-Choose **Actions → Set as Default** to set the list for new tasks. If you add a task while filtering by a specific list, that list is preselected instead. On first launch, Todos imports the **Initial default list** setting and any lists used by existing tasks. After that, change the default in **Manage Lists**.
+Choose **Actions → Set as Default** to set the group for new tasks. If you add a task while filtering by a specific group, that group is preselected instead. On first launch, Todos imports the **Initial default group** setting and any groups used by existing tasks. After that, change the default in **Manage Groups**.
 
-**Delete List** asks for confirmation and moves all tasks, including completed ones, to the default list. To delete the default list, set another list as the default first.
+**Delete Group** asks for confirmation and moves all tasks, including completed ones, to the default group. To delete the default group, set another group as the default first.
 
 ## Dates and tags
 
@@ -56,7 +56,7 @@ Choose **Actions → Set as Default** to set the list for new tasks. If you add 
 
 In **Add Todo** or **Edit Todo**, type a tag and press Enter or comma, or pick an existing tag. Tags ignore capitalization. A row shows the first tag and a count of any others. Hover over it to see them all.
 
-Search with `td list #release` or combine terms like `review #release #design`. Choose a tag in **All Lists** to filter by it. New tasks inherit the active tag filter.
+Search with `td list #release` or combine terms like `review #release #design`. Choose a tag in **All Groups** to filter by it. New tasks inherit a single selected tag.
 
 ## Subtasks
 
@@ -76,13 +76,13 @@ Click the empty **Reminder** field to start one hour from now. Adjust the date o
 
 Leave Beam running in the tray. While you work, up to three reminders stay in the top-right corner, oldest first. Choose **Open task** to edit, **Snooze 10 min** to postpone just that alert, or **×** to dismiss it without completing the task. After sleep or quitting Beam, missed reminders appear when Beam runs again.
 
-The reminders permission lets Beam show the task title, list and due date on screen. Avoid private details in those fields. Clear the reminder in the editor and save, complete the task or delete it to cancel the alert.
+The reminders permission lets Beam show the task title, group and due date on screen. Avoid private details in those fields. Clear the reminder in the editor and save, complete the task or delete it to cancel the alert.
 
 ## Working with tasks
 
 Beam asks before discarding changes when you use Back, Esc or Cancel. Restoring the original values clears that prompt.
 
-In **Todos**, click a row to select it or double-click it to open **Edit Todo**. The row checkbox changes completion immediately. In **Edit Todo**, choose **Mark as Done** or **Reopen** in the footer to save your edits and change the task’s status. The editor stays open. A blue circle beside the title means **Open**. A green check means **Completed**. For a repeating task, you stay on the occurrence you completed. **Save Changes** keeps the current status and returns to the list. To delete the task, click the trash icon beside the completion button in the footer and confirm. Set priority and due date in the same editor. Completed tasks move to **Completed** by default, and **All Lists → Show Completed** controls their visibility. Enter opens the editor by default and follows any saved **Primary Enter action** preference.
+In **Todos**, click a row to select it or double-click it to open **Edit Todo**. The row checkbox changes completion immediately. In **Edit Todo**, choose **Mark as Done** or **Reopen** in the footer to save your edits and change the task’s status. The editor stays open. A blue circle beside the title means **Open**. A green check means **Completed**. For a repeating task, you stay on the occurrence you completed. **Save Changes** keeps the current status and returns to the list. To delete the task, click the trash icon beside the completion button in the footer and confirm. Set priority and due date in the same editor. Completed tasks move to **Completed** by default, and **All Groups → Show Completed** controls their visibility. Enter opens the editor by default and follows any saved **Primary Enter action** preference.
 
 | Shortcut in Todos | Action |
 | --- | --- |
@@ -101,18 +101,18 @@ With text in the search field, deletion edits the query. Use Actions to delete a
 
 In Today, Upcoming or All Tasks, click a task, then ⌘-click (Ctrl-click on Windows) to add or remove individual tasks. Shift-click or Shift with ↑ or ↓ selects a range. Use ⌘A / Ctrl+A to select the current results when the search field is empty. Esc clears the selection. Checkboxes still complete individual tasks.
 
-Open **Actions** (⌘K / Ctrl+K) to complete open tasks, reopen completed tasks, move tasks to a list, reschedule, change priority, add or remove tags, set or clear reminders for open tasks, or delete the selection. Review the named tasks before confirming deletion. Deleting an active repeating task stops its future occurrences.
+Open **Actions** (⌘K / Ctrl+K) to complete open tasks, reopen completed tasks, move tasks to a group, reschedule, change priority, add or remove tags, set or clear reminders for open tasks, or delete the selection. Review the named tasks before confirming deletion. Deleting an active repeating task stops its future occurrences.
 
 **Reschedule** changes due dates and keeps existing reminder times. Choose **No Date** to clear due dates. Repeating tasks need a due date, so exclude them before clearing dates. Each batch edit saves together.
 
 ## Using Todos with Beam AI
 
-Check the list, due date and priority in each proposal. Expand it to see reminders, repeat settings, notes, tags and subtasks. Edits show previous and proposed values for fields that change. Warnings about unfinished steps, new occurrences or cancellations stay visible when collapsed.
+Check the group, due date and priority in each proposal. Expand it to see reminders, repeat settings, notes, tags and subtasks. Edits show previous and proposed values for fields that change. Warnings about unfinished steps, new occurrences or cancellations stay visible when collapsed.
 
 Type `@` in chat and choose **Todos** for a general request or **List todos**, **Add todo** or **Update todo** for a specific step. For example, select **Add todo** and type “Review the launch checklist on Friday.” Beam still shows you the proposed change before saving.
 
-Enable **Allow agent tool calls** and **Todos** under **Settings → Beam AI → Tools**. Choose **Quick AI** or press ⌘J / Ctrl+J in Todos. Esc collapses the panel and keeps your chat available in this session. Type `@` to find any saved task by title or list, including completed tasks. Right-click a task in the list or calendar to see its actions. Try “Create a Launch list and add two tasks for Friday, draft release notes and test the installer.”
+Enable **Allow agent tool calls** and **Todos** under **Settings → Beam AI → Tools**. Choose **Quick AI** or press ⌘J / Ctrl+J in Todos. Esc collapses the panel and keeps your chat available in this session. Type `@` to find any saved task by title or group, including completed tasks. Right-click a task in the list or calendar to see its actions. Try “Create a Launch group and add two tasks for Friday, draft release notes and test the installer.”
 
 Try “Create a weekly Friday task with a Thursday reminder at 9 AM and subtasks for drafting and reviewing.” Review the proposed schedule and checklist before applying it. Undoing a supported change also restores the previous schedule.
 
-Search, read, create, edit, move, complete, reopen or delete tasks. You can also create, rename and delete lists or change the default. The model can receive saved task details, including private notes. An approved change is already saved. A clean task shows **Done**. Use **Done** or Back to return to the list without writing again. If you’re editing a different field, your draft stays open and **Save Changes** saves your edits. If you and Beam AI change the same field differently or the task is deleted, use **Save a Copy** to keep your draft. Expand proposed edits to review them and uncheck any you want to skip. Multiple task deletions proposed together have their own review. Uncheck any tasks you want to keep. Approved changes appear immediately. If a new task falls outside Today or Upcoming, the unfiltered view switches to All Tasks. Active searches and filters stay in place. Removing a list moves its tasks to the default list. Set a different default before deleting the current one.
+Search, read, create, edit, move, complete, reopen or delete tasks. You can also create, rename and delete groups or change the default. The model can receive saved task details, including private notes. An approved change is already saved. A clean task shows **Done**. Use **Done** or Back to return to the list without writing again. If you’re editing a different field, your draft stays open and **Save Changes** saves your edits. If you and Beam AI change the same field differently or the task is deleted, use **Save a Copy** to keep your draft. Expand proposed edits to review them and uncheck any you want to skip. Multiple task deletions proposed together have their own review. Uncheck any tasks you want to keep. Approved changes appear immediately. If a new task falls outside Today or Upcoming, the unfiltered view switches to All Tasks. Active searches and filters stay in place. Removing a group moves its tasks to the default group. Set a different default before deleting the current one.

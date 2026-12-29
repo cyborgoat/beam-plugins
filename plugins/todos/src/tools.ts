@@ -5,7 +5,7 @@ import { anchor, scheduleErrors, toggleTask } from "./schedule.ts";
 import { STORAGE_KEY, readTodoSnapshot, snapshot } from "./storage.ts";
 
 const text = { type: "string" } as const;
-const list = { ...text, description: "Exact list name" };
+const list = { ...text, description: "Exact group name" };
 const fields = {
   title: text,
   notes: text,
@@ -32,8 +32,8 @@ function tool(
     title,
     aliases,
     progress: ({ search: "Searching tasks", read: "Reading tasks", create: "Creating {count} tasks",
-      edit: "Updating {count} tasks", delete: "Deleting {count} tasks", default: "Changing default list",
-      newList: "Creating lists", renameList: "Renaming lists", removeList: "Deleting lists" } as Record<string,string>)[op],
+      edit: "Updating {count} tasks", delete: "Deleting {count} tasks", default: "Changing default group",
+      newList: "Creating groups", renameList: "Renaming groups", removeList: "Deleting groups" } as Record<string,string>)[op],
     description,
     properties,
     required,
@@ -45,7 +45,7 @@ function tool(
       const current = data.lists.find((l) => l.id === data.defaultListId)!;
       const target = str("list") ? lookup(str("list")) : current;
       if (!target || (required.includes("list") && !str("list")))
-        throw Error("Choose an existing list by name.");
+        throw Error("Choose an existing group by name.");
       const task = data.todos.find((t) => t.id === args.id);
       const change = (preview: ToolReview, result: Record<string, unknown>) => ({
         data: result,
@@ -95,31 +95,31 @@ function tool(
       }
       if (op === "newList" || op === "renameList") {
         const name = str("name");
-        if (!name || name.length > 80 || lookup(name)) throw Error("Choose a unique, nonempty list name.");
+        if (!name || name.length > 80 || lookup(name)) throw Error("Choose a unique, nonempty group name.");
         const old = target.name;
         if (op === "newList") data.lists.push({ id: newId(), name });
         else target.name = name;
-        return change(op === "newList" ? { action: "Create list", title: name } : {
-          action: "Rename list", title: name,
+        return change(op === "newList" ? { action: "Create group", title: name } : {
+          action: "Rename group", title: name,
           sections: [{ kind: "fields", fields: [reviewField("Name", name, old)] }],
         }, { list: name });
       }
       if (op === "default") {
         data.defaultListId = target.id;
         return change({
-          action: "Set default list", title: target.name,
-          sections: [{ kind: "fields", fields: [reviewField("Default list", target.name, current.name)] }],
+          action: "Set default group", title: target.name,
+          sections: [{ kind: "fields", fields: [reviewField("Default group", target.name, current.name)] }],
         }, { list: target.name });
       }
       if (op === "removeList") {
-        if (target.id === current.id) throw Error("Set a different default before deleting this list.");
+        if (target.id === current.id) throw Error("Set a different default before deleting this group.");
         const moved = data.todos.filter((t) => t.listId === target.id);
         for (const t of moved) t.listId = current.id;
         data.lists = data.lists.filter((l) => l.id !== target.id);
         return change({
-          action: "Delete list", title: target.name,
+          action: "Delete group", title: target.name,
           warnings: [moved.length ? "Moves " + moved.length + (moved.length === 1 ? " task" : " tasks") +
-            " to “" + current.name + "” before deleting the list." : "Deletes this empty list."],
+            " to “" + current.name + "” before deleting the group." : "Deletes this empty group."],
           sections: [{ kind: "list", title: "Tasks to move", items: moved.map(t => ({ label: t.title })) }],
         }, { moved: moved.length });
       }
@@ -207,13 +207,13 @@ export const tools = {
     "search",
     "List todos",
     ["find todos", "search todos", "list tasks"],
-    "Show available lists and find tasks by title, tag or filters. Returns up to 30 matching tasks.",
+    "Show available groups and find tasks by title, tag or filters. Returns up to 30 matching tasks.",
     { query: text, list, completed: fields.completed, dueDate: text, priority: fields.priority },
     [],
     "search",
   ),
   read_task: tool("read","Read todo",["show todo"], "Read a task including private notes.", { id: text }, ["id"], "private"),
-  create_task: tool("create","Add todo",["new todo", "create todo", "add task"], "Create a task. Use a list name or omit for default.", fields, ["title"]),
+  create_task: tool("create","Add todo",["new todo", "create todo", "add task"], "Create a task. Use a group name or omit for default.", fields, ["title"]),
   update_task: tool(
     "edit",
     "Update todo",
@@ -223,14 +223,14 @@ export const tools = {
     ["id"],
   ),
   delete_task: tool("delete","Delete todo",["remove todo"], "Permanently delete a task. For multiple tasks, submit all independent delete calls together for review.", { id: text }, ["id"], "destructive"),
-  create_list: tool("newList","Add list",["new list"], "Create a named list.", { name: text }, ["name"]),
-  rename_list: tool("renameList","Rename list",["edit list"], "Rename an existing list.", { list, name: text }, ["list", "name"]),
-  set_default_list: tool("default","Set default list",[], "Change the default list.", { list }, ["list"]),
+  create_list: tool("newList","Add group",["new group", "new list"], "Create a named group.", { name: text }, ["name"]),
+  rename_list: tool("renameList","Rename group",["edit group", "edit list"], "Rename an existing group.", { list, name: text }, ["list", "name"]),
+  set_default_list: tool("default","Set default group",[], "Change the default group.", { list }, ["list"]),
   delete_list: tool(
     "removeList",
-    "Delete list",
-    ["remove list"],
-    "Move tasks to the default list and remove a non-default list.",
+    "Delete group",
+    ["remove group", "remove list"],
+    "Move tasks to the default group and remove a non-default group.",
     { list },
     ["list"],
     "destructive",

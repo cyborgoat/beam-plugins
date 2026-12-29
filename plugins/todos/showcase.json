@@ -3,11 +3,11 @@
   "examples": [
     { "input": "td new Buy groceries", "preview": { "kind": "task", "text": "Buy groceries" }, "description": "Add subtasks, choose a due date and repeat weekly. Set a reminder before saving." },
     { "input": "td show groceries", "description": "Find tasks that mention groceries." },
-    { "input": "td list", "description": "Open your tasks and use the All Lists menu to focus on one list, tag or priority." }
+    { "input": "td list", "description": "Open your tasks and filter by groups, tags or priorities. Choose Sort by to reorder each date section." }
   ],
   "previews": [
-    { "label": "List Todo Items", "file": "list.webp", "alt": "Tasks grouped by due date with priorities, lists and tags" },
-    { "label": "Filter tasks", "file": "filter.webp", "alt": "All Tasks menu with New List, Manage Lists, tags and task counts" },
-    { "label": "Add Todo", "file": "add.webp", "alt": "Monthly task with a two-step checklist and a reminder the day before it is due" }
+    { "label": "Open Todos", "file": "list.webp", "alt": "Tasks grouped by due date with priorities, groups and tags" },
+    { "label": "Filter tasks", "file": "filter.webp", "alt": "Filter menu with multiple groups selected, tags and task counts" },
+    { "label": "Add Todo", "file": "add.webp", "alt": "New task with group, priority, scheduling and subtask controls" }
   ]
 }

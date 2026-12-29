@@ -5,7 +5,7 @@
   "name": "Todos",
   "primaryCommand": "list",
   "alternateNames": ["Todo", "Task", "Tasks"],
-  "version": "0.0.17",
+  "version": "0.0.18",
   "description": "Plan tasks with a calendar, reminders and subtasks. Desktop widgets and editor controls require Beam 0.1.22 or later.",
   "icon": "check-square",
   "entry": "dist/index.js",
@@ -42,13 +42,15 @@
     {
       "group": "Display",
       "key": "sort_order",
-      "label": "Order within date groups",
+      "label": "Default sort order",
       "type": "select",
       "default": "Due date",
       "options": [
         "Due date",
+        "Priority",
         "Title",
-        "Newest first"
+        "Newest first",
+        "Oldest first"
       ]
     },
     {
@@ -62,7 +64,7 @@
     {
       "group": "Defaults",
       "key": "default_list",
-      "label": "Initial default list (first launch only)",
+      "label": "Initial default group (first launch only)",
       "type": "text",
       "default": "Inbox"
     },
@@ -98,10 +100,10 @@
   "commands": [
     {
       "id": "list",
-      "name": "List Todo Items",
+      "name": "Open Todos",
       "subtitle": "View, filter, and manage your tasks",
       "label": "Open Command",
-      "keywords": ["todo", "todos", "tasks", "checklist", "schedule", "reminder", "repeat", "subtasks"]
+      "keywords": ["todo", "todos", "tasks", "list todo items", "checklist", "schedule", "reminder", "repeat", "subtasks"]
     },
     {
       "id": "add",

@@ -33,13 +33,13 @@ Follow the [developer guide](https://github.com/x21labs/beam/blob/main/docs/plug
 
 ## Finding a plugin
 
-After installing [Todos](plugins/todos), search for `todo`, `todos`, `task` or `tasks` to open **Todos** with Enter. **Add Todo** appears with **Todos** on the right. Search for `List Todo Items` to find the main command by its full title. Shortcuts such as `td new Buy milk` still go straight to a command.
+After installing [Todos](plugins/todos), search for `todo`, `todos`, `task` or `tasks` to open **Todos** with Enter. **Add Todo** appears with **Todos** on the right. Search for `Open Todos` to find the main command by its full title. Shortcuts such as `td new Buy milk` still go straight to a command.
 
 Set `primaryCommand` in the plugin manifest to the command ID that opens the plugin. Beam uses the only command by default. For a plugin with several commands, omitting the field keeps each result under its own command title. Use `alternateNames` for additional exact names such as `["Todo"]`. See the [manifest guide](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#manifestjson).
 
 ## List preferences
 
-Todos, Notebook and Snippets remember the last filter you chose. Change the sort order in each plugin’s settings. Todos also remembers **Show Completed**. Search terms last only for the current session.
+Todos, Notebook and Snippets remember the last filter you chose. Set the default order in each plugin’s settings. Todos also remembers **Show Completed** and lets you select multiple groups, tags or priorities. **Sort by** changes the order within date sections. Each Todos widget keeps its own group selection and sort order. Search terms last only for the current session.
 
 ## Beam AI integrations
 
@@ -126,7 +126,7 @@ pnpm build todos
 
 1. Open the installed Beam app and choose **Settings → Plugins → Install from File…**.
 2. Select **`plugins/todos/todos.beam-plugin`** to install it after validation.
-3. Search for **List Todo Items** to try it. Type `td` to see the [Todos shortcuts](plugins/todos/README.md#launcher-commands). After editing the source, rebuild and reinstall the file. You can reuse the same version during local development.
+3. Search for **Open Todos** to try it. Type `td` to see the [Todos shortcuts](plugins/todos/README.md#launcher-commands). After editing the source, rebuild and reinstall the file. You can reuse the same version during local development.
 
 The build validates the manifest, checks TypeScript, and bundles the worker and SDK into `dist/index.js`. Share the generated `.beam-plugin` file. It contains the manifest, compiled worker, and any declared showcase and previews. Users can install it without Node.js, a development server, or a Beam source checkout.
 

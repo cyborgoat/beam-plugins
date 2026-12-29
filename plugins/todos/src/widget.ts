@@ -1,8 +1,16 @@
-import { defineWidget, type WidgetDefinition } from "@x21labs/beam-plugin-sdk";
+import { defineWidget, type WidgetContext, type WidgetDefinition } from "@x21labs/beam-plugin-sdk";
 import { completionConfirmation } from "./actions.ts";
-import { compareGroup, formatShortDate, inToday, scheduledDate, todayIso, type TodoItem } from "./model.ts";
+import { groupFilters, matchesSelection, sortOptions, sortOrder, compareGroup, formatShortDate, inToday, scheduledDate, todayIso, type TodoItem } from "./model.ts";
 import { toggleTask } from "./schedule.ts";
 import { decodeTodos, snapshot } from "./storage.ts";
+
+// Footer menus are optional on Beam hosts predating widget selections.
+type TaskWidgetContext = WidgetContext & { selections?: Readonly<Record<string, string[]>> };
+
+// Keep legacy names within the host menu limit without changing saved data.
+function menuLabel(name: string) {
+  return name.length <= 256 ? name : name.slice(0, 255).replace(/[\uD800-\uDBFF]$/, "") + "…";
+}
 
 function todayGroup(task: TodoItem, today: string) {
   const date = scheduledDate(task);
@@ -18,20 +26,28 @@ function taskWidget(mode: "today" | "upcoming"): WidgetDefinition {
   }
 
   return {
-    render({ record, size, preferences, page }) {
+    render({ record, size, preferences, page, selections }: TaskWidgetContext) {
       const today = todayIso();
-      const tasks = record === null ? [] : decodeTodos(record).todos.filter(t => visible(t, today));
+      const { lists, todos } = record === null ? { lists: [], todos: [] } : decodeTodos(record);
+      const filters = groupFilters(selections?.groups, lists);
+      const order = sortOrder(selections?.sort?.[0], preferences.sort_order);
+      const tasks = todos.filter(t => visible(t, today) && matchesSelection(t, filters));
       tasks.sort((a, b) => {
         const group = upcoming
           ? scheduledDate(a).localeCompare(scheduledDate(b))
           : todayGroup(a, today) - todayGroup(b, today);
-        return group || compareGroup(a, b, preferences.sort_order);
+        return group || compareGroup(a, b, order);
       });
       const { offset, limit } = page ?? { offset: 0, limit: size === "small" ? 3 : 5 };
       return {
+        ...(selections && { controls: [
+          { id: "groups", kind: "filter" as const, label: "Groups", allLabel: "All Groups",
+            options: lists.map(l => ({ value: l.id, label: menuLabel(l.name) })), selected: filters.map(v => v.slice(5)) },
+          { id: "sort", kind: "sort" as const, label: "Sort by", options: sortOptions, selected: [order] },
+        ] }),
         ...(page && { hasMore: tasks.length > offset + limit }),
         summary: tasks.length ? tasks.length + " left" : undefined,
-        text: tasks.length ? undefined : upcoming ? "Nothing scheduled" : "All clear for today",
+        text: tasks.length ? undefined : filters.length ? "No matching tasks" : upcoming ? "Nothing scheduled" : "All clear for today",
         refreshAt: new Date().setHours(24, 0, 0, 0),
         rows: tasks.slice(offset, offset + limit).map(t => {
           const date = scheduledDate(t);
@@ -49,10 +65,11 @@ function taskWidget(mode: "today" | "upcoming"): WidgetDefinition {
         secondary: { label: "View all", commandId: "list", argument },
       };
     },
-    complete({ record }, id) {
+    complete({ record, selections }: TaskWidgetContext, id) {
       if (!record) throw Error("Task unavailable");
       const data = decodeTodos(record);
-      const index = data.todos.findIndex(t => t.id === id && visible(t, todayIso()));
+      const filters = groupFilters(selections?.groups, data.lists);
+      const index = data.todos.findIndex(t => t.id === id && visible(t, todayIso()) && matchesSelection(t, filters));
       if (index < 0) throw Error("Task changed");
       const { item, next } = toggleTask(data.todos[index], Date.now());
       data.todos[index] = item;

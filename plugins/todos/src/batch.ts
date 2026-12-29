@@ -5,7 +5,7 @@ import { anchor, scheduleErrors, toggleTask } from "./schedule.ts";
 import { formActions } from "./views/form.ts";
 
 const labels = {
-  list: "Move to List", date: "Reschedule", priority: "Set Priority",
+  list: "Move to Group", date: "Reschedule", priority: "Set Priority",
   addTags: "Add Tags", removeTags: "Remove Tags", reminder: "Set Reminder",
 };
 const fields = Object.keys(labels) as BatchField[];
@@ -31,7 +31,7 @@ function batchField(state: TodoState, { field, value = "" }: BatchDraft): FormFi
   const base = { id: field, value, label: labels[field] };
   switch (field) {
     case "list": return { ...base, kind: "select", style: "dropdown",
-      options: [{ label: "Choose a list…", value: "" }, ...state.lists.map(list => ({
+      options: [{ label: "Choose a group…", value: "" }, ...state.lists.map(list => ({
         label: list.name, value: list.id, color: listColor(list.name),
       }))] };
     case "date": return { ...base, kind: "date", label: "Due Date", presets: [
@@ -60,7 +60,7 @@ export function renderBatch(state: TodoState, draft: BatchDraft): FormView {
 function applyField(state: TodoState, draft: BatchDraft, selected: TodoItem[]): TodoState {
   const { field, value = "" } = draft;
   const invalid = (error: string) => ({ ...state, batch: { ...draft, error } });
-  if (field === "list" && !state.lists.some(list => list.id === value)) return invalid("Choose an existing list.");
+  if (field === "list" && !state.lists.some(list => list.id === value)) return invalid("Choose an existing group.");
   if (field === "priority" && !Object.hasOwn(PRIORITY_LABEL, value)) return invalid("Choose a priority.");
   if (field === "date" && draft.value === undefined) return invalid("Choose a due date or No Date.");
   if (field === "reminder" && !value) return invalid("Choose a reminder date and time.");

@@ -10,10 +10,9 @@ import type {
 import {
   bucketForTodo,
   compareGroup,
-  compareTodos,
+  sortOptions, sortOrder, matchesSelection,
   formatShortDate,
   formatTodayLabel,
-  greetingTitle,
   hasTag,
   inToday,
   taskTags,
@@ -65,24 +64,23 @@ function bucketHeading(bucket: DateBucket): { title: string; subtitle?: string }
 }
 
 function activeFilterLabel(state: TodoState): string {
-  if (state.filter.startsWith("tag:")) return "#" + state.filter.slice(4);
-  if (state.filter.startsWith("list:")) return state.lists.find(list => list.id === state.filter.slice(5))?.name ?? "All Tasks";
-  if (state.filter.startsWith("priority:")) {
-    const p = state.filter.slice(9) as Priority;
+  const [filter = ""] = state.filters;
+  if (state.filters.length > 1) {
+    const category = filter.startsWith("list:") ? "Groups" : filter.startsWith("tag:") ? "Tags" : "Priorities";
+    return state.filters.length + " " + category;
+  }
+  if (filter.startsWith("tag:")) return "#" + filter.slice(4);
+  if (filter.startsWith("list:")) return state.lists.find(list => list.id === filter.slice(5))?.name ?? "All Tasks";
+  if (filter.startsWith("priority:")) {
+    const p = filter.slice(9) as Priority;
     return `${PRIORITY_LABEL[p] ?? "Priority"} Priority`;
   }
-  return "All Lists";
+  return "All Groups";
 }
 
 function matchesFilter(todo: TodoItem, state: TodoState, showCompleted: boolean, names: Map<string, string>): boolean {
   if (!showCompleted && todo.completed) return false;
-  if (state.filter.startsWith("list:") && todo.listId !== state.filter.slice(5)) {
-    return false;
-  }
-  if (state.filter.startsWith("priority:") && todo.priority !== state.filter.slice(9)) {
-    return false;
-  }
-  if (state.filter.startsWith("tag:") && !hasTag(todo, state.filter.slice(4))) return false;
+  if (!matchesSelection(todo, state.filters)) return false;
   const query = state.search.trim().toLowerCase();
   if (!query) return true;
   if (query.startsWith("#") && hasTag(todo, query.slice(1))) return true;
@@ -100,18 +98,8 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView |
   const tags = taskTags(state.todos);
 
   const openTodos = state.todos.filter((t) => !t.completed);
-  const dueTodayCount = openTodos.filter((t) => scheduledDate(t) === today).length;
-  const overdueCount = openTodos.filter((t) => scheduledDate(t) && scheduledDate(t) < today).length;
-
-  const subtitle = overdueCount || dueTodayCount
-    ? [overdueCount && `${overdueCount} overdue`, dueTodayCount && `${dueTodayCount} due today`].filter(Boolean).join(" · ")
-    : openTodos.length ? `${openTodos.length} open` : "All done";
-
-  const nextUp = [...openTodos].sort(compareTodos)[0];
-  const secondarySubtitle = nextUp
-    ? `${nextUp.title}${nextUp.dueDate ? ` · ${formatShortDate(nextUp.dueDate)}` : ""}`
-    : undefined;
-
+  const filter = state.filters.length === 1 ? state.filters[0] : "all";
+  const order = sortOrder(state.sort, ctx.preferences.sort_order);
   const filtered = state.todos.filter((t) => matchesFilter(t, state, showCompleted, names));
   const grouped = new Map<DateBucket, TodoItem[]>();
   for (const todo of filtered) {
@@ -127,7 +115,7 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView |
   for (const bucket of BUCKET_ORDER) {
     const items = grouped.get(bucket);
     if (!items || items.length === 0) continue;
-    items.sort((a, b) => compareGroup(a, b, ctx.preferences.sort_order));
+    items.sort((a, b) => compareGroup(a, b, order));
     const heading = bucketHeading(bucket);
     sections.push({
       id: bucket,
@@ -144,21 +132,21 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView |
           accessories.push({ icon: "repeat", tooltip: "Repeats " + todo.repeat, color: "muted" });
         if (!todo.completed && todo.reminder)
           accessories.push({ icon: "bell", tooltip: todo.reminder.replace("T", " "), color: "muted" });
-        if (todo.priority !== "none" && !todo.completed && !state.filter.startsWith("priority:")) {
+        if (todo.priority !== "none" && !todo.completed && !filter.startsWith("priority:")) {
           accessories.push({
             text: PRIORITY_LABEL[todo.priority],
             color: PRIORITY_COLOR[todo.priority],
           });
         }
         const name = names.get(todo.listId);
-        if (!state.filter.startsWith("list:") && name) {
+        if (!filter.startsWith("list:") && name) {
           accessories.push({
             text: name,
             color: listColor(name),
           });
         }
 
-        const visibleTags = todo.tags.filter(tag => state.filter.toLowerCase() !== "tag:" + tag.toLowerCase());
+        const visibleTags = todo.tags.filter(tag => filter.toLowerCase() !== "tag:" + tag.toLowerCase());
         if (visibleTags.length) {
           const extra = visibleTags.length - 1;
           accessories.push({
@@ -202,93 +190,80 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView |
 
   const filterGroups: FilterGroup[] = [
     {
-      options: [
-        {
-          value: "all",
-          label: "All Tasks",
-          icon: "inbox",
-          count: openTodos.length,
-          checked: state.filter === "all",
-        },
-        newListOption,
-        manageListsOption,
-      ],
+      options: [state.filters.length
+        ? { value: "all", label: "Clear Filter", icon: "undo" }
+        : { value: "all", label: "All Groups", count: openTodos.length, checked: true }],
     },
     {
-      title: "Lists",
+      title: "Groups",
       options: state.lists.map(({ id, name }) => ({
-        value: `list:${id}`,
+        value: `toggle:list:${id}`,
         label: name,
         color: listColor(name),
         count: openTodos.filter((t) => t.listId === id).length,
-        checked: state.filter === `list:${id}`,
+        checked: state.filters.includes(`list:${id}`),
       })),
     },
     ...(tags.length ? [{
       title: "Tags",
       options: tags.map(({ name: tag, count }) => ({
-        value: "tag:" + tag,
+        value: "toggle:tag:" + tag,
         label: "#" + tag,
         icon: "tag",
         count,
-        checked: state.filter.toLowerCase() === "tag:" + tag.toLowerCase(),
+        checked: state.filters.includes("tag:" + tag),
       })),
     }] : []),
     {
       title: "Priority",
       options: (["high", "medium", "low"] as const).map((p) => ({
-        value: `priority:${p}`,
+        value: `toggle:priority:${p}`,
         label: `${PRIORITY_LABEL[p]} Priority`,
         color: PRIORITY_COLOR[p],
         count: openTodos.filter((t) => t.priority === p).length,
-        checked: state.filter === `priority:${p}`,
+        checked: state.filters.includes(`priority:${p}`),
       })),
     },
     {
-      title: "View",
       options: [
         {
           value: "toggle:completed",
           label: "Show Completed",
-          icon: "check-square",
           count: state.todos.filter((t) => t.completed).length,
           checked: showCompleted,
         },
       ],
     },
+    { options: [newListOption, manageListsOption] },
   ];
 
   const controls = [{ kind: "segmented" as const, id: "mode", label: "View", value: state.mode,
-    options: [{ value: "today", label: "Today" }, { value: "upcoming", label: "Upcoming" }, { value: "all", label: "All Tasks" }] }];
+    options: [{ value: "today", label: "Today" }, { value: "upcoming", label: "Upcoming" }, { value: "all", label: "All Tasks" }] },
+    ...(ctx.capabilities.includes("sortControl") ? [{
+      kind: "combobox" as const, style: "sort" as const, id: "sort", label: "Sort by", value: order, options: sortOptions,
+    }] : [])];
+  const emptyToday = state.mode === "today" && !state.search && !state.filters.length;
   const list: ListView = {
     batchActions,
     kind: "list", controls,
     ...{ aiPlaceholder: "Ask about your tasks…" },
     title: "Todos",
     badge: { icon: "check-square", label: "Todos" },
-    searchPlaceholder: "Search tasks, lists or #tags…",
+    searchPlaceholder: "Search tasks, groups or #tags…",
     searchValue: state.search,
-    header: state.mode !== "all" || !sections.length || state.search.trim()
-      ? undefined
-      : {
-          title: greetingTitle(),
-          subtitle,
-          secondaryTitle: nextUp ? "Next up" : undefined,
-          secondarySubtitle,
-        },
     filter: {
       id: "todo-filter",
       label: activeFilterLabel(state),
-      value: state.filter,
+      value: state.filters.length ? "toggle:" + state.filters[0] : "all",
       icon: "list-todo",
       searchable: true,
-      placeholder: "Find a list, tag or priority…",
+      placeholder: "Find a group, tag or priority…",
       groups: filterGroups,
     },
     sections,
     emptyState: {
-      title: state.mode === "today" && !state.search ? "Nothing due today" : state.todos.length ? "No matching tasks" : "No tasks yet",
-      description: state.mode === "today" && !state.search ? "View upcoming tasks or add one for today." : state.todos.length
+      title: emptyToday ? "Nothing due today" : state.todos.length ? "No matching tasks" : "No tasks yet",
+      description: emptyToday ? "View upcoming tasks or add one for today." : state.todos.length
         ? "Try a different filter or create a new task."
         : "Add your first task, then set a priority or a due date.",
       action: addTaskAction,

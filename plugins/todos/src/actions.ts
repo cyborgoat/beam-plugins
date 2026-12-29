@@ -8,9 +8,9 @@ export const addTaskAction: ActionItem = {
   keybinding: shortcuts.new,
 };
 
-export const newListOption = { value: "lists.new", label: "New List…", icon: "plus-circle" };
+export const newListOption = { value: "lists.new", label: "New Group…", icon: "plus-circle" };
 
-export const manageListsOption = { value: "lists.manage", label: "Manage Lists…", icon: "folder" };
+export const manageListsOption = { value: "lists.manage", label: "Manage Groups…", icon: "folder" };
 
 export function completionConfirmation(title: string, subtasks: TodoItem["subtasks"]): ActionItem["confirmation"] {
   const remaining = subtasks.filter(step => step.title.trim() && !step.completed).length;
@@ -61,7 +61,7 @@ export function deleteTaskAction(todo: TodoItem, editing = false): ActionItem {
     keybinding: editing ? undefined : shortcuts.delete,
     confirmation: {
       title: `Delete “${todo.title}”?`,
-      description: todo.repeat !== "never" ? "This deletes the task and stops future occurrences. Completed tasks stay in history." : "This permanently removes the task from your lists.",
+      description: todo.repeat !== "never" ? "This deletes the task and stops future occurrences. Completed tasks stay in history." : "This permanently deletes the task.",
       confirmLabel: "Delete Task",
     },
     payload: { id: todo.id },

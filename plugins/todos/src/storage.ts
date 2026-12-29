@@ -71,13 +71,13 @@ export function decodeTodos(raw: string): TodoData {
   const saved = JSON.parse(raw);
   if (!Array.isArray(saved?.lists) || saved.lists.some((list: TodoList) =>
     !list || typeof list.id !== "string" || !list.id || typeof list.name !== "string" || !list.name.trim())) {
-    throw new Error("Saved lists could not be read.");
+    throw new Error("Saved groups could not be read.");
   }
   const lists: TodoList[] = saved.lists;
   const ids = new Set(lists.map(list => list.id));
-  if (ids.size !== lists.length || !ids.has(saved.defaultListId)) throw new Error("Invalid saved lists.");
+  if (ids.size !== lists.length || !ids.has(saved.defaultListId)) throw new Error("Invalid saved groups.");
   const todos = readTasks(saved.todos, item => {
-    if (typeof item.listId !== "string" || !ids.has(item.listId)) throw new Error("Missing list for a saved task.");
+    if (typeof item.listId !== "string" || !ids.has(item.listId)) throw new Error("Missing group for a saved task.");
     return item.listId;
   });
   return { lists, defaultListId: saved.defaultListId, todos };

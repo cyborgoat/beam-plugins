@@ -19,7 +19,7 @@ export function taskReview(
   if (item.priority !== "none") summary.push(PRIORITY_LABEL[item.priority] + " priority");
   const fields = [
     ...(previous ? [reviewField("Title", item.title, previous.title)] : []),
-    reviewField("List", list(item), previous && list(previous)),
+    reviewField("Group", list(item), previous && list(previous)),
     reviewField("Due date", previous && !item.dueDate ? "" : date(item.dueDate),
       previous && previous.dueDate && date(previous.dueDate)),
   ];

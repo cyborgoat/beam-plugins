@@ -3,7 +3,7 @@ import test from "node:test";
 import { validMessage, viewError } from "@x21labs/beam-plugin-sdk";
 import manifest from "./manifest.json" with { type: "json" };
 
-test("task and tasks are exact launcher names for the main list", () => {
+test("task and tasks are exact launcher names for the main task view", () => {
   const names = [manifest.name, ...manifest.alternateNames].map(name => name.toLowerCase());
   for (const query of ["todo", "todos", "task", "tasks"]) assert.ok(names.includes(query));
   assert.equal(manifest.primaryCommand, "list");
@@ -53,7 +53,7 @@ async function worker(t, tasks = legacy) {
     failSave: reason => { saveError = reason; },
     saved: () => JSON.parse(store.get("todos:v2")),
     mount: async (commandId = "list", preferences = {}, argument = null, mode = "all") => {
-      const view = await render({ type: "mount", commandId, preferences, argument, capabilities: [] });
+      const view = await render({ type: "mount", commandId, preferences, argument, capabilities: ["sortControl"] });
       return (view.kind === "list" || view.kind === "calendar") && mode === "all" ? event({ type: "control_change", controlId: "mode", value: "all" }) : view;
     },
     action: (actionId, itemId, confirmed) => event({ type: "action", actionId, itemId, confirmed }),
@@ -302,7 +302,7 @@ test("migrates once and opens the editor directly, preserving task context", asy
   assert.equal(listField(await w.mount("add")).value, data.defaultListId);
 });
 
-test("manages empty lists, validates names and remembers the new default", async t => {
+test("manages empty groups, validates names and remembers the new default", async t => {
   const w = await worker(t, []);
   const list = await w.mount();
   assert.deepEqual(list.actions.map(a => a.id), ["todo.new"]);
@@ -401,15 +401,15 @@ test("groups local dates by Monday–Sunday weeks and gives Tomorrow priority", 
   ]);
 });
 
-test("create a list from the editor without saving or losing the task draft", async t => {
+test("create a group from the editor without saving or losing the task draft", async t => {
   const w = await worker(t);
   await w.mount();
   const original = w.saved();
   const edit = await w.action("todo.edit", "a");
-  const create = listField(edit).options.find(option => option.label === "New List…");
+  const create = listField(edit).options.find(option => option.label === "New Group…");
   const open = () => w.field("list", create.value);
   const draft = await w.field("notes", "Unsaved notes");
-  assert.equal((await open()).title, "New List");
+  assert.equal((await open()).title, "New Group");
   assert.equal((await w.field("name", "Trip")).dirty, true);
   assert.deepEqual((await w.back()).fields, draft.fields);
   await open();
@@ -435,22 +435,22 @@ test("create a list from the editor without saving or losing the task draft", as
   assert.equal(listField(add).value, w.saved().lists.find(list => list.name === "School").id);
 });
 
-test("All Tasks provides list creation and management without changing the default", async t => {
+test("All Tasks provides group creation and management without changing the default", async t => {
   const w = await worker(t, []);
   const list = await w.mount();
   const options = list.filter.groups.flatMap(group => group.options);
   const choose = label => w.event({ type: "filter_change", value: options.find(o => o.label === label).value });
   const original = w.saved().defaultListId;
   await w.event({ type: "search_change", value: "example" });
-  assert.equal((await choose("New List…")).title, "New List");
+  assert.equal((await choose("New Group…")).title, "New Group");
   assert.equal((await w.back()).searchValue, "example");
-  await choose("New List…");
+  await choose("New Group…");
   await w.field("name", "Reading");
   const filtered = await w.submit();
   assert.equal(filtered.filter.label, "Reading");
   assert.equal(filtered.searchValue, "");
   assert.equal(w.saved().defaultListId, original);
-  const manager = await choose("Manage Lists…");
+  const manager = await choose("Manage Groups…");
   const id = rows(manager).find(r => r.title === "Reading").id;
   await w.back();
   assert.equal(listField(await w.action("todo.new")).value, id);
@@ -619,4 +619,39 @@ test("completing from a reminder confirms edited steps and advances the edited s
   assert.equal((await w.submit()).kind, "list");
   assert.equal(w.saved().todos.length, 2);
   assert.equal(w.saved().todos.filter(todo => todo.repeat !== "never").length, 1);
+});
+
+test("shared filters toggle within a category, replace other categories and survive widget launches", async t => {
+  const w = await worker(t, [
+    { id: "a", title: "Write", list: "Work", tags: ["red"], priority: "low" },
+    { id: "b", title: "Shop", list: "Personal", tags: ["blue"], priority: "medium" },
+    { id: "c", title: "Call", list: "Inbox", priority: "high" },
+  ]);
+  const initial = await w.mount();
+  const options = initial.filter.groups.flatMap(g => g.options);
+  const select = label => w.event({ type: "filter_change", value: options.find(o => o.label === label).value });
+  const ids = v => rows(v).map(r => r.id).sort();
+  const work = w.saved().lists.find(l => l.name === "Work").id;
+  await select("Work");
+  assert.equal(listField(await w.action("todo.new")).value, work);
+  await w.back();
+  assert.deepEqual(ids(await select("Personal")), ["a", "b"]);
+  assert.equal(listField(await w.action("todo.new")).value, w.saved().defaultListId);
+  await w.back();
+  assert.deepEqual(ids(await select("High Priority")), ["c"]);
+  assert.deepEqual(ids(await select("Medium Priority")), ["b", "c"]);
+  await select("#red");
+  assert.deepEqual(ids(await select("#blue")), ["a", "b"]);
+  assert.deepEqual(ids(await select("#blue")), ["a"]);
+  await w.event({ type: "control_change", controlId: "sort", value: "Oldest first" });
+  const prefs = { "widget.selections": JSON.stringify({ groups: [work, "gone"], sort: ["Priority"] }) };
+  const fromWidget = await w.mount("list", prefs, "beam:today", "today");
+  assert.equal(fromWidget.filter.label, "Work");
+  assert.equal(fromWidget.controls[1].value, "Priority");
+  await select("Personal");
+  assert.equal(listField(await w.mount("add", prefs, "beam:today")).value, work);
+  const restored = await w.mount();
+  assert.equal(restored.filter.label, "#red");
+  assert.equal(restored.controls[1].value, "Oldest first");
+  assert.equal((await select("#red")).filter.label, "All Groups");
 });

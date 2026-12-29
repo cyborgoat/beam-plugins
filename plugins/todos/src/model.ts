@@ -106,7 +106,9 @@ export interface TodoState extends TodoData {
   manager?: ListManager;
   startedInForm: boolean;
   search: string;
-  filter: string; // "all" | "list:<id>" | "priority:<p>" | "tag:<name>"
+  filters: string[];
+  sort?: string;
+  fromWidget: boolean;
   showCompleted: boolean | null;
   draft: TodoDraft | null;
   initialDraft?: TodoDraft | null;
@@ -233,13 +235,6 @@ export function formatTodayLabel(): string {
   return `${now.getDate()} ${MONTHS[now.getMonth()]}`;
 }
 
-export function greetingTitle(): string {
-  const hour = new Date().getHours();
-  if (hour < 12) return "Good Morning!";
-  if (hour < 18) return "Good Afternoon!";
-  return "Good Evening!";
-}
-
 export type DateBucket =
   | "overdue"
   | "today"
@@ -278,25 +273,59 @@ export function bucketForTodo(todo: TodoItem, dates: ReturnType<typeof dateBound
   return "upcoming";
 }
 
-export function compareTodos(a: TodoItem, b: TodoItem): number {
-  if (a.completed !== b.completed) return a.completed ? 1 : -1;
-  if (a.completed && b.completed) {
-    return (b.completedAt ?? b.updatedAt) - (a.completedAt ?? a.updatedAt);
+export const sortOptions = ["Due date", "Priority", "Title A–Z", "Newest first", "Oldest first"]
+  .map(label => ({ label, value: label }));
+
+export function sortOrder(order?: string, fallback?: string) {
+  for (const value of [order, fallback]) {
+    if (value === "Title") return "Title A–Z";
+    if (value && sortOptions.some(o => o.value === value)) return value;
   }
-  if (a.dueDate !== b.dueDate) {
-    if (!a.dueDate) return 1;
-    if (!b.dueDate) return -1;
-    return a.dueDate.localeCompare(b.dueDate);
-  }
-  const priorityDiff = PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority];
-  if (priorityDiff !== 0) return priorityDiff;
-  return b.createdAt - a.createdAt;
+  return "Due date";
 }
 
 export function compareGroup(a: TodoItem, b: TodoItem, order: string) {
-  if (order === "Title") return a.title.localeCompare(b.title) || compareTodos(a, b);
-  if (order === "Newest first") return b.createdAt - a.createdAt || compareTodos(a, b);
-  return compareTodos(a, b);
+  const priority = PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority];
+  const newest = b.createdAt - a.createdAt;
+  const primary = order === "Title A–Z" ? a.title.localeCompare(b.title, undefined, { sensitivity: "base" })
+    : order === "Priority" ? priority : order === "Newest first" ? newest : order === "Oldest first" ? -newest : 0;
+  if (primary) return primary;
+  const left = scheduledDate(a), right = scheduledDate(b);
+  if (left !== right) return !left ? 1 : !right ? -1 : left.localeCompare(right);
+  return priority || newest || a.id.localeCompare(b.id);
+}
+
+// A filter is a union of values from one category. Empty means unrestricted.
+export function validFilters(values: unknown, data: TodoData): string[] {
+  if (!Array.isArray(values) || !values.length) return [];
+  const selected = new Set(values);
+  const first = values[0];
+  if (typeof first !== "string") return [];
+  if (first.startsWith("list:")) return data.lists.map(l => "list:" + l.id).filter(v => selected.has(v));
+  if (first.startsWith("priority:")) return ["priority:high", "priority:medium", "priority:low"].filter(v => selected.has(v));
+  if (!first.startsWith("tag:")) return [];
+  const tags = new Set(values.map(v => typeof v === "string" ? v.toLowerCase() : ""));
+  return taskTags(data.todos).map(tag => "tag:" + tag.name).filter(v => tags.has(v.toLowerCase()));
+}
+
+export function toggleFilter(filters: string[], value: string) {
+  if (value === "all") return [];
+  if (filters.includes(value)) return filters.filter(v => v !== value);
+  return filters[0]?.split(":")[0] === value.split(":")[0] ? [...filters, value] : [value];
+}
+
+export function matchesSelection(todo: TodoItem, filters: string[]) {
+  return !filters.length || filters.some(v => v === "list:" + todo.listId || v === "priority:" + todo.priority ||
+    (v.startsWith("tag:") && hasTag(todo, v.slice(4))));
+}
+
+export function groupFilters(ids: string[] | undefined, lists: TodoList[]) {
+  const selected = new Set(ids);
+  return lists.filter(l => selected.has(l.id)).map(l => "list:" + l.id);
+}
+
+export function draftGroup(filters: string[], defaultId: string) {
+  return filters.length === 1 && filters[0].startsWith("list:") ? filters[0].slice(5) : defaultId;
 }
 
 export function createDraft(

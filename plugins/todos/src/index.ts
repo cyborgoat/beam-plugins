@@ -3,7 +3,7 @@ import { renderBatch } from "./batch.ts";
 import { tools, mentionItems } from "./tools.ts";
 import { defineCommand, definePlugin, readListPreference, saveListPreference } from "@x21labs/beam-plugin-sdk";
 import { handleTodoEvent } from "./events.ts";
-import { todayIso, createDraft, editDraft, type TodoState } from "./model.ts";
+import { todayIso, draftGroup, groupFilters, validFilters, createDraft, editDraft, type TodoState } from "./model.ts";
 import { loadTodos } from "./storage.ts";
 import { renderFormView } from "./views/form.ts";
 import { renderListView } from "./views/list.ts";
@@ -12,16 +12,18 @@ import { renderManager } from "./views/manager.ts";
 const command = defineCommand<TodoState>({
   async init(ctx) {
     const data = await loadTodos(ctx);
-    const saved = await readListPreference(ctx.storage);
-    const valid = data.lists.some(l => saved.filter === "list:" + l.id) ||
-      data.todos.some(t => t.tags.some(tag => saved.filter === "tag:" + tag)) ||
-      ["priority:high", "priority:medium", "priority:low"].includes(saved.filter);
+    const saved: Awaited<ReturnType<typeof readListPreference>> & { filters?: string[]; sort?: string } =
+      await readListPreference(ctx.storage);
     const adding = ctx.commandId === "add";
     const widgetMode = ctx.argument === "beam:today" ? "today" : ctx.argument === "beam:upcoming" ? "upcoming" : null;
+    const selections: Record<string, string[]> = widgetMode && ctx.preferences["widget.selections"]
+      ? JSON.parse(ctx.preferences["widget.selections"]) : {};
+    const filters = widgetMode ? groupFilters(selections.groups, data.lists)
+      : validFilters(saved.filters ?? [saved.filter], data);
     const openId = !adding && ctx.argument?.match(/^beam:(?:reminder|task):(.+)$/)?.[1];
     const task = openId && data.todos.find(t => t.id === openId);
     const draft = adding
-      ? createDraft(ctx.preferences, data.defaultListId, widgetMode ? "" : ctx.argument ?? "")
+      ? createDraft(ctx.preferences, widgetMode ? draftGroup(filters, data.defaultListId) : data.defaultListId, widgetMode ? "" : ctx.argument ?? "")
       : task ? editDraft(task) : null;
     if (adding && widgetMode && draft) draft.dueDate = todayIso();
     return {
@@ -29,8 +31,9 @@ const command = defineCommand<TodoState>({
       mode: widgetMode ?? (!ctx.argument && !adding ? "today" : "all"), calendarDate: todayIso(),
       startedInForm: adding,
       search: adding || openId || widgetMode ? "" : ctx.argument ?? "",
-      filter: !widgetMode && valid ? saved.filter : "all",
-      showCompleted: saved.defaultCompleted === ctx.preferences.show_completed && typeof saved.showCompleted === "boolean" ? saved.showCompleted : null,
+      filters, fromWidget: !!widgetMode,
+      sort: widgetMode ? selections.sort?.[0] : saved.sort,
+      showCompleted: widgetMode ? false : saved.defaultCompleted === ctx.preferences.show_completed && typeof saved.showCompleted === "boolean" ? saved.showCompleted : null,
       draft,
     };
   },
@@ -44,9 +47,13 @@ const command = defineCommand<TodoState>({
   },
   async onEvent(event, state, ctx) {
     const next = await handleTodoEvent(event, state, ctx);
-    if (next.filter !== state.filter || next.showCompleted !== state.showCompleted) {
-      await saveListPreference(ctx.storage, { filter: next.filter, showCompleted: next.showCompleted,
-        defaultCompleted: ctx.preferences.show_completed });
+    const changed = next.filters.length !== state.filters.length || next.filters.some((v, i) => v !== state.filters[i]);
+    if (!next.fromWidget && (changed || next.sort !== state.sort || next.showCompleted !== state.showCompleted)) {
+      const preference = {
+        filter: next.filters.length === 1 ? next.filters[0] : "all", filters: next.filters, sort: next.sort,
+        showCompleted: next.showCompleted, defaultCompleted: ctx.preferences.show_completed,
+      };
+      await saveListPreference(ctx.storage, preference);
     }
     return next;
   },

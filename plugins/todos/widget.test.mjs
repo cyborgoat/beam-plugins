@@ -86,3 +86,36 @@ test("paged widget keeps inline completion and editing on later pages", () => {
   assert.equal(row.complete.label, "Complete");
   assert.equal(page(5).rows.length, 4);
 });
+
+test("widget filters precede counts, completion and paging, with stable date sections in all five orders", () => {
+  const today = todayIso();
+  const ctx = context(
+    { id: "a", title: "Zebra", dueDate: today, priority: "medium", createdAt: 3 },
+    { id: "b", title: "Alpha", dueDate: today, priority: "low", createdAt: 1 },
+    { id: "c", title: "Paper", dueDate: today, priority: "high", createdAt: 2 },
+    { id: "d", dueDate: addDaysIso(1), priority: "high", createdAt: 4 },
+    { id: "x", dueDate: today, listId: "home" },
+  );
+  const data = JSON.parse(ctx.record);
+  data.lists.push({ id: "home", name: "Home".repeat(80) });
+  ctx.record = JSON.stringify(data);
+  for (const [order, expected] of Object.entries({
+    "Due date": "cabd", Priority: "cabd", "Title A–Z": "bcad", "Newest first": "acbd", "Oldest first": "bcad",
+  })) {
+    const selections = { groups: ["work", "deleted"], sort: [order] };
+    const view = upcomingWidget.render({ ...ctx, selections });
+    assert.equal(view.rows.map(r => r.id).join(""), expected);
+    assert.equal(view.summary, "4 left");
+    assert.deepEqual(view.controls.map(c => c.selected), [["work"], [order]]);
+    assert.throws(() => upcomingWidget.complete({ ...ctx, selections }, "x"));
+  }
+  const selections = { groups: ["home"] };
+  const single = todayWidget.render({ ...ctx, selections, page: { offset: 0, limit: 1 } });
+  assert.equal(single.hasMore, false);
+  assert.equal(single.controls[0].options[1].label.length, 256);
+  assert.equal(single.rows[0].id, "x");
+  for (const groups of [["work", "home"], ["deleted"], []]) {
+    assert.equal(todayWidget.render({ ...ctx, selections: { groups } }).summary, "4 left");
+  }
+  assert.equal(todayWidget.render(ctx).controls, undefined);
+});

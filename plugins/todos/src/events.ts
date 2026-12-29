@@ -1,6 +1,6 @@
 import { parseChecklist, parseTags, type CommandContext, type PluginEvent } from "@x21labs/beam-plugin-sdk";
 import { completionConfirmation, manageListsOption, newListOption } from "./actions.ts";
-import { todayIso, inToday, scheduledDate, repeats, type Repeat, createDraft, editDraft, hasTag, isDraftDirty, mergeTaskDraft, newId, normalizePriority, showsCompleted, type ListManager, type TodoDraft, type TodoItem, type TodoState } from "./model.ts";
+import { todayIso, inToday, scheduledDate, repeats, type Repeat, createDraft, editDraft, draftGroup, sortOrder, toggleFilter, validFilters, isDraftDirty, mergeTaskDraft, newId, normalizePriority, showsCompleted, type ListManager, type TodoDraft, type TodoItem, type TodoState } from "./model.ts";
 import { anchor, scheduleErrors, toggleTask } from "./schedule.ts";
 import { handleBatch } from "./batch.ts";
 import { loadTodos, saveTodos } from "./storage.ts";
@@ -9,10 +9,7 @@ async function refreshAfterAgent(state: TodoState, ctx: CommandContext, created?
   const data = await loadTodos(ctx);
   const next = { ...state, ...data };
   const hasList = (id: string) => data.lists.some(list => list.id === id);
-  if ((state.filter.startsWith("list:") && !hasList(state.filter.slice(5))) ||
-      (state.filter.startsWith("tag:") && !data.todos.some(item => hasTag(item, state.filter.slice(4))))) {
-    next.filter = "all";
-  }
+  next.filters = validFilters(state.filters, data);
 
   if (state.batch) {
     const batch = state.batch;
@@ -28,7 +25,7 @@ async function refreshAfterAgent(state: TodoState, ctx: CommandContext, created?
     return next;
   }
   // Only leave an unfiltered date view when a new task would be hidden.
-  if (created?.length && !state.draft && !state.manager && !state.search && next.filter === "all" && state.mode !== "all") {
+  if (created?.length && !state.draft && !state.manager && !state.search && !next.filters.length && state.mode !== "all") {
     const today = todayIso();
     if (data.todos.some(todo => {
       if (!created.includes(todo.id) || (todo.completed && !showsCompleted(next, ctx))) return false;
@@ -46,7 +43,7 @@ async function refreshAfterAgent(state: TodoState, ctx: CommandContext, created?
         ...manager,
         draft: rename.name === old?.name || rename.name === current?.name
           ? current && { ...current }
-          : { name: rename.name, error: "List changed. Create a new list or cancel." },
+          : { name: rename.name, error: "Group changed. Create a new group or cancel." },
       };
     }
   }
@@ -78,10 +75,7 @@ async function saveChange(ctx: CommandContext, state: TodoState, message: string
     return { ...editor, draft: { ...editor.draft, errors: { save: "Couldn’t save this task. " + reason } } };
   }
   await ctx.showToast(message);
-  if (state.filter.startsWith("tag:") && !state.todos.some(todo => hasTag(todo, state.filter.slice(4)))) {
-    return { ...state, filter: "all" };
-  }
-  return state;
+  return { ...state, filters: validFilters(state.filters, state) };
 }
 
 async function closeScreen(ctx: CommandContext, state: TodoState): Promise<TodoState> {
@@ -186,12 +180,12 @@ async function handleManagerEvent(
     const name = draft.name.trim();
     const duplicate = state.lists.some(list => list.id !== draft.id && list.name.toLowerCase() === name.toLowerCase());
     if (!name || duplicate) {
-      const error = duplicate ? "A list with this name already exists." : "Enter a list name.";
+      const error = duplicate ? "A group with this name already exists." : "Enter a group name.";
       return { ...state, manager: { search, draft: { ...draft, error } } };
     }
     if (draft.id) {
       const lists = state.lists.map(list => list.id === draft.id ? { ...list, name } : list);
-      return saveChange(ctx, { ...state, lists, manager: { search: "" } }, "List renamed");
+      return saveChange(ctx, { ...state, lists, manager: { search: "" } }, "Group renamed");
     }
     const list = { id: newId(), name };
     const next: TodoState = { ...state, lists: [...state.lists, list], manager: undefined };
@@ -201,11 +195,11 @@ async function handleManagerEvent(
       next.draft = { ...state.draft, listId: list.id };
     } else if (draft.returnTo === "tasks") {
       next.search = "";
-      next.filter = "list:" + list.id;
+      next.filters = ["list:" + list.id];
     } else {
       next.manager = { search: "" };
     }
-    return saveChange(ctx, next, "List created");
+    return saveChange(ctx, next, "Group created");
   }
   if (event.type === "search_change") return { ...state, manager: { search: event.value } };
   if (event.type !== "action") return state;
@@ -215,13 +209,12 @@ async function handleManagerEvent(
   if (action === "lists.rename") return { ...state, manager: { search, draft: { ...list } } };
   if (list.id === state.defaultListId) return state;
   if (action === "lists.default") {
-    return saveChange(ctx, { ...state, defaultListId: list.id }, "Default list updated");
+    return saveChange(ctx, { ...state, defaultListId: list.id }, "Default group updated");
   }
   if (action === "lists.delete" && event.confirmed) {
     const todos = state.todos.map(todo => todo.listId === list.id ? { ...todo, listId: state.defaultListId } : todo);
     const lists = state.lists.filter(item => item.id !== list.id);
-    const filter = state.filter === `list:${list.id}` ? "all" : state.filter;
-    return saveChange(ctx, { ...state, todos, lists, filter }, "List deleted");
+    return saveChange(ctx, { ...state, todos, lists }, "Group deleted");
   }
   return state;
 }
@@ -240,6 +233,7 @@ export async function handleTodoEvent(event: PluginEvent, state: TodoState, ctx:
   if (state.manager) return handleManagerEvent(event, state, state.manager, ctx);
   switch (event.type) {
     case "control_change":
+      if (event.controlId === "sort") return { ...state, sort: sortOrder(event.value) };
       if (event.controlId === "mode" && (event.value === "today" || event.value === "upcoming" || event.value === "all")) {
         return { ...state, mode: event.value, search: event.value === "upcoming" ? "" : state.search };
       }
@@ -253,7 +247,8 @@ export async function handleTodoEvent(event: PluginEvent, state: TodoState, ctx:
         return { ...state, manager: { search: "", draft: { name: "", returnTo: "tasks" } } };
       }
       if (event.value === manageListsOption.value) return { ...state, manager: { search: "" } };
-      return event.value === "toggle:completed" ? toggleCompleted(state, ctx) : { ...state, filter: event.value };
+      if (event.value === "toggle:completed") return toggleCompleted(state, ctx);
+      return { ...state, filters: toggleFilter(state.filters, event.value.replace(/^toggle:/, "")) };
     case "pop":
       return closeScreen(ctx, state);
     case "form_change":
@@ -276,8 +271,8 @@ export async function handleTodoEvent(event: PluginEvent, state: TodoState, ctx:
 
   switch (event.actionId) {
     case "todo.new": {
-      const listId = state.filter.startsWith("list:") ? state.filter.slice(5) : state.defaultListId;
-      const tag = state.filter.startsWith("tag:") ? state.filter.slice(4) : "";
+      const listId = draftGroup(state.filters, state.defaultListId);
+      const tag = state.filters.length === 1 && state.filters[0].startsWith("tag:") ? state.filters[0].slice(4) : "";
       const draft = createDraft(ctx.preferences, listId, state.search.trim(), tag);
       if (state.mode === "upcoming") draft.dueDate = state.calendarDate;
       if (state.mode === "today") draft.dueDate = todayIso();

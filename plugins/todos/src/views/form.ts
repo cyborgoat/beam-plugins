@@ -92,7 +92,7 @@ export function renderFormView(state: TodoState, draft: TodoDraft): FormView {
       {
         kind: "select",
         id: "list",
-        label: "List",
+        label: "Group",
         value: draft.listId,
         style: "dropdown",
         options: [
