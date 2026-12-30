@@ -124,3 +124,32 @@ test("agenda separates the calendar marker and time while older hosts keep the t
   assert.match(row.leading.color, /^#[0-9a-f]{6}$/i);
   assert.match(agenda.render(ctx).rows[0].detail, /08:30$/);
 });
+
+test("overnight proposals check conflicts on the next day", async () => {
+  const data = load(null);
+  data.events.push({ ...blank("personal", "2030-05-15", "Breakfast"),
+    start: "2030-05-15T06:30", end: "2030-05-15T07:30" });
+  const { change } = await tools.create.execute(
+    { title: "Flight", start: "2030-05-14T23:00", end: "2030-05-15T07:00" },
+    { get: async () => encode(data) },
+  );
+  assert.match(change.review.warnings[0], /Breakfast/);
+});
+
+test("agenda refreshes at a status change or midnight instead of polling", t => {
+  t.mock.timers.enable({ apis: ["Date"], now: +new Date("2030-05-14T08:30") });
+  const view = card(false);
+  const data = load(null);
+  const render = () => view.render({ record: encode(data), rowLeading: true });
+  const midnight = +new Date("2030-05-15T00:00");
+  assert.equal(render().refreshAt, midnight);
+  const item = { ...blank("personal"), title: "Sync", start: "2030-05-14T09:00", end: "2030-05-14T10:00" };
+  data.events.push(item);
+  assert.equal(render().refreshAt, Date.parse(item.start));
+  assert.equal(render().rows[0].detail, "Next");
+  t.mock.timers.setTime(Date.parse(item.start));
+  assert.equal(render().rows[0].detail, "Now");
+  assert.equal(render().refreshAt, Date.parse(item.end));
+  t.mock.timers.setTime(Date.parse(item.end));
+  assert.equal(render().refreshAt, midnight);
+});

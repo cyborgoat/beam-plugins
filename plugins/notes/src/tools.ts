@@ -5,7 +5,7 @@ import {
 } from "@x21labs/beam-plugin-sdk";
 
 const text = { type: "string" } as const;
-const folder = { ...text, description: "Relative group path as listed, empty for notebook root." };
+const folder = { ...text, description: "Relative group path as listed, empty for workspace root." };
 const fields = { title: text, folder, body: text, tags: { type: "array", items: text } } satisfies Record<
   string,
   ToolField
@@ -41,7 +41,7 @@ function tool(
         query: str("query"),
         refresh: true,
       });
-      if (!book) throw Error("Connect a notes folder in Notebook.");
+      if (!book) throw Error("Connect a notes folder in Notes.");
       const { workspace, folders, items } = book;
       const change = (preview: ToolReview, effect: WorkspaceEffect | {kind:"storage";key:string;before:string|null;after:string|null}) => {
         const label = preview.action + " · " + preview.title;
@@ -74,7 +74,7 @@ function tool(
         throw Error("Choose a listed parent folder.");
       if (op === "createFolder") {
         const name = valid(str("name"));
-        return change({ action: "Create folder", title: name, summary: ["In " + (parent || "notebook root")] }, {
+        return change({ action: "Create folder", title: name, summary: ["In " + (parent || "workspace root")] }, {
           kind: "create_folder",
           workspace,
           parent,
@@ -146,7 +146,7 @@ function tool(
       sections.push({ kind: "text", title: "Content", value: body, previous: create ? undefined : doc?.body });
       return change({
         action: op === "duplicate" ? "Duplicate note" : create ? "Create note" : "Update note",
-        title, summary: [folder || "Notebook root", ...tags.slice(0, 2).map(tag => "#" + tag)], sections,
+        title, summary: [folder || "Workspace root", ...tags.slice(0, 2).map(tag => "#" + tag)], sections,
       },
         create
           ? { kind: "create_document", ...input, header: doc?.header ?? "" }

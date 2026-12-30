@@ -1,6 +1,6 @@
 {
-  "name": "@beam/plugin-notebook",
-  "version": "0.0.21",
+  "name": "@beam/plugin-notes",
+  "version": "0.0.22",
   "private": true,
   "type": "module",
   "scripts": {

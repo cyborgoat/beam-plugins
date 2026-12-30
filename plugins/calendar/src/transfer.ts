@@ -4,6 +4,23 @@ import { blank, day, encode, frequencies, load, range, validate, write, type Eve
 const origin = (id: string) => "beam:scheduled-event-v1:" + id;
 const fingerprint = (title: string, start: string) => JSON.stringify([title.trim().toLowerCase(), start]);
 
+// Check proposed intervals together, retaining the original review order.
+function warnOverlaps(rows: TransferRow[]) {
+  const ordered = rows.filter(r => !r.disabled).sort((a, b) => a.values.start.localeCompare(b.values.start));
+  let latest: TransferRow | undefined;
+  const conflicts = new Set<TransferRow>();
+  for (const row of ordered) {
+    if (latest && row.values.start < latest.values.end) {
+      conflicts.add(latest);
+      conflicts.add(row);
+    }
+    if (!latest || latest.values.end < row.values.end) latest = row;
+  }
+  for (const row of conflicts) {
+    row.warning = [row.warning, "Overlaps another proposed event"].filter(Boolean).join(" · ");
+  }
+}
+
 export const transfer: TransferHandler = (request, before) => {
   if (request.phase !== "preview" && request.phase !== "create") throw Error("Invalid phase");
   const data = load(before);
@@ -46,6 +63,9 @@ export const transfer: TransferHandler = (request, before) => {
     return { id, values: { ...values, calendar }, disabled: duplicate,
       warning: duplicate ? "Already scheduled" : overlap ? "Overlaps an existing event" : undefined };
   });
-  if (request.phase === "preview") return { rows, fields };
+  if (request.phase === "preview") {
+    warnOverlaps(rows);
+    return { rows, fields };
+  }
   return { after: encode(data), affectedIds };
 };

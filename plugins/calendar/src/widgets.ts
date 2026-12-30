@@ -30,24 +30,31 @@ export function card(month: boolean): WidgetDefinition {
         primary: { commandId: "new", label: "Add Event", argument: "widget:" + today },
         secondary: open(today, "Open Calendar"),
       };
-      if (month)
+      if (month) {
+        const colorsById = new Map(data.calendars.map(c => [c.id, palette[c.color]]));
         return {
           ...base,
           month: {
             value: first.slice(0, 7),
             days: Array.from({ length: +last.slice(8) }, (_, i) => {
               const d = add(first, i);
-              const rows = events.filter((e) => e.start < add(d, 1) + "T00:00" && e.end > d + "T00:00");
-              const colors = [
-                ...new Set(rows.map((e) => palette[data.calendars.find((c) => c.id === e.calendar)!.color])),
-              ].slice(0, 3);
+              const start = d + "T00:00", end = add(d, 1) + "T00:00";
+              const rows = events.filter((e) => e.start < end && e.end > start);
+              const colors = [...new Set(rows.map((e) => colorsById.get(e.calendar)!))].slice(0, 3);
               return { date: d, open: open(d, d + " · " + rows.length + " events"), colors };
             }),
           },
         };
+      }
       const now = Date.now(),
         { offset = 0, limit = 3 } = page ?? {};
       const current = events.find((e) => !e.allDay && +new Date(e.end) > now);
+      // Only the current event's start or end can change the Now/Next label.
+      let refreshAt = base.refreshAt;
+      if (current) {
+        const start = Date.parse(current.start);
+        refreshAt = Math.min(refreshAt, start > now ? start : Date.parse(current.end));
+      }
       const rows = events.slice(offset, offset + limit).map((e) => {
         const time = new Date(e.start);
         const label = e.allDay
@@ -72,7 +79,7 @@ export function card(month: boolean): WidgetDefinition {
         text: events.length ? undefined : "No events today",
         rows,
         hasMore: offset + limit < events.length,
-        refreshAt: Math.min(base.refreshAt, now + 60000),
+        refreshAt,
       };
     },
   };

@@ -27,7 +27,7 @@ test("Recent Notes puts pins first, pages by modification time and opens exact n
   assert.equal(last.rows[1].open.argument, "beam:note:one");
 });
 
-test("Recent Notes handles disconnected, empty and unwatched notebooks", () => {
+test("Recent Notes handles disconnected, empty and unwatched workspaces", () => {
   assert.match(render(null).text, /unavailable/);
   assert.match(render({ connected: false, items: [] }).text, /Connect/);
   const empty = render({ connected: true, watching: false, items: [] });

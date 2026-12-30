@@ -1,13 +1,14 @@
 {
   "apiVersion": 1,
   "tools": true,
-  "id": "notebook",
-  "previousId": "quick-notes",
-  "name": "Notebook",
+  "id": "notes",
+  "previousId": "notebook",
+  "legacyIds": ["quick-notes"],
+  "name": "Notes",
   "primaryCommand": "list",
-  "alternateNames": ["Quick Notes", "Quick Note"],
-  "version": "0.0.21",
-  "description": "Update Beam to 0.2.10 first to keep your existing Notebook workspace and settings. Search and edit Markdown notes in tabs.",
+  "alternateNames": ["Notebook", "Quick Notes", "Quick Note"],
+  "version": "0.0.22",
+  "description": "Search and edit Markdown notes in tabs. Update Beam first to keep your existing workspace and settings.",
   "icon": "book",
   "entry": "dist/index.js",
   "showcase": "showcase.json",
@@ -60,12 +61,12 @@
   "searchExample": {
     "commandId": "list",
     "argument": "meeting",
-    "description": "Press Enter to search Notebook for “meeting”."
+    "description": "Press Enter to search Notes for “meeting”."
   },
   "commands": [
     {
       "id": "list",
-      "name": "Open Notebook",
+      "name": "Open Notes",
       "subtitle": "Browse Markdown notes or search by group, tag, or content.",
       "label": "Open Command",
       "keywords": [

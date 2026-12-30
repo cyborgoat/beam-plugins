@@ -44,14 +44,16 @@ export function proposal(task: TodoItem, group: string, today = new Date()): Tra
     : chineseDay ? "日一二三四五六".indexOf(chineseDay.replace("天","日")) : undefined;
   if (expected !== undefined && new Date(day + "T12:00").getDay() !== expected) return ambiguous();
   if (!first || !validDate(day) || (dueDate && day !== dueDate) || explicit.length > 1 ||
-      (relative && explicit.length) || times.length > 2 || /\b(?:UTC|GMT|[PECM][DS]T|or)\b|或者/i.test(title)) return ambiguous();
+      (relative && explicit.length) || times.length > 2 || /\b(?:UTC|GMT|[PECM][DS]?T|[ECA]EST|CET|BST|IST|JST|HKT|SGT|or)\b|北京时间|或者/i.test(title)) return ambiguous();
   if (times.length === 1 && (
       /^\s*(?:[-–—~]|to\b|至|到)\s*\d/i.test(normalized.slice(times[0].index! + times[0][0].length)) ||
       /(?:^|\s)\d{1,2}\s*(?:[-–—~]|to|至|到)\s*$/i.test(normalized.slice(0, times[0].index!)))) return ambiguous();
   const start = day + "T" + first;
-  const duration = title.match(/\bfor\s+(\d+)\s*(hours?|hrs?|minutes?|mins?)\b|(\d+)\s*(小时|分钟)/i);
+  const duration = title.match(/\bfor\s+(\d+(?:\.\d+)?)\s*(hours?|hrs?|h|minutes?|mins?|m)\b|(\d+(?:\.\d+)?)\s*(小时|分钟)/i);
   const minutes = duration ? Number(duration[1] || duration[3]) * (/^h|小时/i.test(duration[2] || duration[4]) ? 60 : 1) : 60;
-  if (minutes <= 0 || minutes > 1440) return ambiguous();
+  if (!Number.isInteger(minutes) || minutes <= 0 || minutes > 1440) return ambiguous();
+  if (duration && /^\s*(?:and\s+)?\d+\s*(?:m(?:in(?:ute)?s?)?\b|分钟)/i.test(title.slice(duration.index! + duration[0].length)))
+    return ambiguous();
   let end = new Date(Date.parse(start + "Z") + minutes * 60000).toISOString().slice(0, 16);
   if (times.length === 2) {
     const between = normalized.slice(times[0].index! + times[0][0].length, times[1].index!).trim();
@@ -61,7 +63,12 @@ export function proposal(task: TodoItem, group: string, today = new Date()): Tra
   }
   const offset = reminder ? String((Date.parse(start + "Z") - Date.parse(reminder + "Z")) / 60000) : "";
   const supported = ["", "0", "5", "10", "15", "30", "60", "1440"].includes(offset);
-  const warnings = [repeat === "weekdays" && "Weekday repeat saved as text", !supported && "Reminder saved as text"].filter(Boolean);
+  // Todos clamps month-end repeats to the last day. Calendar skips missing dates.
+  const monthEnd = repeat === "monthly" && Number((task.anchorDate || day).slice(8)) > 28;
+  const leapDay = repeat === "yearly" && (task.anchorDate || day).endsWith("-02-29");
+  const warnings = [repeat === "weekdays" && "Weekday repeat saved as text",
+    (monthEnd || leapDay) && "Calendar skips missing dates. Check the repeat schedule",
+    !supported && "Reminder saved as text"].filter(Boolean);
   const notes = [task.notes, "Group: " + group, task.priority !== "none" && "Priority: " + task.priority,
     task.tags.length && "Tags: " + task.tags.join(", "), reminder && "Original reminder: " + reminder,
     repeat !== "never" && "Original repeat: " + repeat,

@@ -19,4 +19,4 @@ Enable Calendar in Beam AI to search or summarize events and find free time. For
 
 ## Review scheduled tasks
 
-With both Calendar and Todos enabled for Beam AI, ask to move or copy scheduled tasks. The review uses the primary calendar and suggests an hour when a start has no end or duration. Expand a row to edit the title, local start, end, calendar, repeat, reminder and notes. Existing matches are disabled. Overlaps with saved events are flagged for review. The transfer checks both saved collections again before applying the selection.
+With both Calendar and Todos enabled for Beam AI, ask to move or copy scheduled tasks. The review uses the primary calendar and suggests an hour when a start has no end or duration. Expand a row to edit the title, local start, end, calendar, repeat, reminder and notes. Existing matches are disabled. The review flags overlaps with saved events and between proposed start and end times. It rechecks the selected times after edits. The transfer checks both saved collections again before applying the selection.
