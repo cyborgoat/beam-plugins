@@ -1,12 +1,12 @@
 import {
   rebaseMarkdownImages, workspaceNameError, type Sidebar, type TabMetadata, type SidebarItem, type SidebarEvent, type CommandContext, type WorkspaceListing,
 } from "@x21labs/beam-plugin-sdk";
-import { filename, folder, noteFilename, type Draft } from "./draft.ts";
+import { filename, folder, newNoteFilename, noteFilename, type Draft } from "./draft.ts";
 import { reveal, trashNote } from "./actions.ts";
 import { manageGroup } from "./groups.ts";
 
 const create = [
-  { id: "new", label: "New Note", icon: "plus" },
+  { id: "new", label: "New Note", prompt: "Note title" },
   { id: "group", label: "New Group", icon: "folder", prompt: "Group name" },
 ];
 export const imageTabArgument = "image-preview";
@@ -103,7 +103,15 @@ export async function handleSidebar(e: SidebarEvent, data: WorkspaceListing, ctx
   }
   if (action === "new" || action === "move") {
     if (!data.folders.includes(path)) throw Error("This group no longer exists.");
-    if (action === "new") return ctx.tabs.create(tabArgument(data.workspace, path));
+    if (action === "new" && e.type === "sidebar_action") {
+      const title = e.value?.trim() ?? "";
+      const error = workspaceNameError(title, "note title");
+      if (error) throw Error(error);
+      const id = await ctx.workspace.markdown.create({
+        workspace: data.workspace, folder: path, title: newNoteFilename(title), tags: [], body: "",
+      });
+      return ctx.tabs.open(id);
+    }
     if (item && folder(item.path) !== path) {
       const destination = { workspace: data.workspace, folder: path };
       if (!item.problem && !item.metadataError) {

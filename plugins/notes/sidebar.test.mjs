@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { inFolder, mergeNote } from "./src/draft.ts";
 import { fileSidebar, handleSidebar } from "./src/sidebar.ts";
 
-test("the plugin owns the hierarchy, tab arguments and revision-bound moves", async () => {
+test("the sidebar creates a saved note before opening it and binds moves to revisions", async () => {
   const files = { workspace: "w", folders: ["", "Team"], items: [{ id: "doc", path: "Plan.md", revision: "r1" }] };
   const tree = fileSidebar(files, "doc");
   assert.equal(fileSidebar(files, "doc"), tree);
@@ -14,14 +14,34 @@ test("the plugin owns the hierarchy, tab arguments and revision-bound moves", as
   assert.equal(file.previewTab, true);
   const calls = [];
   const ctx = {
-    tabs: { create: (arg) => calls.push(JSON.parse(arg)), open: (id) => calls.push(id) },
-    workspace: { move: (...args) => calls.push(args), markdown: { read: () => ({ revision: "r1", body: "No links" }) } },
+    tabs: { open: (id) => calls.push(id) },
+    workspace: {
+      move: (...args) => calls.push(args),
+      markdown: {
+        read: () => ({ revision: "r1", body: "No links" }),
+        async create(input) {
+          if (input.title === "Plan.md") throw Error("Already exists");
+          calls.push(input);
+          return "saved-" + input.title;
+        },
+      },
+    },
   };
-  await handleSidebar({ type: "sidebar_action", actionId: "new", itemId: "group:Team" }, files, ctx);
+  const create = { type: "sidebar_action", actionId: "new", itemId: "group:Team" };
+  assert.equal(group.actions.find(a => a.id === "new").prompt, "Note title");
+  await assert.rejects(handleSidebar({ ...create, value: "UI/UX" }, files, ctx), /note title/);
+  await assert.rejects(handleSidebar({ ...create, value: " " }, files, ctx), /note title/);
+  const root = { type: "sidebar_action", actionId: "new" };
+  await assert.rejects(handleSidebar({ ...root, value: "Plan.md" }, files, ctx), /Already exists/);
+  await handleSidebar({ ...root, value: "Log.markdown" }, files, ctx);
+  await handleSidebar({ ...create, value: " Brief " }, files, ctx);
   await handleSidebar({ type: "sidebar_select", itemId: "doc" }, files, ctx);
   await handleSidebar({ type: "sidebar_drop", itemId: "doc", targetId: "group:Team" }, files, ctx);
   assert.deepEqual(calls, [
-    { workspace: "w", folder: "Team" },
+    { workspace: "w", folder: "", title: "Log.markdown", tags: [], body: "" },
+    "saved-Log.markdown",
+    { workspace: "w", folder: "Team", title: "Brief.md", tags: [], body: "" },
+    "saved-Brief.md",
     "doc",
     ["doc", "r1", { workspace: "w", folder: "Team" }],
   ]);

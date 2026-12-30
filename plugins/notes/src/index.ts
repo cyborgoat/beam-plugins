@@ -186,7 +186,7 @@ const command = defineCommand<State>({
       try { await handleSidebar(e as SidebarEvent, s.data, ctx); }
       catch (error) {
         // Prompt failures go back to the still-mounted field via the event acknowledgement.
-        if (e.type === "sidebar_action" && (e.actionId === "group" || e.actionId === "group.rename" || e.actionId.startsWith("rename:"))) throw error;
+        if (e.type === "sidebar_action" && (e.actionId === "new" || e.actionId === "group" || e.actionId === "group.rename" || e.actionId.startsWith("rename:"))) throw error;
         s.error = message(error);
       }
       return;

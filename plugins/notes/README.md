@@ -42,7 +42,7 @@ Click a Markdown file or image once in **Files** to preview it in a temporary ta
 
 Groups follow your folders, including empty subfolders. Ungrouped files appear at the root. Drag the divider to resize the sidebar or press ⌘B (Windows Ctrl+B) to toggle it. Beam remembers your layout for each workspace and temporarily hides the sidebar when Beam AI needs the space. Use the sidebar button to reopen the tree over the editor.
 
-- Right-click a group to create a note or subgroup there. Use the **Files** header buttons or right-click empty space to create at the root.
+- Right-click a group to create a note or subgroup there. Use the **Files** header buttons or right-click empty space to create at the root. Type the name in the tree and press Enter to confirm or Escape to cancel. For **New Note**, Enter creates an empty Markdown file and opens it in the editor. Notes adds `.md` unless you include `.md` or `.markdown`.
 - Choose **Copy Relative Path** on a saved file or folder to copy its path from the workspace root.
 - Right-click a saved note, image, other attachment or folder and choose **Rename**. The name before the last dot is selected. Edit the full filename to change or remove the extension. Enter confirms and Escape cancels. Renaming changes the filename without converting the contents. Files ending in `.md` or `.markdown` appear as notes. Existing links keep their original text, so update any that use the old name. Rename an unsaved draft by editing its title.
 - Right-click a saved note, image or other attachment in **Files** and choose **Move to Trash**. Check the path before confirming. Unsaved edits to a deleted note stay in its tab, where you can save a copy. Links to deleted attachments stay in the Markdown. This action requires Beam 0.2.6 or later.
@@ -55,11 +55,11 @@ Groups follow your folders, including empty subfolders. Ungrouped files appear a
 
 ## Write and organize
 
-In the editor window, **+**, ⌘N and ⌘T (Windows Ctrl+N and Ctrl+T) start a new note in the active note’s group. If no group is active, the new note starts at the root.
+In the editor window, the tab bar’s **+**, ⌘N and ⌘T (Windows Ctrl+N and Ctrl+T) start an unsaved draft in the active note’s group. If no group is active, the new note starts at the root.
 
-Every open new note appears in **Files** with a **Draft** badge. Look for `Untitled.md` or `Untitled 2.md` until you enter a title. The entry follows the title and group you choose. Hover to check the proposed workspace-relative path. Click a draft to return to its tab.
+Every unsaved draft appears in **Files** with a **Draft** badge. Look for `Untitled.md` or `Untitled 2.md` until you enter a title. The entry follows the title and group you choose. Hover to check the proposed workspace-relative path. Click a draft to return to its tab.
 
-Enter a title before saving. Press Enter in the title to focus the body. If a title or group name is invalid, correct it in place. For example, use `UI-UX` because `/` separates folders. **Save Note** creates the Markdown file. Discarding a draft removes its entry from **Files**.
+Enter a title before saving. Press Enter in the title to focus the body. If a title or group name is invalid, correct it in place. For example, use `UI-UX` because `/` separates folders. For drafts, **Save Note** creates the Markdown file. Discarding a draft removes its entry from **Files**.
 
 - **Group** corresponds to one folder. Root-level notes are **Ungrouped**. Choose the folder under the title to move the note on save. Choose **New Group…** to create a subfolder immediately, even while drafting. Pick its parent to nest it.
 - **Tags** can contain spaces. Type a tag and press Enter or comma, or pick a suggestion. Select the × to remove a tag. Capitalization differences do not create duplicates. Beam stores tags in YAML front matter, for example `tags: ["release","team"]`. The editor and **Copy Markdown** show the body without front matter.

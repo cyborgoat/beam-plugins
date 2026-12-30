@@ -16,10 +16,12 @@ export const folder = (path: string) => path.slice(0, Math.max(0, path.length - 
 export const stem = (path: string) => filename(path).replace(/\.(md|markdown)$/i, "");
 export const groupName = (path: string) => path.replaceAll("\\", "/") || "Ungrouped";
 export const tagValue = (tags: string[]) => tags.length ? tags.join(",") + "," : "";
+export const newNoteFilename = (title: string) => /\.(md|markdown)$/i.test(title) ? title : title + ".md";
+
 // Use exactly the same name for the proposed destination and the first save.
 export function noteFilename(d: Draft, original?: Draft) {
   const title = d.title.trim();
-  if (!d.extension) return /\.(md|markdown)$/i.test(title) ? title : title + ".md";
+  if (!d.extension) return newNoteFilename(title);
   return title !== original?.title && /\.(md|markdown)$/i.test(title)
     ? title.replace(/\.(md|markdown)$/i, d.extension) : title + d.extension;
 }
