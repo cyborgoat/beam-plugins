@@ -9,8 +9,8 @@ export const recentNotes: WidgetDefinition = {
     if (record === null) return { text: "Recent notes are unavailable.", secondary: viewAll };
     const index: WorkspaceWidgetIndex = JSON.parse(record);
     if (!index.connected) return {
-      text: "Connect a notes folder in Notebook.",
-      secondary: { label: "Open Notebook", commandId: "list" },
+      text: "Connect a notes folder in Notes.",
+      secondary: { label: "Open Notes", commandId: "list" },
     };
     const notes = index.items.sort((a, b) =>
       Number(b.flags.includes("pinned")) - Number(a.flags.includes("pinned")) || b.modified - a.modified || a.id.localeCompare(b.id));

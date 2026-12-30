@@ -10,7 +10,7 @@ export function editor(s: State, d: Draft): FormView {
   const edited = hasEdits(d, s.original);
   return {
     kind: "form", editor: true, layout: "document",
-    badge: { icon: "book", label: "Notebook" }, dirty: edited,
+    badge: { icon: "book", label: "Notes" }, dirty: edited,
     title: d.id ? "Edit Note" : "New Note",
     submitLabel: s.conflict ? "Save a Copy" : "Save Note", submitActionId: s.conflict ? "duplicate" : "save",
     notice: s.conflict ? "File changed or moved. Save a copy to keep your edits, or reload to discard them."

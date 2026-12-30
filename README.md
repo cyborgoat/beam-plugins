@@ -10,7 +10,7 @@ See the [future plugin memo](FUTURE_PLUGINS.md) for proposed workflows and SDK w
 
 Every plugin in this repository is optional. In Beam, open **Settings → Plugins**, browse the catalog and choose **Install**. Beam AI is built into the app.
 
-Notebook supports folder actions, attachment moves and drafts in the file tree with Beam 0.2.5 or later. Install Beam 0.2.6 or later to move individual files to Trash from the tree. Passwords requires Beam 0.2.3 or later.
+Update Beam before updating [Notes](plugins/notes) to keep your workspace and settings. Passwords requires Beam 0.2.3 or later.
 
 ## Create a plugin
 
@@ -41,11 +41,11 @@ Set `primaryCommand` in the plugin manifest to the command ID that opens the plu
 
 ## List preferences
 
-Todos, Notebook and Snippets remember the last filter you chose. Set the default order in each plugin’s settings. Todos also remembers **Show Completed** and lets you select multiple groups, tags or priorities. **Sort by** changes the order within date sections. Each Todos widget keeps its own group selection and sort order. Search terms last only for the current session.
+Todos, Notes and Snippets remember the last filter you chose. Set the default order in each plugin’s settings. Todos also remembers **Show Completed** and lets you select multiple groups, tags or priorities. **Sort by** changes the order within date sections. Each Todos widget keeps its own group selection and sort order. Search terms last only for the current session.
 
 ## Beam AI integrations
 
-[Todos](plugins/todos) and [Notebook](plugins/notebook) work independently and offer optional tools for [Beam AI](https://beam.x21labs.com/docs/ai-chat). In **Settings → Beam AI → Tools**, enable **Allow agent tool calls** and select the integrations you want to use.
+[Todos](plugins/todos) and [Notes](plugins/notes) work independently and offer optional tools for [Beam AI](https://beam.x21labs.com/docs/ai-chat). In **Settings → Beam AI → Tools**, enable **Allow agent tool calls** and select the integrations you want to use.
 
 Press **⌘J** on macOS or **Ctrl+J** on Windows inside either plugin. Type `@` and choose a saved item by title, including items outside the current filter. Suggestions stay local. You can also mention integrations and actions. Expand proposed changes and skip individual edits before applying the rest. You can undo the latest supported changes while the chat session stays open.
 
@@ -100,24 +100,24 @@ For a larger working example, open a screenshot or follow the source links below
 
 | Browse items | Collect input | Edit a document |
 | --- | --- | --- |
-| ![Tasks grouped by date in a list](plugins/todos/previews/list.webp) | ![Form with title, notes and due date](plugins/todos/previews/add.webp) | ![New Markdown document with a title, group and tags](plugins/notebook/previews/new.webp) |
-| [ListView](plugins/todos/src/views/list.ts) groups rows and exposes actions. | [FormView](plugins/todos/src/views/form.ts) validates fields and submits changes. | [Document form](plugins/notebook/src/editor.ts) uses Beam’s Markdown editor. |
+| ![Tasks grouped by date in a list](plugins/todos/previews/list.webp) | ![Form with title, notes and due date](plugins/todos/previews/add.webp) | ![New Markdown document with a title, group and tags](plugins/notes/previews/new.webp) |
+| [ListView](plugins/todos/src/views/list.ts) groups rows and exposes actions. | [FormView](plugins/todos/src/views/form.ts) validates fields and submits changes. | [Document form](plugins/notes/src/editor.ts) uses Beam’s Markdown editor. |
 
-### Notebook editor
+### Notes editor
 
-Click a file in the Notebook sidebar to open a temporary tab. Double-click it or start editing to keep the tab open. Beam AI keeps the same conversation as you switch files. Find new notes under their intended group with a **Draft** badge until you save. Right-click a group to rename, reveal or trash it. Drag files between groups in the sidebar. The saved file moves immediately and your unsaved changes stay in the tab.
+Click a file in the Notes sidebar to open a temporary tab. Double-click it or start editing to keep the tab open. Beam AI keeps the same conversation as you switch files. Find new notes under their intended group with a **Draft** badge until you save. Right-click a group to rename, reveal or trash it. Drag files between groups in the sidebar. The saved file moves immediately and your unsaved changes stay in the tab.
 
-<img src="plugins/notebook/previews/files.webp" width="680" alt="Notebook with nested groups and a launch checklist open in the editor.">
+<img src="plugins/notes/previews/files.webp" width="680" alt="Notes with nested groups and a launch checklist open in the editor.">
 
-[Explore the editor source](plugins/notebook/src/index.ts)
+[Explore the editor source](plugins/notes/src/index.ts)
 
 ## Build and install a plugin
 
 Install [Beam](https://github.com/x21labs/beam/releases/latest) to run the plugins you build.
 
-| [![Calendar](plugins/calendar/icon.webp)](plugins/calendar) | [![Color Picker](plugins/color-picker/icon.webp)](plugins/color-picker) | [![Passwords](plugins/passwords/icon.webp)](plugins/passwords) | [![Notebook](plugins/notebook/icon.webp)](plugins/notebook) |
+| [![Calendar](plugins/calendar/icon.webp)](plugins/calendar) | [![Color Picker](plugins/color-picker/icon.webp)](plugins/color-picker) | [![Passwords](plugins/passwords/icon.webp)](plugins/passwords) | [![Notes](plugins/notes/icon.webp)](plugins/notes) |
 | :---: | :---: | :---: | :---: |
-| [Calendar](plugins/calendar) | [Color Picker](plugins/color-picker) | [Passwords](plugins/passwords) | [Notebook](plugins/notebook) |
+| [Calendar](plugins/calendar) | [Color Picker](plugins/color-picker) | [Passwords](plugins/passwords) | [Notes](plugins/notes) |
 | [![Screen Capture](plugins/screen-capture/icon.webp)](plugins/screen-capture) | [![Snippets](plugins/snippets/icon.webp)](plugins/snippets) | [![Todos](plugins/todos/icon.webp)](plugins/todos) | [![Units](plugins/unit-converter/icon.webp)](plugins/unit-converter) |
 | [Screen Capture](plugins/screen-capture) | [Snippets](plugins/snippets) | [Todos](plugins/todos) | [Units](plugins/unit-converter) |
 

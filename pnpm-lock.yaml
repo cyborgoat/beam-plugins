@@ -210,7 +210,7 @@ importers:
 
   plugins/color-picker: {}
 
-  plugins/notebook: {}
+  plugins/notes: {}
 
   plugins/passwords: {}
 

@@ -1,5 +1,5 @@
 {
-  "about": "Search Markdown files in Beam and open them in Notebook. Browse nested folders and drag notes between groups. Edit Markdown, recover drafts and ask Beam AI to search or organize saved notes. Review proposed changes before saving.",
+  "about": "Search Markdown files in Beam and open them in Notes. Browse nested folders and drag notes between groups. Edit Markdown, recover drafts and ask Beam AI to search or organize saved notes. Review proposed changes before saving.",
   "examples": [
     {
       "input": "notes list",
@@ -16,7 +16,7 @@
   ],
   "previews": [
     {
-      "label": "Notebook files",
+      "label": "Notes files",
       "file": "files.webp",
       "alt": "The Files sidebar shows nested groups and root files alongside an open Markdown note"
     },

@@ -76,7 +76,7 @@ const command = defineCommand<State>({
   render(s, ctx) {
     const data = s.data;
     if (!data) return {
-      kind: "list", canGoBack: false, navigationKey: "notes", title: "Notebook", searchValue: s.query, sections: [], primaryAction: choose,
+      kind: "list", canGoBack: false, navigationKey: "notes", title: "Notes", searchValue: s.query, sections: [], primaryAction: choose,
       emptyState: { title: "Connect a notes folder", action: choose,
         description: "Choose a folder to browse Markdown files and use its subfolders as groups." },
     };
@@ -148,7 +148,7 @@ const command = defineCommand<State>({
     const discard: ActionItem = { id: "forget", label: "Discard Draft", style: "destructive", group: 4,
       confirmation: { title: "Discard this draft?", description: "Only the unsaved recovery copy will be removed.", confirmLabel: "Discard" } };
     return {
-      kind: "list", canGoBack: false, navigationKey: "notes", title: "Notebook", searchValue: s.query,
+      kind: "list", canGoBack: false, navigationKey: "notes", title: "Notes", searchValue: s.query,
       aiPlaceholder: "Ask about your notes…",
       searchPlaceholder: "Search notes, groups, or #tags…", filter,
       trackSelection: true,
