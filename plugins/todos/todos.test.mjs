@@ -18,7 +18,7 @@ const legacy = [
 async function worker(t, tasks = legacy) {
   const store = new Map([["todos:v1", JSON.stringify(tasks)]]);
   const send = data => globalThis.onmessage({ data });
-  let last, saveError;
+  let last, saveError, toast;
   globalThis.postMessage = message => {
     if (message.type !== "rpc") {
       last = message;
@@ -31,7 +31,10 @@ async function worker(t, tasks = legacy) {
       if (saveError) return send({ type: "rpc_result", id, ok: false, error: saveError });
       store.set(params.key, params.value);
     }
-    else assert.equal(method, "toast.show");
+    else {
+      assert.equal(method, "toast.show");
+      toast = params.message;
+    }
     send({ type: "rpc_result", id, ok: true, value });
   };
   t.after(() => { delete globalThis.postMessage; delete globalThis.onmessage; });
@@ -50,10 +53,11 @@ async function worker(t, tasks = legacy) {
   const event = event => render({ type: "event", event });
   return {
     store,
+    toast: () => toast,
     failSave: reason => { saveError = reason; },
     saved: () => JSON.parse(store.get("todos:v2")),
     mount: async (commandId = "list", preferences = {}, argument = null, mode = "all") => {
-      const view = await render({ type: "mount", commandId, preferences, argument, capabilities: ["sortControl"] });
+      const view = await render({ type: "mount", commandId, preferences, argument, capabilities: ["sortControl", "sectionDisclosure"] });
       return (view.kind === "list" || view.kind === "calendar") && mode === "all" ? event({ type: "control_change", controlId: "mode", value: "all" }) : view;
     },
     action: (actionId, itemId, confirmed) => event({ type: "action", actionId, itemId, confirmed }),
@@ -108,6 +112,96 @@ test("widget links open Today, the selected task or a draft due today", async t 
 
 const rows = view => view.sections.flatMap(section => section.items);
 const listField = view => view.fields.find(field => field.id === "list");
+
+test("launcher suggestions open the matching view with launcher preferences", async t => {
+  const w = await worker(t);
+  await w.mount();
+  await w.event({ type: "filter_change", value: "toggle:priority:high" });
+  for (const [id, name] of [["today", "Today's Tasks"], ["upcoming", "Upcoming Tasks"], ["all", "All Tasks"]]) {
+    const command = manifest.commands.find(c => c.id === id);
+    assert.equal(command.name, name);
+    assert.equal(command.acceptsArgument, false);
+    assert.deepEqual(manifest.aliasGroup.subcommands[id], [id]);
+    const view = await w.mount(id, {}, null, "default");
+    assert.equal(view.controls[0].value, id);
+    assert.equal(view.kind, id === "upcoming" ? "calendar" : "list");
+    assert.equal(view.filter.value, "toggle:priority:high");
+    if (view.kind === "list") assert.equal(view.searchValue, "");
+  }
+});
+
+test("task deletion shares the platform shortcut and leaves group deletion alone", async t => {
+  const w = await worker(t);
+  const list = await w.mount();
+  const expected = /Win/.test(navigator.platform) ? "mod+KeyD" : /Mac/.test(navigator.platform) ? "mod+Backspace" : "Delete";
+  for (const action of [rows(list)[0].actions.find(a => a.id === "todo.delete"), list.batchActions.find(a => a.id === "batch.delete")]) {
+    assert.equal(action.keybinding, expected);
+    assert.ok(action.confirmation);
+  }
+  const groups = await w.event({ type: "filter_change", value: "lists.manage" });
+  const remove = rows(groups).flatMap(row => row.actions).find(a => a.id === "lists.delete");
+  assert.equal(remove.keybinding, /Mac/.test(navigator.platform) ? "mod+Backspace" : "Delete");
+});
+
+function completedSection(view) {
+  assert.ok(!view.actions.some(a => a.id === "todo.deleteCompleted"));
+  return view.kind === "calendar" ? view.completedSection?.disclosure
+    : view.sections.find(s => s.id === "completed")?.disclosure;
+}
+
+test("completed sections start collapsed and only offer cleanup while expanded", async t => {
+  t.mock.timers.enable({ apis: ["Date"], now: new Date(2026, 11, 21, 12).getTime() });
+  const w = await worker(t, [{ id: "a", title: "Done", completed: true, dueDate: "2026-12-21" }]);
+  for (const mode of ["today", "upcoming", "all"]) {
+    const section = completedSection(await w.mount(mode, {}, null, "default"));
+    assert.equal(section.expanded, false);
+    assert.equal(section.action, undefined);
+    const open = completedSection(await w.action(section.toggleActionId));
+    assert.equal(open.expanded, true);
+    assert.equal(open.action.label, "Clear all completed");
+    assert.equal(completedSection(await w.action(section.toggleActionId)).expanded, false);
+  }
+  assert.equal(completedSection(await w.event({ type: "filter_change", value: "toggle:completed" })), undefined);
+});
+
+test("cleanup confirms the global count from a filtered view and preserves open repeats", async t => {
+  const w = await worker(t, [...legacy,
+    { id: "c", list: "Work", title: "Report", dueDate: "2099-05-19", repeat: "weekly", reminder: "2099-05-19T09:00" },
+  ]);
+  await w.mount();
+  await w.action("todo.toggle", "c");
+  const before = w.saved();
+  const travel = "toggle:list:" + before.lists.find(group => group.name === "Travel").id;
+  await w.event({ type: "filter_change", value: travel });
+  const filtered = await w.event({ type: "search_change", value: "train" });
+  assert.deepEqual(rows(filtered).map(row => row.id), ["b"]);
+  const open = await w.action(completedSection(filtered).toggleActionId);
+  const { id, payload, confirmation, keybinding } = completedSection(open).action;
+  assert.equal(keybinding, undefined);
+  assert.match(confirmation.title, /2 completed tasks/);
+  const event = { type: "action", actionId: id, payload, itemId: "a" };
+  await w.event(event);
+  assert.deepEqual(w.saved(), before);
+  const after = await w.event({ ...event, confirmed: true });
+  assert.equal(completedSection(after), undefined);
+  assert.equal(after.searchValue, "train");
+  assert.equal(after.filter.value, travel);
+  assert.equal(after.controls[0].value, "all");
+  assert.equal(w.toast(), "2 completed tasks deleted");
+  assert.deepEqual(w.saved(), { ...before, todos: before.todos.filter(task => !task.completed) });
+});
+
+test("cleanup skips reopened tasks and tasks completed after the dialog opened", async t => {
+  const w = await worker(t);
+  const section = completedSection(await w.mount());
+  const { id, payload, confirmation } = completedSection(await w.action(section.toggleActionId)).action;
+  assert.match(confirmation.title, /1 completed task\?/);
+  await w.action("todo.toggle", "b");
+  await w.action("todo.toggle", "a");
+  const before = w.saved();
+  await w.event({ type: "action", actionId: id, payload, confirmed: true });
+  assert.deepEqual(w.saved(), before);
+});
 
 test("AI creates appear immediately even when the date view would hide them", async t => {
   const w = await worker(t, []);

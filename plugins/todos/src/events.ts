@@ -220,7 +220,7 @@ async function handleManagerEvent(
 }
 
 function toggleCompleted(state: TodoState, ctx: CommandContext): TodoState {
-  return { ...state, showCompleted: !showsCompleted(state, ctx) };
+  return { ...state, showCompleted: !showsCompleted(state, ctx), completedExpanded: false };
 }
 
 export async function handleTodoEvent(event: PluginEvent, state: TodoState, ctx: CommandContext): Promise<TodoState> {
@@ -235,7 +235,7 @@ export async function handleTodoEvent(event: PluginEvent, state: TodoState, ctx:
     case "control_change":
       if (event.controlId === "sort") return { ...state, sort: sortOrder(event.value) };
       if (event.controlId === "mode" && (event.value === "today" || event.value === "upcoming" || event.value === "all")) {
-        return { ...state, mode: event.value, search: event.value === "upcoming" ? "" : state.search };
+        return { ...state, mode: event.value, completedExpanded: false, search: event.value === "upcoming" ? "" : state.search };
       }
       return state;
     case "date_change":
@@ -270,6 +270,17 @@ export async function handleTodoEvent(event: PluginEvent, state: TodoState, ctx:
   }
 
   switch (event.actionId) {
+    case "todo.toggleCompletedSection":
+      return { ...state, completedExpanded: !state.completedExpanded };
+    case "todo.deleteCompleted": {
+      if (!event.confirmed || state.draft || !Array.isArray(event.payload)) return state;
+      // A refresh can change completion while the confirmation is open.
+      const ids = new Set(event.payload);
+      const todos = state.todos.filter(todo => !todo.completed || !ids.has(todo.id));
+      const count = state.todos.length - todos.length;
+      if (!count) return state;
+      return saveChange(ctx, { ...state, todos, completedExpanded: false }, `${count} completed task${count === 1 ? "" : "s"} deleted`);
+    }
     case "todo.new": {
       const listId = draftGroup(state.filters, state.defaultListId);
       const tag = state.filters.length === 1 && state.filters[0].startsWith("tag:") ? state.filters[0].slice(4) : "";

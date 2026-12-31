@@ -110,6 +110,7 @@ export interface TodoState extends TodoData {
   sort?: string;
   fromWidget: boolean;
   showCompleted: boolean | null;
+  completedExpanded?: boolean;
   draft: TodoDraft | null;
   initialDraft?: TodoDraft | null;
 }

@@ -6,7 +6,7 @@
   "name": "Todos",
   "primaryCommand": "list",
   "alternateNames": ["Todo", "Task", "Tasks"],
-  "version": "0.0.21",
+  "version": "0.0.22",
   "description": "Plan tasks with a calendar, reminders and subtasks. Desktop widgets and editor controls require Beam 0.1.22 or later.",
   "icon": "check-square",
   "entry": "dist/index.js",
@@ -89,7 +89,10 @@
     "alias": "td",
     "subcommands": {
       "add": ["new"],
-      "list": ["list", "show"]
+      "list": ["list", "show"],
+      "today": ["today"],
+      "upcoming": ["upcoming"],
+      "all": ["all"]
     }
   },
   "searchExample": {
@@ -112,6 +115,27 @@
       "subtitle": "Create a task with reminders, repeat schedules and subtasks",
       "label": "Open Command",
       "keywords": ["todo", "add", "new", "task", "create"]
+    },
+    {
+      "id": "today",
+      "name": "Today's Tasks",
+      "subtitle": "Open Today in Todos",
+      "keywords": ["today’s tasks", "todays tasks", "today tasks"],
+      "acceptsArgument": false
+    },
+    {
+      "id": "upcoming",
+      "name": "Upcoming Tasks",
+      "subtitle": "Open the Upcoming calendar in Todos",
+      "keywords": ["upcoming todos"],
+      "acceptsArgument": false
+    },
+    {
+      "id": "all",
+      "name": "All Tasks",
+      "subtitle": "View all dates in Todos",
+      "keywords": ["all todos"],
+      "acceptsArgument": false
     }
   ]
 }

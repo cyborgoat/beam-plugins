@@ -12,11 +12,6 @@ function menuLabel(name: string) {
   return name.length <= 256 ? name : name.slice(0, 255).replace(/[\uD800-\uDBFF]$/, "") + "…";
 }
 
-function todayGroup(task: TodoItem, today: string) {
-  const date = scheduledDate(task);
-  return !date ? 2 : date === today ? 1 : 0;
-}
-
 function taskWidget(mode: "today" | "upcoming"): WidgetDefinition {
   const upcoming = mode === "upcoming";
   const argument = "beam:" + mode;
@@ -33,10 +28,8 @@ function taskWidget(mode: "today" | "upcoming"): WidgetDefinition {
       const order = sortOrder(selections?.sort?.[0], preferences.sort_order);
       const tasks = todos.filter(t => visible(t, today) && matchesSelection(t, filters));
       tasks.sort((a, b) => {
-        const group = upcoming
-          ? scheduledDate(a).localeCompare(scheduledDate(b))
-          : todayGroup(a, today) - todayGroup(b, today);
-        return group || compareGroup(a, b, order);
+        const byDate = upcoming ? scheduledDate(a).localeCompare(scheduledDate(b)) : 0;
+        return byDate || compareGroup(a, b, order);
       });
       const { offset, limit } = page ?? { offset: 0, limit: size === "small" ? 3 : 5 };
       return {

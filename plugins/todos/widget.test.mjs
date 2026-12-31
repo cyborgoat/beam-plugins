@@ -13,7 +13,7 @@ function context(...tasks) {
   };
 }
 
-test("Today groups overdue tasks first, respects size and refreshes at local midnight", () => {
+test("Today sorts the whole list before paging, keeps overdue labels and refreshes at local midnight", () => {
   const ctx = context(
     ...["A","B","C","D","E"].map(id => ({ id, dueDate: todayIso() })),
     { id: "Z", dueDate: addDaysIso(-1) }, { id: "0", reminder: todayIso() + "T08:30" },
@@ -22,21 +22,36 @@ test("Today groups overdue tasks first, respects size and refreshes at local mid
   );
   const card = todayWidget.render(ctx);
   assert.equal(card.summary, "8 left");
-  const last = todayWidget.render({ ...ctx, page: { offset: 5, limit: 5 } }).rows.at(-1);
-  assert.equal(last.id, "none");
-  assert.equal(last.detail, "No date");
-  assert.equal(last.urgent, false);
+  const rest = todayWidget.render({ ...ctx, page: { offset: 5, limit: 5 } }).rows;
+  assert.deepEqual(rest.map(row => row.id), ["E", "none", "Z"]);
+  assert.equal(rest[1].detail, "No date");
+  assert.equal(rest[1].urgent, false);
+  assert.equal(rest[2].detail, "Overdue");
+  assert.equal(rest[2].urgent, true);
   const record = todayWidget.complete(ctx, "none");
   assert.equal(todayWidget.render({ ...ctx, record }).summary, "7 left");
   assert.equal(card.refreshAt, new Date().setHours(24, 0, 0, 0));
-  assert.deepEqual(card.rows.map(row => row.id), ["Z","0","A","B","C"]);
-  assert.equal(card.rows[0].urgent, true);
-  assert.equal(card.rows[1].detail, "08:30");
-  assert.equal(card.rows[1].open.argument, "beam:task:0");
+  assert.deepEqual(card.rows.map(row => row.id), ["0", "A", "B", "C", "D"]);
+  assert.equal(card.rows[0].detail, "08:30");
+  assert.equal(card.rows[0].open.argument, "beam:task:0");
   assert.equal(todayWidget.render({ ...ctx, size: "small" }).rows.length, 3);
   assert.equal(todayWidget.render({ ...ctx, record: null }).text, "All clear for today");
   assert.throws(() => todayWidget.complete(ctx, "later"));
   assert.throws(() => todayWidget.render({ ...ctx, record: "{}" }));
+});
+
+test("Today applies the selected sort across overdue, current and undated tasks", () => {
+  const ctx = context(
+    { id: "c", dueDate: addDaysIso(-1), priority: "low", createdAt: 2 },
+    { id: "a", dueDate: todayIso(), priority: "medium", createdAt: 1 },
+    { id: "b", priority: "high", createdAt: 3 },
+  );
+  for (const [order, expected] of Object.entries({
+    "Due date": "cab", Priority: "bac", "Title A–Z": "abc", "Newest first": "bca", "Oldest first": "acb",
+  })) {
+    const card = todayWidget.render({ ...ctx, selections: { sort: [order] } });
+    assert.equal(card.rows.map(row => row.id).join(""), expected, order);
+  }
 });
 
 test("Upcoming starts today, pages in date order and shares completion with Today", () => {

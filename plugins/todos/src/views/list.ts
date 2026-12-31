@@ -29,7 +29,7 @@ import {
 } from "../model.ts";
 
 import { batchActions } from "../batch.ts";
-import { addTaskAction, manageListsOption, newListOption, taskActions } from "../actions.ts";
+import { addTaskAction, deleteCompletedAction, manageListsOption, newListOption, taskActions } from "../actions.ts";
 
 const BUCKET_ORDER: DateBucket[] = [
   "overdue",
@@ -98,6 +98,7 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView |
   const tags = taskTags(state.todos);
 
   const openTodos = state.todos.filter((t) => !t.completed);
+  const completedIds = state.todos.filter(t => t.completed).map(t => t.id);
   const filter = state.filters.length === 1 ? state.filters[0] : "all";
   const order = sortOrder(state.sort, ctx.preferences.sort_order);
   const filtered = state.todos.filter((t) => matchesFilter(t, state, showCompleted, names));
@@ -111,6 +112,11 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView |
     grouped.set(bucket, list);
   }
 
+  const disclosure = ctx.capabilities.includes("sectionDisclosure") && grouped.has("completed") ? {
+    expanded: !!state.completedExpanded,
+    toggleActionId: "todo.toggleCompletedSection",
+    action: state.completedExpanded ? deleteCompletedAction(completedIds) : undefined,
+  } : undefined;
   const sections: ListSection[] = [];
   for (const bucket of BUCKET_ORDER) {
     const items = grouped.get(bucket);
@@ -121,6 +127,7 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView |
       id: bucket,
       title: heading.title,
       subtitle: heading.subtitle,
+      ...(bucket === "completed" && disclosure && { disclosure }),
       items: items.map((todo): ListItem => {
         const date = scheduledDate(todo);
         const accessories: ListAccessory[] = [];
@@ -229,7 +236,7 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView |
         {
           value: "toggle:completed",
           label: "Show Completed",
-          count: state.todos.filter((t) => t.completed).length,
+          count: completedIds.length,
           checked: showCompleted,
         },
       ],
@@ -277,6 +284,7 @@ export function renderListView(state: TodoState, ctx: RenderContext): ListView |
     batchActions,
     kind: "calendar" as const, title: "Upcoming", date: state.calendarDate, agenda: true, showCounts: true,
     controls, filter: list.filter, actions: list.actions, primaryAction: addTaskAction,
+    completedSection: disclosure && { title: bucketHeading("completed").title, disclosure },
     events: sections.flatMap(section => section.items.map(row => {
       const task = tasks.get(row.id)!;
       const date = scheduledDate(task);

@@ -6,9 +6,9 @@ In **Upcoming**, the calendar stays in place while you scroll tasks from the sel
 
 A blue dot marks each day with tasks. The shade changes at 3 and 6 tasks. Hover over a date or move to it with the arrow keys to see the exact count.
 
-A due date takes precedence over a reminder. A task with only a reminder appears on its reminder day. Launcher searches open All Tasks. Use the upper-right filter in any view to select one or more groups, tags or priorities. Tasks matching any checked option appear. Switching categories clears the previous choices. For example, selecting High priority replaces Work and Personal. Choose **Clear Filter** to start again. **Show Completed** works independently.
+A due date takes precedence over a reminder. A task with only a reminder appears on its reminder day. Task searches with `td list` or `td show` open All Tasks. Use the upper-right filter in any view to select one or more groups, tags or priorities. Tasks matching any checked option appear. Switching categories clears the previous choices. For example, selecting High priority replaces Work and Personal. Choose **Clear Filter** to start again. **Show Completed** works independently.
 
-In **Settings**, set the default priority and due date for new tasks. **Default sort order** applies until you choose **Sort by** in the launcher or a widget. Choose Due date, Priority (highest first), Title A–Z, Newest first or Oldest first. Each date section sorts separately. Upcoming always shows dates in chronological order.
+In **Settings**, set the default priority and due date for new tasks. **Default sort order** applies until you choose **Sort by** in the launcher or a widget. Choose Due date, Priority (highest first), Title A–Z, Newest first or Oldest first. In the launcher, each date section sorts separately. Upcoming always shows dates in chronological order.
 
 The panel fits its content up to 820 px or the available screen height, then scrolls. Drag the grip in the center of the footer to choose a height. Double-click it to restore automatic sizing.
 
@@ -17,11 +17,16 @@ The panel fits its content up to 820 px or the available screen height, then scr
 | Launcher input | Action |
 | --- | --- |
 | `todo`, `todos`, `task` or `tasks` | Open **Todos**. Search for **Open Todos** to find the same command by title. |
+| `Today's Tasks` or `td today` | Open **Today** |
+| `Upcoming Tasks` or `td upcoming` | Open the **Upcoming** calendar |
+| `All Tasks` or `td all` | Open **All Tasks** |
 | `td` | Show available Todo commands |
 | `td new` | Open **Add Todo** |
 | `td new Buy milk` | Start a task titled “Buy milk” |
 | `td list` or `td show` | Open **Todos** |
 | `td list groceries` or `td show groceries` | Search your tasks for “groceries” |
+
+Start typing a view name, such as `tod`, `upc` or `all t`, and choose the matching suggestion.
 
 Use **Settings → Plugins → Todos → Commands** to change the main alias or edit the comma-separated subcommands. To create a task, include `new` before the title. Unrecognized text after `td` never becomes a task title.
 
@@ -29,7 +34,7 @@ Use **Settings → Plugins → Todos → Commands** to change the main alias or 
 
 In **Settings → Widgets**, find the **Todos** card and enable either or both widgets. Each shows open tasks. In the footer, choose **All Groups** to check one or more groups, or reset to all. Use the sort arrows to change the order. Each widget and the launcher remember their choices separately.
 
-- **Today** shows overdue tasks first, followed by today's tasks and tasks without a date.
+- **Today** sorts overdue, due-today and undated tasks together using your selected order. Overdue tasks keep their label.
 - **Upcoming** starts today and shows scheduled tasks in date order.
 
 Choose **+** to add a task due today. A single selected group is prefilled. Otherwise the default group is used. The **↗** arrow opens that widget’s tab, groups and sort order in the launcher for this session, leaving your regular launcher settings intact. Scroll for more tasks. Click a title to edit or the circle to complete. Tasks with unfinished subtasks ask for confirmation. Recurring tasks advance as they do in the launcher. Changes appear in both widgets.
@@ -92,10 +97,16 @@ In **Todos**, click a row to select it or double-click it to open **Edit Todo**.
 | ⌘C / Ctrl+C | Copy task title when no text is selected |
 | ⌘S / Ctrl+S | Save a new or edited task |
 | ⌘Enter / Ctrl+Enter | Complete or reopen the selected or edited task, or save a new task |
-| ⌘⌫ / Delete | Open delete confirmation from the list |
+| ⌘⌫ / Ctrl+D | Confirm deletion of the selected task or tasks |
 | Esc | Dismiss a popup or return to the previous screen |
 
-With text in the search field, deletion edits the query. Use Actions to delete a task while keeping the query. The delete dialog names the task. Press Enter to confirm deletion or Esc to cancel. Returning to the list restores the query, filter, and selected task. If the selected task leaves the visible results, the highlight moves to the nearest row.
+On Windows, Delete edits the search text and Ctrl+D opens the task deletion dialog. On Mac, ⌘⌫ edits a nonempty query. Use **Actions** to delete a task while keeping the query. The delete dialog names the task. Press Enter to confirm deletion or Esc to cancel. Returning to the list restores the query, filter, and selected task. If the selected task leaves the visible results, the highlight moves to the nearest row.
+
+### Clear completed tasks
+
+In Today, Upcoming or All Tasks, expand **Completed** to see the finished tasks in that view. The section starts collapsed. If it’s missing, enable **Show Completed** and check **All Tasks** with the search and filters cleared.
+
+Choose **Clear all completed** beside the expanded heading and review the total before confirming. This permanently deletes completed tasks and their subtasks across all groups and dates, including tasks outside the current view. Open tasks and future occurrences of repeating tasks stay in place.
 
 ### Work with multiple tasks
 

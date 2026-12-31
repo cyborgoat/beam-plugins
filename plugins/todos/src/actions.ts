@@ -1,6 +1,8 @@
 import { shortcuts, type ActionItem } from "@x21labs/beam-plugin-sdk";
 import type { TodoItem } from "./model.ts";
 
+export const deleteTaskShortcut = /Win/.test(navigator.platform) ? "mod+KeyD" : shortcuts.delete;
+
 export const addTaskAction: ActionItem = {
   id: "todo.new",
   label: "Add Todo",
@@ -51,6 +53,23 @@ export function taskActions(todo: TodoItem, toggleFirst: boolean) {
   return { actions, openAction: edit, primaryAction: actions[0], toggle };
 }
 
+export function deleteCompletedAction(ids: string[]): ActionItem {
+  const count = ids.length;
+  return {
+    id: "todo.deleteCompleted",
+    label: "Clear all completed",
+    icon: "trash",
+    style: "destructive",
+    group: 3,
+    confirmation: {
+      title: `Delete ${count} completed task${count === 1 ? "" : "s"}?`,
+      description: "This permanently deletes completed tasks and their subtasks across all groups and dates, including hidden and filtered tasks.",
+      confirmLabel: `Delete (${count})`,
+    },
+    payload: ids,
+  };
+}
+
 export function deleteTaskAction(todo: TodoItem, editing = false): ActionItem {
   return {
     id: "todo.delete",
@@ -58,7 +77,7 @@ export function deleteTaskAction(todo: TodoItem, editing = false): ActionItem {
     icon: "trash",
     style: "destructive",
     group: 2,
-    keybinding: editing ? undefined : shortcuts.delete,
+    keybinding: editing ? undefined : deleteTaskShortcut,
     confirmation: {
       title: `Delete “${todo.title}”?`,
       description: todo.repeat !== "never" ? "This deletes the task and stops future occurrences. Completed tasks stay in history." : "This permanently deletes the task.",

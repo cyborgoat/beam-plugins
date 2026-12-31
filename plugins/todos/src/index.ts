@@ -16,6 +16,8 @@ const command = defineCommand<TodoState>({
     const saved: Awaited<ReturnType<typeof readListPreference>> & { filters?: string[]; sort?: string } =
       await readListPreference(ctx.storage);
     const adding = ctx.commandId === "add";
+    const mode = ctx.commandId === "today" || ctx.commandId === "upcoming" || ctx.commandId === "all"
+      ? ctx.commandId : null;
     const widgetMode = ctx.argument === "beam:today" ? "today" : ctx.argument === "beam:upcoming" ? "upcoming" : null;
     const selections: Record<string, string[]> = widgetMode && ctx.preferences["widget.selections"]
       ? JSON.parse(ctx.preferences["widget.selections"]) : {};
@@ -29,9 +31,9 @@ const command = defineCommand<TodoState>({
     if (adding && widgetMode && draft) draft.dueDate = todayIso();
     return {
       ...data,
-      mode: widgetMode ?? (!ctx.argument && !adding ? "today" : "all"), calendarDate: todayIso(),
+      mode: mode ?? widgetMode ?? (!ctx.argument && !adding ? "today" : "all"), calendarDate: todayIso(),
       startedInForm: adding,
-      search: adding || openId || widgetMode ? "" : ctx.argument ?? "",
+      search: adding || openId || widgetMode || mode ? "" : ctx.argument ?? "",
       filters, fromWidget: !!widgetMode,
       sort: widgetMode ? selections.sort?.[0] : saved.sort,
       showCompleted: widgetMode ? false : saved.defaultCompleted === ctx.preferences.show_completed && typeof saved.showCompleted === "boolean" ? saved.showCompleted : null,
@@ -68,5 +70,5 @@ definePlugin({
   transfer,
   tools, mentionItems,
   preferredHeight: 820,
-  commands: { list: command, add: command },
+  commands: { list: command, add: command, today: command, upcoming: command, all: command },
 });
