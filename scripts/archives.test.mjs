@@ -34,7 +34,7 @@ for (const [id, commandId] of [["quicklinks", "manage"], ["calculator", "evaluat
     const archive = unzipSync(readFileSync(`plugins/${id}/${id}.beam-plugin`));
     let pops = 0, view, nextId = 0, acknowledged;
     const scope = {
-      crypto, URL, setTimeout, clearTimeout, addEventListener() {},
+      crypto, navigator, URL, setTimeout, clearTimeout, addEventListener() {},
       postMessage(message) {
         if (message.type === "render") {
           view = message.view;
@@ -80,7 +80,7 @@ test("Quicklinks opens only the activated command with an encoded argument", asy
   const { registeredCommands: { commandId, initial: [item] } } = JSON.parse(new TextDecoder().decode(archive["manifest.json"]));
   const calls = [];
   const scope = {
-    crypto, URL, setTimeout, clearTimeout, addEventListener() {},
+    crypto, navigator, URL, setTimeout, clearTimeout, addEventListener() {},
     postMessage(message) {
       if (message.type !== "rpc") return;
       calls.push([message.method, message.params?.url]);
