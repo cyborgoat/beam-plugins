@@ -111,6 +111,49 @@ test("setup, manual lock, failed unlock and changing Mastercode", async () => {
   assert.equal((await f.submit("reset", { token: f.data.copies[0], master, confirm: master })).primaryAction.id, "finish-token");
 });
 
+test("ordinary notes are readable and selectable without exposing protected values or changing search", async t => {
+  const f = fixture();
+  const notes = "Fictional first line\nsecond line";
+  await seedVault(f, [
+    { kind: "api", id: "api", title: "API", favorite: false, createdAt: 1, updatedAt: 1,
+      values: { provider: "Sample", key: "hidden-key", notes } },
+    { kind: "note", id: "note", title: "Note", favorite: false, createdAt: 1, updatedAt: 1,
+      values: { body: "private-body", notes } },
+  ]);
+  await f.start();
+  const list = await f.submit("unlock", { master });
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  function check(detail) {
+    const field = detail.metadata.find(field => field.label === "Notes");
+    assert.equal(field.value, notes);
+    assert.ok(field.selectable);
+    assert.deepEqual(field.actions.map(a => a.id), ["copy.notes"]);
+    assert.doesNotMatch(JSON.stringify(detail), /hidden-key|private-body/);
+  }
+  check(list.preview.detail);
+  assert.equal(list.preview.detail.metadata[0].value, "Sample");
+  const detail = await f.action("open", "api");
+  check(detail);
+  assert.equal(detail.primaryAction.id, "copy.key");
+  await f.action("copy.notes");
+  assert.equal(f.data.copies.at(-1), notes);
+  const editor = await f.action("edit");
+  assert.equal(editor.fields.find(field => field.id === "notes").collapsed, false);
+  assert.ok(editor.fields.find(field => field.id === "key").masked);
+  await f.send({ type: "pop" });
+  await f.send({ type: "pop" });
+  assert.equal((await f.send({ type: "search_change", value: "second line" })).sections.length, 0);
+  await f.send({ type: "search_change", value: "" });
+  const note = await f.action("open", "note");
+  check(note);
+  assert.ok(!note.metadata[0].selectable);
+  assert.ok((await f.action("reveal.body")).metadata[0].selectable);
+  t.mock.timers.tick(15000);
+  check(f.view());
+  assert.ok(!f.view().metadata[0].selectable);
+  assert.ok(!JSON.stringify(await f.action("lock")).includes("Fictional first line"));
+});
+
 test("all item types, protected fields, favorites, search, editing and confirmed deletion", async t => {
   const f = fixture();
   await f.start();
@@ -588,7 +631,7 @@ test("private sessions keep item edits concealed and recheck the same vault on r
     payload: { dirty: true, maskedValues: { password: "fictional password", master: "ignored" } } });
   const draft = await f.action("session.resume");
   assert.equal(draft.dirty, true);
-  assert.ok(draft.fields.find(field => field.id === "notes").collapsed);
+  assert.equal(draft.fields.find(field => field.id === "notes").collapsed, false);
   const password = draft.fields.find(field => field.id === "password");
   assert.ok(password.masked && password.value === "fictional password");
   assert.doesNotMatch(JSON.stringify(f.state()), /ignored/);

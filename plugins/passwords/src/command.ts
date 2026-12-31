@@ -352,7 +352,7 @@ function suspend(state: Open, payload: unknown) {
   const { screen } = state;
   if (screen.kind !== "edit") return;
   screen.concealed = fields(screen.draft.kind)
-    .filter(field => field.multiline && valueOf(screen.draft, field.id))
+    .filter(field => field.secret && field.multiline && valueOf(screen.draft, field.id))
     .map(field => field.id);
   const input = payload as { dirty?: boolean; maskedValues?: Record<string, string> } | undefined;
   if (input?.dirty) screen.dirty = true;

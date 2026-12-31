@@ -34,9 +34,11 @@ Beam’s **Reset to Defaults** only resets plugin settings and aliases. Removing
 
 ## Use the vault
 
-Choose **New Item** and select Login, API Key, Secure Note, Bank Card, Bank Account, Server, Wi-Fi or Database. Enter a title and fill in the fields you need. New items open with a larger notes area. Secure Notes give more space to private content. Expand saved notes and private keys to edit them. Drag the bottom grip to resize the launcher or double-click it to restore automatic sizing. Pressing Esc with unsaved edits asks for confirmation in the grouped editor.
+Choose **New Item** and select Login, API Key, Secure Note, Bank Card, Bank Account, Server, Wi-Fi or Database. Enter a title and fill in the fields you need. After unlock, **Notes** are visible in previews, full details and the editor. Keep secrets in protected fields. A Secure Note’s **Private content** and saved private keys stay concealed until you reveal or expand them. Drag the bottom grip to resize the launcher or double-click it to restore automatic sizing. Pressing Esc with unsaved edits asks for confirmation in the grouped editor.
 
-Search inside the unlocked vault by title, category or descriptive fields such as username and website. Keep secrets in the protected fields. The category filter includes Favorites.
+Drag across part of a note and press **Cmd/Ctrl + C** to copy just the selection. You can do this in the preview or full details, including in **Private content** after revealing it. Use the field’s copy button for the whole value. Older Beam versions only support partial selection in the editor.
+
+Search inside the unlocked vault by title, category or descriptive fields such as username and website. Notes and protected fields are excluded from search. The category filter includes Favorites.
 
 Use the star or pencil in the preview to favorite or edit the selected item. Each field has a copy button. The eye reveals a protected value for up to 15 seconds. Changing selection or opening full details hides it again. Open **Actions** to change the Mastercode or delete an item after confirmation.
 
@@ -50,7 +52,7 @@ Use the star or pencil in the preview to favorite or edit the selected item. Eac
 | Cmd/Ctrl + N | Create an item |
 | Cmd/Ctrl + S | Save the item |
 | Cmd/Ctrl + E | Edit the selected item |
-| Cmd/Ctrl + C | Copy the primary secret from a list or detail view |
+| Cmd/Ctrl + C | Copy selected text, or the primary secret if nothing is selected |
 | Cmd/Ctrl + L | Lock the vault |
 | Esc | Go back or leave the command |
 

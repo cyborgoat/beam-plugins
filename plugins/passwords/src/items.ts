@@ -5,7 +5,7 @@ const user = text("username", "Username");
 const password = secret("password", "Password");
 const host = text("host", "Host");
 const port = text("port", "Port");
-const notes = secret("notes", "Notes", true);
+const notes = { ...text("notes", "Notes"), multiline: true };
 
 function category<F extends Field>(label: string, icon: string, fields: F[]) {
   return { label, icon, fields: [...fields, notes] };
@@ -49,7 +49,7 @@ export function valueOf(item: Item, id: string) {
 }
 
 export function primaryField(item: Item) {
-  return fields(item.kind).find(f => f.secret && f.id !== "notes" && valueOf(item, f.id));
+  return fields(item.kind).find(f => f.secret && valueOf(item, f.id));
 }
 
 export function validateItems(value: unknown): asserts value is Item[] {

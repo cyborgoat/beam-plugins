@@ -177,7 +177,7 @@ export function editor(item: Item, existing: boolean, error?: FormError, conceal
       ...fields(item.kind).map(({ id, label, secret, multiline }) => {
         const value = valueOf(item, id);
         if (multiline) return { kind: "textarea" as const, id, label, value, rows: id === "body" ? 16 : 10,
-          collapsed: existing || concealed.includes(id) || id === "privateKey" || (id === "notes" && item.kind === "note") };
+          collapsed: !!secret && (existing || concealed.includes(id) || id === "privateKey") };
         return secret ? { ...masked(id, label, value), generator: id === "password" ? generator : undefined } : { kind: "text" as const, id, label, value };
       }),
       { kind: "checkbox", id: "favorite", label: "Favorite", value: item.favorite ? "true" : "false" },
@@ -226,6 +226,7 @@ export function detail(item: Item, preview: boolean, feedback: Feedback): Detail
   const shown = fields(item.kind).filter(f => valueOf(item, f.id));
   const metadata = shown.map(f => ({
     label: f.label, monospace: f.secret,
+    selectable: f.id === "notes" || (f.id === "body" && feedback.reveal === f.id),
     value: f.secret && feedback.reveal !== f.id ? "••••••••••" : valueOf(item, f.id),
     actions: fieldActions(f.id, f.label, !!f.secret, f.id === primary?.id, feedback),
   }));
@@ -254,7 +255,7 @@ export function list(name: string, items: Item[], query: string, filter: string,
   const matches = items.filter(item => {
     if (filter === "favorites" ? !item.favorite : filter !== "all" && filter !== item.kind) return false;
     return [item.title, categories[item.kind].label,
-      ...fields(item.kind).filter(f => !f.secret).map(f => valueOf(item, f.id))]
+      ...fields(item.kind).filter(f => !f.secret && !f.multiline).map(f => valueOf(item, f.id))]
       .some(v => v.toLowerCase().includes(term));
   }).sort((a, b) => a.title.localeCompare(b.title));
   const current = matches.find(item => item.id === selected) ?? matches.find(item => item.favorite) ?? matches[0];
