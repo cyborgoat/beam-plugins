@@ -1,4 +1,5 @@
 import type { WorkspaceListing } from "@x21labs/beam-plugin-sdk";
+import type { VaultState } from "./vaults.ts";
 import type { Draft } from "./draft.ts";
 
 export interface Recovery {
@@ -8,7 +9,7 @@ export interface Recovery {
   conflict?: boolean;
   modified: number;
 }
-export interface State {
+export interface State extends VaultState {
   imagePreview?: boolean;
   draftKey?: string;
   editedAt?: number;

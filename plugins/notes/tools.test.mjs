@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { tools, mentionItems } from "./src/tools.ts";
+import { tools, mentionItems, mentionBrowser } from "./src/tools.ts";
 
 const ctx = {
   workspace: async (req) => {
@@ -48,4 +48,39 @@ test("single-note moves show the updated image link before AI review", async () 
   });
   assert.equal(change.effect.body, "![map](assets/map.png)");
   assert.equal(change.review.sections.find(s => s.kind === "text").value, change.effect.body);
+});
+
+test("folder browsing, verification and recursive search stay in the chosen workspace and subtree", async () => {
+  const book = {
+    workspace: "book", folders: ["", "Work", "Work/Design", "Workshop", "Workshop/Design", "Empty"],
+    items: [
+      { id: "a", path: "Work/N.md", modified: 1 },
+      { id: "b", path: "Workshop/Design/Other.md", modified: 1, tags: ["hidden"] },
+      ...Array.from({length: 26}, (_, i) => ({id: String(i), path: "Work/Design/" + i + ".md", modified: 1})),
+    ],
+  };
+  const context = { workspace(req) { assert.equal(req.kind, "search"); return book; } };
+  const browse = props => mentionBrowser.page({ query: "", limit: 7, view: "folders", ...props }, context);
+  const [empty, work, sibling] = (await browse({})).items.sort((a,b) => a.title.localeCompare(b.title));
+  assert.equal(empty.detail, "0 notes");
+  assert.equal(work.detail, "27 notes");
+  assert.equal(sibling.detail, "1 note");
+  assert.equal(work.kind, "folder");
+  const children = await browse({ view: "children", parentId: work.id });
+  assert.deepEqual(children.items.map(i => i.title), ["Work/Design", "N"]);
+  assert.deepEqual((await browse({ query: "design" })).items.map(i => i.title), ["Work/Design", "Workshop/Design"]);
+  const verify = () => mentionItems({ query: "", ids: [work.id, "a"] }, context);
+  assert.deepEqual((await verify()).map(i => i.id), [work.id, "a"]);
+  const search = cursor => tools.search_notes.execute({ id: work.id, cursor }, context);
+  const { data } = await search("0");
+  assert.equal(data.total, 27);
+  assert.equal(data.notes.length, 25);
+  assert.equal((await search(data.nextCursor)).data.notes.length, 2);
+  assert.doesNotMatch(JSON.stringify(data), /Workshop|hidden/);
+  book.workspace = "new";
+  assert.equal((await verify()).some(i => i.kind === "folder"), false);
+  await assert.rejects(search("0"), /unavailable/);
+  book.workspace = "book";
+  book.folders.splice(1, 1);
+  await assert.rejects(browse({ view: "children", parentId: work.id }), /unavailable/);
 });

@@ -1,9 +1,9 @@
 import { defineCommand, definePlugin, iconPicker, shortcuts, type SearchItem } from "@x21labs/beam-plugin-sdk";
 import { destination, linkFields } from "./links.ts";
-import { templates } from "./templates.ts";
+import { presetOptions, presets } from "./presets.ts";
 
 type Draft = SearchItem & { url: string; prompt: string };
-type State = { items: Draft[]; unreadable: boolean; query: string; draft?: Draft; original?: string;
+type State = { items: Draft[]; preset?: string; unreadable: boolean; query: string; draft?: Draft; original?: string; editing?: boolean;
   error?: string; urlEdited?: boolean };
 
 function decode(data: string) {
@@ -23,8 +23,10 @@ function links(items: SearchItem[]) {
   return { items: valid, unreadable: valid.length !== items.length };
 }
 
-function edit(state: State, draft: Draft) {
+function edit(state: State, draft: Draft, preset?: string) {
+  state.preset = preset;
   state.draft = draft;
+  state.editing = state.items.some(item => item.id === draft.id);
   state.original = JSON.stringify(draft);
   state.urlEdited = false;
 }
@@ -45,7 +47,7 @@ const toggle = (enabled: boolean) => ({ id: "toggle", label: enabled ? "Disable"
 
 const editor = defineCommand<State>({
   async init(ctx) { return { ...links(await ctx.searchItems.list()), query: "" }; },
-  render({ items, unreadable, query, draft, original, error, urlEdited }) {
+  render({ items, preset, unreadable, query, draft, original, editing, error, urlEdited }) {
     if (draft) {
       const dirty = original !== JSON.stringify(draft);
       let value = "";
@@ -53,14 +55,16 @@ const editor = defineCommand<State>({
       try { value = destination(draft.url.trim(), "beam")!; }
       catch (e) { if (urlEdited) errors = { url: (e as Error).message }; }
       return {
-        kind: "form", canGoBack: true, navigationKey: "editor", title: items.some(i => i.id === draft.id) ? "Edit Quicklink" : "New Quicklink",
+        kind: "form", canGoBack: true, navigationKey: "editor", title: editing ? "Edit Quicklink" : "New Quicklink",
         preferredHeight: 680, dirty,
         confirmLeave: { cancelActionId: "cancel" },
         submitActionId: save.id, submitLabel: save.label,
         notice: error === errors?.url ? undefined : error, errors,
         fields: [
+          ...(preset ? [{ kind: "select" as const, id: "preset", label: "Start from preset", value: preset, options: presetOptions }] : []),
           { kind: "text", id: "name", label: "Name", value: draft.name, required: true, maxLength: 100 },
-          { kind: "text", id: "url", label: "Destination URL", value: draft.url, placeholder: "https://example.com?q={query}" },
+          { kind: "text", id: "url", label: "Destination URL", value: draft.url, placeholder: "https://example.com?q={query}",
+            insertText: draft.url.includes("{query}") ? undefined : { label: "Insert Parameter", value: "{query}" } },
           { kind: "text", id: "alias", label: "Alias", value: draft.alias, maxLength: 32 },
           { ...iconPicker("icon", "Icon", draft.icon), allowUpload: true },
           { kind: "text", id: "prompt", label: "Search prompt", value: draft.prompt, maxLength: 80 },
@@ -77,7 +81,7 @@ const editor = defineCommand<State>({
     return {
       kind: "list", canGoBack: false, navigationKey: "links", title: "Saved links", searchPlaceholder: "Search Quicklinks", searchValue: query,
       status: unreadable ? { kind: "error", message: "Some links could not be read. Their saved data is unchanged." } : undefined,
-      headerActions: [add], actions: [add], emptyState: { title: "No matching links", action: add },
+      settingsRowMenu: true, headerActions: [add], actions: [add], emptyState: { title: "No matching links", action: add },
       sections: [
         { id: "links", title: "Saved links", items: filtered.map(item => ({
           id: item.id, title: item.name, subtitle: item.url, meta: item.enabled ? item.alias : "Disabled",
@@ -85,23 +89,31 @@ const editor = defineCommand<State>({
           trailingAction: toggle(item.enabled),
           actions: [editAction, { id: "duplicate", label: "Duplicate", icon: "copy", keybinding: shortcuts.duplicate },
             toggle(item.enabled),
-            { id: "delete", label: "Delete Quicklink", icon: "trash", keybinding: shortcuts.delete, style: "destructive" as const,
+            { id: "delete", label: "Delete Quicklink", icon: "trash", payload: item.version, keybinding: shortcuts.delete, style: "destructive" as const,
               confirmation: { title: "Delete " + item.name + "?", description: "Remove this link and its alias.", confirmLabel: "Delete" } }],
-        })) },
-        { id: "templates", title: "Templates", items: templates.filter(site =>
-          !query && !items.some(item => item.url === site.url)).map(site => ({
-          id: "template:" + site.alias, title: site.name, subtitle: site.url, meta: site.alias,
-          actions: [{ id: "template", label: "Use template" }],
         })) },
       ].filter(section => section.items.length),
     };
   },
   async onEvent(event, state, ctx) {
+    if (event.type === "preferences_change") {
+      // Keep the filter and any open draft, including its original version for conflict detection.
+      Object.assign(state, links(await ctx.searchItems.list()));
+      return;
+    }
     const { draft } = state;
     state.error = undefined;
     if (event.type === "search_change") state.query = event.value;
     if (event.type === "form_change" && draft) {
       const field = event.fieldId;
+      if (field === "preset" && state.preset) {
+        const preset = presets.find(p => p.alias === event.value);
+        if (!preset && event.value !== "blank") return;
+        state.preset = event.value;
+        const { name, url, icon, alias } = preset ?? blank();
+        Object.assign(draft, { name, url, icon, alias: state.items.some(i => i.alias === alias) ? "" : alias });
+        state.urlEdited = false;
+      }
       if (field === "url") state.urlEdited = true;
       if (field === "enabled") draft.enabled = event.value === "true";
       if (field === "name" || field === "url" || field === "alias" || field === "prompt" || field === "icon")
@@ -115,6 +127,8 @@ const editor = defineCommand<State>({
     if (event.type === "form_submit" && draft) {
       try {
         const { id, name, alias, icon, version, enabled } = draft;
+        if (state.editing && !state.items.some(item => item.id === id && item.version === version))
+          throw Error("This Quicklink changed or was deleted in another window. Copy your edits before reopening it.");
         state.urlEdited = true;
         const url = draft.url.trim();
         if (!name.trim()) throw Error("Enter a name.");
@@ -126,19 +140,19 @@ const editor = defineCommand<State>({
         Object.assign(state, links(items));
         state.draft = undefined;
         state.query = "";
+        void ctx.showToast("Quicklink saved").catch(() => {});
       } catch (error) { state.error = (error as Error).message; }
     }
     if (event.type !== "action") return;
     if (event.actionId === "cancel") state.draft = undefined;
-    if (event.actionId === "add") edit(state, blank());
-    if (event.actionId === "template") {
-      const site = templates.find(s => "template:" + s.alias === event.itemId);
-      if (site) edit(state, { ...blank(), ...site });
-    }
+    if (event.actionId === "add") edit(state, blank(), "blank");
     const item = state.items.find(i => i.id === event.itemId);
     if (!item) return;
     if (event.actionId === "toggle") Object.assign(state, links(await ctx.searchItems.save({ ...record(item), enabled: !item.enabled })));
-    if (event.actionId === "delete" && event.confirmed) Object.assign(state, links(await ctx.searchItems.remove(record(item))));
+    if (event.actionId === "delete" && event.confirmed) {
+      if (event.payload !== item.version) throw Error("This Quicklink changed. Review it before deleting.");
+      Object.assign(state, links(await ctx.searchItems.remove(record(item))));
+    }
     if (event.actionId === "edit" || event.actionId === "duplicate") {
       const copy = event.actionId === "duplicate" ? { id: crypto.randomUUID(), version: 0, alias: "" } : {};
       edit(state, { ...item, ...copy });

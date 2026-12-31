@@ -1,5 +1,5 @@
 import { deletionReview, taskReview } from "./review.ts";
-import { parseTags, reviewField, toolReview, type MentionItems, type ToolDefinition, type ToolField, type ToolReview } from "@x21labs/beam-plugin-sdk";
+import { parseTags, reviewField, toolReview, mentionPage, type MentionBrowser, type MentionItems, type ToolContext, type ToolDefinition, type ToolField, type ToolReview } from "@x21labs/beam-plugin-sdk";
 import { createDraft, newId, repeats, type Repeat, type TodoItem } from "./model.ts";
 import { anchor, scheduleErrors, toggleTask } from "./schedule.ts";
 import { STORAGE_KEY, readTodoSnapshot, snapshot } from "./storage.ts";
@@ -191,18 +191,27 @@ function tool(
   };
 }
 
-export const mentionItems: MentionItems = async ({ query, ids }, ctx) => {
+async function references(ctx: ToolContext, query: string, ids?: string[]) {
   const { data } = await readTodoSnapshot(ctx, ctx.preferences.default_list ?? "");
   const names = new Map(data.lists.map(list => [list.id, list.name]));
   const terms = query.trim().toLowerCase().split(/\s+/);
-  const items = data.todos.map(task => ({
+  const items = [...data.todos].sort((a, b) => b.updatedAt - a.updatedAt).map(task => ({
     id: task.id, title: task.title,
     detail: [names.get(task.listId), task.dueDate || task.reminder.slice(0, 10), task.completed && "Completed"].filter(Boolean).join(" · "),
   }));
   if (ids) return items.filter(item => ids.includes(item.id));
   return items.filter(item => terms.every(term => (item.title + " " + item.detail).toLowerCase().includes(term)))
     .sort((a, b) => Number(b.title.toLowerCase().startsWith(query.toLowerCase())) -
-      Number(a.title.toLowerCase().startsWith(query.toLowerCase()))).slice(0, 40);
+      Number(a.title.toLowerCase().startsWith(query.toLowerCase())));
+}
+
+export const mentionItems: MentionItems = async ({ query, ids }, ctx) =>
+  (await references(ctx, query, ids)).slice(0, ids?.length ?? 40);
+
+export const mentionBrowser: MentionBrowser = {
+  async page(request, ctx) {
+    return mentionPage(await references(ctx, request.query), request);
+  },
 };
 
 export const tools = {

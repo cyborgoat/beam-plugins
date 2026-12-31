@@ -128,9 +128,9 @@ Open **Actions** (⌘K / Ctrl+K) to complete open tasks, reopen completed tasks,
 
 Check the group, due date and priority in each proposal. Expand it to see reminders, repeat settings, notes, tags and subtasks. Edits show previous and proposed values for fields that change. Warnings about unfinished steps, new occurrences or cancellations stay visible when collapsed.
 
-Type `@` in chat and choose **Todos** for a general request or **List todos**, **Add todo** or **Update todo** for a specific step. For example, select **Add todo** and type “Review the launch checklist on Friday.” Beam still shows you the proposed change before saving.
+Type `@todos meeting` in any Beam AI chat to find matching saved tasks. In the Todos side panel, type `@` for recently edited tasks, **All items** to browse further or **Mention Todos** for a general request. Open **Actions** for **List todos**, **Add todo** or **Update todo**. For example, select **Add todo** and type “Review the launch checklist on Friday.” Beam still shows you the proposed change before saving.
 
-Enable **Allow agent tool calls** and **Todos** under **Settings → Beam AI → Tools**. Choose **Quick AI** or press ⌘J / Ctrl+J in Todos. Esc collapses the panel and keeps your chat available in this session. Type `@` to find any saved task by title or group, including completed tasks. Right-click a task in the list or calendar to see its actions. Try “Create a Launch group and add two tasks for Friday, draft release notes and test the installer.”
+Enable **Allow agent tool calls** and **Todos** under **Settings → Beam AI → Tools**. Choose **Beam AI** or press ⌘J / Ctrl+J in Todos. Esc goes back through the picker. Press ⌘J / Ctrl+J again to collapse the panel. Type `@` to find any saved task by title or group, including completed tasks. Right-click a task in the list or calendar to see its actions. Try “Create a Launch group and add two tasks for Friday, draft release notes and test the installer.”
 
 Try “Create a weekly Friday task with a Thursday reminder at 9 AM and subtasks for drafting and reviewing.” Review the proposed schedule and checklist before applying it. Undoing a supported change also restores the previous schedule.
 

@@ -1,11 +1,13 @@
-import { folder as parentFolder, stem, groupName } from "./draft.ts";
+import { folder as parentFolder } from "./draft.ts";
+import { resolveFolder, within } from "./references.ts";
+export { mentionItems, mentionBrowser } from "./references.ts";
 import {
   workspaceNameError, workspaceFlagKey, parseTags, rebaseMarkdownImages, reviewField, toolReview, type WorkspaceEffect,
-  type ReviewSection, type MentionItems, type ToolDefinition, type ToolField, type ToolReview,
+  type ReviewSection, type ToolDefinition, type ToolField, type ToolReview,
 } from "@x21labs/beam-plugin-sdk";
 
 const text = { type: "string" } as const;
-const folder = { ...text, description: "Relative group path as listed, empty for workspace root." };
+const folder = { ...text, description: "Relative group path as listed, empty for vault root." };
 const fields = { title: text, folder, body: text, tags: { type: "array", items: text } } satisfies Record<
   string,
   ToolField
@@ -41,7 +43,7 @@ function tool(
         query: str("query"),
         refresh: true,
       });
-      if (!book) throw Error("Connect a notes folder in Notes.");
+      if (!book) throw Error("Choose a vault in Notes.");
       const { workspace, folders, items } = book;
       const change = (preview: ToolReview, effect: WorkspaceEffect | {kind:"storage";key:string;before:string|null;after:string|null}) => {
         const label = preview.action + " · " + preview.title;
@@ -53,28 +55,31 @@ function tool(
           } },
         };
       };
-      if (op === "search")
+      if (op === "search") {
+        const scope = args.id === undefined ? undefined : resolveFolder(book, args.id);
+        const matches = scope ? items.filter(item => !item.problem && within(item.path, scope)) : items;
+        const offset = Number(args.cursor ?? 0);
+        if (!Number.isSafeInteger(offset) || offset < 0) throw Error("Invalid cursor");
+        const groups = scope ? folders.filter(path => path === scope || within(path, scope)) : folders;
+        const tags = scope ? [...new Set(matches.flatMap(item => item.tags ?? []))] : book.tags;
         return {
           data: {
-            folders: folders.slice(0, 100),
-            tags: book.tags?.slice(0, 100),
-            total: items.length,
-            notes: items
-              .slice(0, 25)
-              .map(({ id, path, tags, modified }) => ({
-                id,
-                path,
-                tags,
-                modified: new Date(modified).toISOString(),
-              })),
+            folders: groups.slice(0, 100),
+            tags: tags?.slice(0, 100),
+            total: matches.length,
+            nextCursor: offset + 25 < matches.length ? String(offset + 25) : undefined,
+            notes: matches.slice(offset, offset + 25).map(({ id, path, tags, modified }) => ({
+              id, path, tags, modified: new Date(modified).toISOString(),
+            })),
           },
         };
+      }
       const parent = str("parent");
       if (args.parent !== undefined && !folders.includes(parent))
         throw Error("Choose a listed parent folder.");
       if (op === "createFolder") {
         const name = valid(str("name"));
-        return change({ action: "Create folder", title: name, summary: ["In " + (parent || "workspace root")] }, {
+        return change({ action: "Create folder", title: name, summary: ["In " + (parent || "vault root")] }, {
           kind: "create_folder",
           workspace,
           parent,
@@ -146,7 +151,7 @@ function tool(
       sections.push({ kind: "text", title: "Content", value: body, previous: create ? undefined : doc?.body });
       return change({
         action: op === "duplicate" ? "Duplicate note" : create ? "Create note" : "Update note",
-        title, summary: [folder || "Workspace root", ...tags.slice(0, 2).map(tag => "#" + tag)], sections,
+        title, summary: [folder || "Vault root", ...tags.slice(0, 2).map(tag => "#" + tag)], sections,
       },
         create
           ? { kind: "create_document", ...input, header: doc?.header ?? "" }
@@ -156,25 +161,13 @@ function tool(
   };
 }
 
-export const mentionItems: MentionItems = async ({ query, ids }, ctx) => {
-  const book = await ctx.workspace({ kind: "search", query: "", refresh: !!ids });
-  const terms = query.trim().toLowerCase().split(/\s+/);
-  const notes = (book?.items ?? []).filter(item => !item.problem &&
-    (ids ? ids.includes(item.id) : terms.every(term => item.path.toLowerCase().includes(term))));
-  if (!ids) notes.sort((a, b) => Number(stem(b.path).toLowerCase().startsWith(query.toLowerCase())) -
-    Number(stem(a.path).toLowerCase().startsWith(query.toLowerCase())));
-  return notes.slice(0, ids?.length ?? 40).map(({ id, path }) => ({
-    id, title: stem(path), detail: groupName(parentFolder(path)),
-  }));
-};
-
 export const tools = {
   search_notes: tool(
     "search",
     "List notes",
     ["find notes", "search notes"],
-    "Search Markdown, titles or #tags. Returns folders and recent matching notes.",
-    { query: text },
+    "Search Markdown, titles or #tags. For a folder reference pass its id on every page to include descendants. Read matching notes by their individual ids.",
+    { query: text, id: { ...text, description: "Selected folder reference only." }, cursor: text },
     [],
     "search",
   ),

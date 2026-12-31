@@ -1,7 +1,7 @@
 import { transfer } from "./transfer.ts";
 import "./widget.ts";
 import { renderBatch } from "./batch.ts";
-import { tools, mentionItems } from "./tools.ts";
+import { tools, mentionItems, mentionBrowser } from "./tools.ts";
 import { defineCommand, definePlugin, readListPreference, saveListPreference } from "@x21labs/beam-plugin-sdk";
 import { handleTodoEvent } from "./events.ts";
 import { isDraftDirty, todayIso, draftGroup, groupFilters, validFilters, createDraft, editDraft, type TodoState } from "./model.ts";
@@ -68,7 +68,7 @@ const command = defineCommand<TodoState>({
 
 definePlugin({
   transfer,
-  tools, mentionItems,
+  tools, mentionItems, mentionBrowser,
   preferredHeight: 820,
   commands: { list: command, add: command, today: command, upcoming: command, all: command },
 });

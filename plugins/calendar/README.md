@@ -21,7 +21,7 @@ Use `cal import` to pick an .ics file up to 2 MB. Review the event count and sam
 
 ## Beam AI
 
-Enable Calendar in Beam AI to search or summarize events and find free time. For example, ask “When am I free tomorrow afternoon?” Enable private reads to include details such as notes. Review proposed creates, edits and deletions before applying them. Enabled tools can send results to the configured model.
+Enable Calendar in Beam AI to search or summarize events and find free time. Type `@calendar review` in any chat to find a saved event. In the Calendar side panel, `@` shows events closest to now. Choose **All items** to browse further or **Actions** to suggest a tool. For example, ask “When am I free tomorrow afternoon?” Enable private reads to include details such as notes. Review proposed creates, edits and deletions before applying them. Enabled tools can send results to the configured model.
 
 ## Review scheduled tasks
 

@@ -56,9 +56,14 @@ export function remapCopy(copy: Copy, change: WorkspaceFolderChange, ids: Change
 // Active recovery keys are hidden from storage.list and get updated by their
 // owning tab's next render. Only update inactive copies in this workspace.
 async function updateStored(ctx: CommandContext, change: WorkspaceFolderChange, ids: Changes) {
-  const preference = await readListPreference(ctx.storage);
+  const filterKey = "view:list:" + change.workspace;
+  const current = await ctx.storage.getJson<{filter:string}>(filterKey);
+  const preference = current ?? await readListPreference(ctx.storage);
   const filter = remapFilter(preference.filter, change);
-  if (filter !== preference.filter) await saveListPreference(ctx.storage, { ...preference, filter });
+  if (filter !== preference.filter) {
+    if (current) await ctx.storage.setJson(filterKey, {filter});
+    else await saveListPreference(ctx.storage, { ...preference, filter });
+  }
   for (const key of await ctx.storage.list()) {
     if (!key.startsWith("draft:" + change.workspace + ":")) continue;
     const copy = await ctx.storage.getJson<Recovery>(key);

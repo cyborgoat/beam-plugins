@@ -78,7 +78,7 @@ export function fileSidebar(
   const sidebar: Sidebar = {
     id: data.workspace,
     title: "Files",
-    rootLabel: "Root folder",
+    rootLabel: "Vault root",
     workspaceFiles: { workspace: data.workspace, sectionId: "files", acceptDrops: true, ...fileTreeOptions,
       ...(canConfirm && { trashAttachments: true, renameAttachments: true }) },
     selected,

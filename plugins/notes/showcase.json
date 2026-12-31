@@ -3,7 +3,7 @@
   "examples": [
     {
       "input": "notes list",
-      "description": "Browse your notes or choose a Markdown folder to get started."
+      "description": "Browse your notes or choose a vault location to get started."
     },
     {
       "input": "notes search Work #release",

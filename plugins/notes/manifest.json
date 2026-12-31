@@ -7,8 +7,8 @@
   "name": "Notes",
   "primaryCommand": "list",
   "alternateNames": ["Notebook", "Quick Notes", "Quick Note"],
-  "version": "0.0.25",
-  "description": "Search and edit Markdown notes in tabs. Update Beam first to keep your existing workspace and settings.",
+  "version": "0.0.28",
+  "description": "Search and edit Markdown notes in tabs. Update Beam first to keep your existing vaults and settings.",
   "icon": "book",
   "entry": "dist/index.js",
   "showcase": "showcase.json",
@@ -45,7 +45,8 @@
       ]
     }
   ],
-  "workspace": { "extensions": ["md", "markdown"] },
+  "workspace": { "extensions": ["md", "markdown"], "multiple": true, "locationLabel": "Vault Location" },
+  "settingsView": "settings",
   "permissions": [
     "storage",
     "clipboard",
@@ -55,7 +56,8 @@
     "alias": "notes",
     "subcommands": {
       "list": ["list", "show", "search", "find"],
-      "new": ["new", "add"]
+      "new": ["new", "add"],
+      "vaults": ["vaults", "vault"]
     }
   },
   "searchExample": {
@@ -76,6 +78,13 @@
         "tags",
         "groups"
       ]
+    },
+    {
+      "id": "vaults",
+      "name": "Notes Vaults",
+      "subtitle": "Switch, create or manage local Markdown vaults.",
+      "label": "Manage Vaults",
+      "keywords": ["vault", "folder", "switch"]
     },
     {
       "id": "new",

@@ -1,3 +1,4 @@
+import { manager, vaultSidebar, vaultEvent, vaults } from "./vaults.ts";
 import type { State, Recovery } from "./state.ts";
 import { groupActions, newGroup, edit } from "./actions.ts";
 import { filterFor, groupOptions, actions, pinAction, hasTag, modifiedLabel } from "./library.ts";
@@ -8,14 +9,13 @@ import { manageGroup, message } from "./groups.ts";
 import { dirty, start, add, copyDraft, recoveryFor, removeCopy, changed, beginGroup, saveGroup, save } from "./session.ts";
 import { allNotes, openNote } from "./widget.ts";
 import { inFolder, filename, folder, fromFile, groupName, stem, tagValue } from "./draft.ts";
-import { tools, mentionItems } from "./tools.ts";
+import { tools, mentionItems, mentionBrowser } from "./tools.ts";
 import {
-  defineCommand, definePlugin, readListPreference, saveListPreference, shortcuts, workspaceNameError,
+  defineCommand, definePlugin, shortcuts, workspaceNameError,
   type ActionItem, type CommandContext,
   type PluginEvent, type SidebarEvent,
 } from "@x21labs/beam-plugin-sdk";
 
-const choose = { id: "choose", label: "Choose Folder", icon: "folder" };
 const create = { id: "note.new", label: "New Note", icon: "plus-circle", keybinding: shortcuts.new };
 const refresh = { id: "refresh", label: "Refresh Notes", keybinding: shortcuts.refresh, group: 3 };
 
@@ -26,13 +26,29 @@ async function initialize(ctx: CommandContext): Promise<State> {
   const s: State = {
     recovered: [],
     query: !widget && ctx.commandId === "list" ? (ctx.argument ?? "") : "",
-    filter: widget || ctx.presentation === "picker" ? "all" : (await readListPreference(ctx.storage)).filter,
+    filter: "all",
     pins: sharedTab(ctx) ? new Set() : await readPins(ctx),
     data: null,
   };
   await load(s, ctx);
-  if (ctx.presentation === "tab" && !s.data) throw new Error("Connect your notes folder before opening a tab.");
+  if (widget) s.filter = "all";
+  if (sharedTab(ctx) && ctx.capabilities.includes("workspaceSwitching")) s.vaults = await vaults(ctx);
+  if (ctx.presentation === "tab" && !s.data) throw new Error("Choose a vault before opening a tab.");
   return s;
+}
+
+async function resumeDraft(s: State, ctx: CommandContext, key: string) {
+  if (!key.startsWith("draft:" + s.data?.workspace + ":")) throw Error("This draft is unavailable.");
+  const copy = await ctx.storage.getJson<Recovery>(key);
+  if (!copy || !s.data || copy.workspace !== s.data.workspace) throw Error("This draft is unavailable.");
+  s.draftKey = key;
+  s.editedAt = copy.modified;
+  s.draft = copy.draft;
+  s.original = copy.original;
+  s.selected = copy.draft.id;
+  // A conflict can share the latest revision while retaining an older field base.
+  s.conflict = !!copy.draft.id && !!copy.conflict;
+  if (copy.draft.id) await changed(s, ctx);
 }
 
 const command = defineCommand<State>({
@@ -52,6 +68,10 @@ const command = defineCommand<State>({
       } else s.error = "This note is no longer available.";
     } else if (s.data && ctx.commandId === "new") {
       if (sharedTab(ctx) && ctx.argument === imageTabArgument) return { ...s, imagePreview: true };
+      if (sharedTab(ctx) && ctx.argument?.startsWith("draft:")) {
+        await resumeDraft(s, ctx, ctx.argument);
+        return s;
+      }
       if (sharedTab(ctx) && ctx.argument) {
         const { workspace, folder } = JSON.parse(ctx.argument);
         if (workspace !== s.data.workspace || !s.data.folders.includes(folder)) throw Error("This group is no longer available.");
@@ -68,34 +88,32 @@ const command = defineCommand<State>({
   async restoreState(snapshot, ctx) {
     const s = await initialize(ctx);
     const { workspace, draftKey, editedAt, draft, original, focus, conflict, error } = snapshot as Snapshot;
-    if (!draft || workspace !== s.data?.workspace) throw new Error("The notes folder changed while opening this tab.");
+    if (!draft || workspace !== s.data?.workspace) throw new Error("The active vault changed while opening this tab.");
     Object.assign(s, { draftKey, editedAt, draft, original, focus, conflict, error });
     if (draft.id) await changed(s, ctx);
     return s;
   },
   render(s, ctx) {
     const data = s.data;
-    if (!data) return {
-      kind: "list", canGoBack: false, navigationKey: "notes", title: "Notes", searchValue: s.query, sections: [], primaryAction: choose,
-      emptyState: { title: "Connect a notes folder", action: choose,
-        description: "Choose a folder to browse Markdown files and use its subfolders as groups." },
-    };
+    if (!data) return manager.render(s.setup!, ctx);
+    const recovery = recoveryFor(s);
     const tab = s.draft && ctx.capabilities.includes("standaloneWindow") ? {
       ...(ctx.presentation === "inline" ? { openInWindow: true } : {}),
       workspace: data.workspace,
       documentId: s.draft.id,
+      ...(recovery && {resumeArgument: recovery.key}),
       newTabArgument: tabArgument(data.workspace, s.draft.folder),
       ...(!s.draft.id && { sidebarDraft: draftRow(s.draft) }),
       title: s.draft.title, dirty: dirty(s) || !!s.group?.name || !!s.conflict || (!s.draft.id && !!s.draft.title),
     } : undefined;
-    const recovery = recoveryFor(s);
-    const sidebar = sharedTab(ctx) ? fileSidebar(data, s.draft?.id, s.remappedIds, ctx.capabilities.includes("sidebarConfirmation")) : undefined;
+    const tree = sharedTab(ctx) ? fileSidebar(data, s.draft?.id, s.remappedIds, ctx.capabilities.includes("sidebarConfirmation")) : undefined;
+    const sidebar = tree && s.vaults ? vaultSidebar(tree, s.vaults, s.expanded, ctx.locale) : tree;
     // The host owns the image and its path. This tab only supplies the shared file tree.
     if (s.imagePreview) return {
       kind: "detail", title: "Image", body: "", metadata: [], canGoBack: false, sidebar,
       tab: { workspace: data.workspace, title: "Image", dirty: false },
       ...(s.error && { status: { kind: "error" as const, message: s.error } }),
-      aiPlaceholder: "Type @ to reference a saved note…",
+      aiPlaceholder: "Type @ to reference a note or folder…",
     };
     if (s.group) {
       const submit = { id: s.group.path ? "renameGroup" : "createGroup",
@@ -110,12 +128,12 @@ const command = defineCommand<State>({
         fields: [
           { kind: "text", id: "name", label: "Group name", value: s.group.name, placeholder: "Design", required: true },
           ...(s.group.path ? [] : [{ kind: "select" as const, id: "parent", label: "Create inside", value: s.group.parent,
-            options: groupOptions(data).map(option => option.value ? option : { ...option, label: "Notes folder" }) }]),
+            options: groupOptions(data).map(option => option.value ? option : { ...option, label: "Vault root" }) }]),
         ],
       };
     }
     if (s.draft) return {
-      ...editor(s, s.draft), sidebar, recovery, tab, aiPlaceholder: "Type @ to reference a saved note…",
+      ...editor(s, s.draft), sidebar, recovery, tab, aiPlaceholder: "Type @ to reference a note or folder…",
       markdownDocument: true, markdownImages: { workspace: data.workspace, folder: s.draft.folder },
       canGoBack: ctx.presentation !== "tab" && ctx.commandId !== "new", navigationKey: "editor",
     };
@@ -162,7 +180,7 @@ const command = defineCommand<State>({
       primaryAction: create,
       emptyState: {
         title: filtered ? "No matching notes" : "No Markdown notes yet",
-        description: filtered ? "Create a note here or switch to All Notes." : "Create your first note or add Markdown files to your folder.",
+        description: filtered ? "Create a note here or switch to All Notes." : "Create your first note or add Markdown files to your vault.",
         action: create,
       },
       sections: [...(copies.length ? [{ id: "recovery", title: "Recovered Drafts", items: copies.map(copy => ({
@@ -188,16 +206,29 @@ const command = defineCommand<State>({
     };
   },
   async onEvent(e: PluginEvent, s, ctx) {
+    if (!s.data && s.setup) {
+      if (e.type === "pop" && !s.setup.edit) return ctx.popToRoot();
+      await manager.onEvent(e, s.setup, ctx);
+      if (s.setup.vaults.items.some(v => v.active && v.available)) {
+        await load(s, ctx);
+        if (s.data && ctx.commandId === "new") add(s, ctx.argument ?? "");
+      }
+      return;
+    }
     if (e.type.startsWith("sidebar_") && s.data && sharedTab(ctx)) {
-      try { await handleSidebar(e as SidebarEvent, s.data, ctx); }
+      try {
+        if (s.vaults && await vaultEvent(e as SidebarEvent, s, ctx)) return;
+        await handleSidebar(e as SidebarEvent, s.data, ctx);
+      }
       catch (error) {
         // Prompt failures go back to the still-mounted field via the event acknowledgement.
-        if (e.type === "sidebar_action" && (e.actionId === "new" || e.actionId === "group" || e.actionId === "group.rename" || e.actionId.startsWith("rename:"))) throw error;
+        if (e.type === "sidebar_action" && (e.actionId.startsWith("vault.") || e.actionId === "new" || e.actionId === "group" || e.actionId === "group.rename" || e.actionId.startsWith("rename:"))) throw error;
         s.error = message(error);
       }
       return;
     }
     if (e.type === "agent_data_change" || e.type === "workspace_change") {
+      if (s.vaults && (e.type === "workspace_change" || !e.folder)) s.vaults = await vaults(ctx);
       if (!sharedTab(ctx)) s.pins = await readPins(ctx);
       return e.type === "agent_data_change" ? changed(s, ctx, e.documents ?? {}, e.folder) : changed(s, ctx);
     }
@@ -231,7 +262,7 @@ const command = defineCommand<State>({
     if (e.type === "filter_change") {
       if (e.value === newGroup.value) return beginGroup(s);
       s.filter = e.value;
-      await saveListPreference(ctx.storage, { filter: s.filter });
+      if (s.data) await ctx.storage.setJson("view:list:" + s.data.workspace, {filter: s.filter});
       return;
     }
     if (e.type === "form_change") {
@@ -285,24 +316,9 @@ const command = defineCommand<State>({
           if (e.confirmed) { await ctx.storage.remove(key); await readRecoveries(s, ctx); }
           return;
         }
-        const copy = await ctx.storage.getJson<Recovery>(key);
-        if (!copy || !s.data || copy.workspace !== s.data.workspace) throw Error("This draft is unavailable.");
-        s.draftKey = key;
-        s.editedAt = copy.modified;
-        s.draft = copy.draft;
-        s.original = copy.original;
-        s.selected = copy.draft.id;
-        // A conflict can share the latest revision while retaining an older field base.
-        s.conflict = !!copy.draft.id && !!copy.conflict;
-        if (copy.draft.id) await changed(s, ctx);
+        await resumeDraft(s, ctx, key);
         return;
       }
-      case "choose":
-        if (await ctx.workspace.choose()) {
-          await load(s, ctx);
-          if (ctx.commandId === "new") add(s, ctx.argument ?? "");
-        }
-        return;
       case create.id:
         return add(s, s.query.includes("#") || workspaceNameError(s.query) || /\.(md|markdown)$/i.test(s.query) ? "" : s.query);
       case "refresh":
@@ -341,4 +357,4 @@ const command = defineCommand<State>({
     if (e.actionId === edit.id || e.actionId === "title") start(s, draft, e.actionId);
   },
 });
-definePlugin({ tools, mentionItems, preferredHeight: 540, commands: { list: command, new: command } });
+definePlugin({ tools, mentionItems, mentionBrowser, preferredHeight: 540, commands: { list: command, new: command, vaults: manager, settings: manager } });

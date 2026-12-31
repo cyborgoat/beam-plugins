@@ -10,7 +10,7 @@ See the [future plugin memo](FUTURE_PLUGINS.md) for proposed workflows and SDK w
 
 Every plugin in this repository is optional. In Beam, open **Settings → Plugins**, browse the catalog and choose **Install**. Beam AI is built into the app.
 
-Update Beam before updating [Notes](plugins/notes) to keep your workspace and settings. Passwords requires Beam 0.2.3 or later.
+Update to Beam 0.2.13 or later before updating [Notes](plugins/notes) to use vaults and keep your existing folder access. Passwords requires Beam 0.2.3 or later.
 
 ## Create a plugin
 

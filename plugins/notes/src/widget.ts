@@ -9,7 +9,7 @@ export const recentNotes: WidgetDefinition = {
     if (record === null) return { text: "Recent notes are unavailable.", secondary: viewAll };
     const index: WorkspaceWidgetIndex = JSON.parse(record);
     if (!index.connected) return {
-      text: "Connect a notes folder in Notes.",
+      text: "Choose a vault in Notes.",
       secondary: { label: "Open Notes", commandId: "list" },
     };
     const notes = index.items.sort((a, b) =>

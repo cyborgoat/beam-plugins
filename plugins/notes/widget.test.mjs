@@ -29,7 +29,7 @@ test("Recent Notes puts pins first, pages by modification time and opens exact n
 
 test("Recent Notes handles disconnected, empty and unwatched workspaces", () => {
   assert.match(render(null).text, /unavailable/);
-  assert.match(render({ connected: false, items: [] }).text, /Connect/);
+  assert.match(render({ connected: false, items: [] }).text, /vault/);
   const empty = render({ connected: true, watching: false, items: [] });
   assert.match(empty.text, /No notes/);
   assert.ok(empty.refreshAt > Date.now());

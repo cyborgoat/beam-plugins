@@ -30,7 +30,7 @@ import {
   type Group,
 } from "./model.ts";
 import { readCalendar } from "./import.ts";
-import { tools, mentionItems } from "./tools.ts";
+import { tools, mentionItems, mentionBrowser } from "./tools.ts";
 
 interface State {
   data: Data;
@@ -587,7 +587,7 @@ function localHour(value: string) {
 definePlugin({
   transfer,
   tools,
-  mentionItems,
+  mentionItems, mentionBrowser,
   preferredHeight: 820,
   commands: { open: command, new: command, search: command, today: command, import: command },
 });

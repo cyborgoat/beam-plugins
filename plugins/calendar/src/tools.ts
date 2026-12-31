@@ -1,4 +1,4 @@
-import { reviewField, toolReview, type ToolDefinition, type MentionItems } from "@x21labs/beam-plugin-sdk";
+import { reviewField, toolReview, type ToolDefinition, type MentionItems, mentionPage, type MentionBrowser, type ToolContext } from "@x21labs/beam-plugin-sdk";
 import {
   blank,
   date,
@@ -7,7 +7,6 @@ import {
   key,
   load,
   local,
-  matches,
   range,
   resolve,
   validDate,
@@ -195,10 +194,22 @@ export const tools: Record<string, ToolDefinition> = {
   edit: mutation("edit"),
   delete: mutation("delete"),
 };
-export const mentionItems: MentionItems = async ({ ids, query }, ctx) => {
+async function references(ctx: ToolContext, query: string, ids?: string[]) {
   const data = load(await ctx.get(key));
   const events = ids
     ? ids.map((id) => resolve(data, id)).filter((e) => !!e)
-    : data.events.filter((e) => matches(e, query));
-  return events.slice(0, 40).map((e) => ({ id: e.id, title: e.title, detail: when(e) }));
+    : data.events.filter(e => [e.title, e.location, when(e)].some(value => value.toLowerCase().includes(query.toLowerCase())));
+  // Events have a scheduled time but no modification timestamp.
+  const now = Date.now();
+  if (!ids) events.sort((a, b) => Math.abs(Date.parse(a.start) - now) - Math.abs(Date.parse(b.start) - now));
+  return events.map((e) => ({ id: e.id, title: e.title, detail: when(e) }));
+}
+
+export const mentionItems: MentionItems = async ({ query, ids }, ctx) =>
+  (await references(ctx, query, ids)).slice(0, ids?.length ?? 40);
+
+export const mentionBrowser: MentionBrowser = {
+  async page(request, ctx) {
+    return mentionPage(await references(ctx, request.query), request);
+  },
 };

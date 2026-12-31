@@ -1,5 +1,6 @@
-import type { CommandContext } from "@x21labs/beam-plugin-sdk";
+import { readListPreference, type CommandContext } from "@x21labs/beam-plugin-sdk";
 import type { State, Recovery } from "./state.ts";
+import { manager } from "./vaults.ts";
 import { filterFor } from "./library.ts";
 
 export const find = (s: State, id?: string) => s.data?.items.find(item => item.id === id);
@@ -21,14 +22,25 @@ export async function readRecoveries(s: State, ctx: CommandContext) {
   s.recovered.sort((a, b) => b.modified - a.modified);
 }
 
-const reconnect = "Reconnect the original notes folder before saving.";
+const reconnect = "Reopen the original vault before saving.";
 export async function load(s: State, ctx: CommandContext, rescan = true) {
   const data = await ctx.workspace.search(s.query, rescan && !sharedTab(ctx));
   if (s.draft && s.data && s.data.workspace !== data?.workspace) {
     s.error = reconnect;
     return false;
   }
+  if (data && data.workspace !== s.data?.workspace && ctx.presentation === "inline" && ctx.commandId === "list") {
+    const key = "view:list:" + data.workspace;
+    const stored = await ctx.storage.getJson<{filter:string}>(key);
+    s.filter = stored?.filter ?? "all";
+    if (!stored && await ctx.storage.get("view:list")) {
+      s.filter = (await readListPreference(ctx.storage)).filter;
+      await ctx.storage.setJson(key, {filter: s.filter});
+      await ctx.storage.remove("view:list");
+    }
+  }
   s.data = data;
+  s.setup = data ? undefined : s.setup ?? await manager.init(ctx);
   if (!s.draft && rescan) await readRecoveries(s, ctx);
   if (s.data && s.filter !== "all") s.filter = filterFor(s.data, s.filter).value;
   if (s.error === reconnect) s.error = undefined;

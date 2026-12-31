@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { tools, mentionItems } from "./src/tools.ts";
+import { tools, mentionItems, mentionBrowser } from "./src/tools.ts";
 import { checkArguments } from "@x21labs/beam-plugin-sdk";
 
 test("search reads legacy tasks without saving or exposing notes", async () => {
@@ -97,6 +97,9 @@ test("mention lookup includes completed tasks and verifies identities outside se
     id: "item-" + i, title: "Report " + i, completed: true, list: "Work", notes: "private",
   }));
   const ctx = { preferences: {}, get: async key => key === "todos:v1" ? JSON.stringify(items) : null };
+  const page = await mentionBrowser.page({ view: "items", query: "", cursor: "42", limit: 7 }, ctx);
+  assert.equal(page.items.length, 3);
+  assert.equal(page.nextCursor, undefined);
   const matches = await mentionItems({query:"Work 44"}, ctx);
   assert.deepEqual(matches, [{id:"item-44",title:"Report 44",detail:"Work · Completed"}]);
   assert.deepEqual(await mentionItems({query:"",ids:["item-44"]}, ctx), matches);

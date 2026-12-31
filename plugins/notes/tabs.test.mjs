@@ -5,13 +5,20 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
   const messages = [];
   const storage = new Map();
   let item, doc, writes = 0;
+  let connected = false;
   const send = data => globalThis.onmessage({ data });
   globalThis.postMessage = message => {
     if (message.type !== "rpc") return messages.push(message);
     let value = [];
-    if (message.method === "workspace.request") {
+    if (message.method === "workspace.choose") {
+      connected = true;
+      value = true;
+    } else if (message.method === "workspace.manage") {
+      value = message.params.action === "configured" ? (connected ? "true" : null)
+        : JSON.stringify(connected ? [{id:"test", name:"Personal", active:true, available:true}] : []);
+    } else if (message.method === "workspace.request") {
       const r = JSON.parse(message.params.request);
-      if (r.kind === "search") value = { workspace: "test", items: item ? [{ ...item, revision: doc.revision }] : [], folders: ["", "Work"], watching: true };
+      if (r.kind === "search") value = !connected ? null : { workspace: "test", items: item ? [{ ...item, revision: doc.revision }] : [], folders: ["", "Work"], watching: true };
       else if (r.kind === "read_document") value = doc;
       else {
         assert.equal(r.kind, writes ? "update_document" : "create_document");
@@ -21,9 +28,9 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
         value = item.id;
       }
       value = JSON.stringify(value);
-    } else if (message.method === "storage.set") storage.set(message.params.key, JSON.parse(message.params.value));
+    } else if (message.method === "storage.set") storage.set(message.params.key, message.params.value);
     else if (message.method === "storage.remove") storage.delete(message.params.key);
-    else if (message.method === "storage.get") value = storage.get(message.params.key);
+    else if (message.method === "storage.get") value = storage.get(message.params.key) ?? null;
     else { assert.equal(message.method, "storage.list"); value = [...storage.keys()]; }
     send({ type: "rpc_result", id: message.id, ok: true, value });
   };
@@ -37,6 +44,11 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
     assert.equal(messages.at(-1).type, "render", messages.at(-1).message);
     return messages.at(-1).view;
   };
+  send({ ...mount, argument:"First idea", presentation:"inline", capabilities:[...mount.capabilities,"workspaceSwitching"] });
+  const setup = await last();
+  assert.equal(setup.primaryAction.id, "location");
+  event({type:"action", actionId:"location"});
+  assert.equal((await last()).fields.find(f => f.id === "title").value, "First idea");
   send(mount);
   const fresh = await last();
   assert.equal(fresh.tab.openInWindow, true);
@@ -96,6 +108,11 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
   assert.equal((await last()).sections[0].items[0].accessories[0].text, "Open");
   assert.equal(JSON.parse(conflict.recovery.value).conflict, true);
   storage.set(conflict.recovery.key, conflict.recovery.value);
+  assert.equal(conflict.tab.resumeArgument, conflict.recovery.key);
+  send({ ...mount, presentation: "tab", argument: conflict.tab.resumeArgument });
+  const vaultResume = await last();
+  assert.equal(vaultResume.recovery.key, conflict.recovery.key);
+  assert.equal(JSON.parse(vaultResume.recovery.value).draft.body, JSON.parse(conflict.recovery.value).draft.body);
   send({ ...mount, commandId: "list", presentation: "inline" });
   const recovered = (await last()).sections[0];
   assert.equal(recovered.title, "Recovered Drafts");
