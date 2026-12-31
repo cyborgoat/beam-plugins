@@ -34,7 +34,7 @@ Choose **Open Notes** to search filenames, groups, Markdown text and tags. Try `
 
 Pinned notes appear first. Each row shows the filename without its extension, group, last edit time, first tag and a count of additional tags. Hover over the tag to see them all. Use **All Notes** to filter by pinned notes, ungrouped notes, a group or a tag.
 
-Press Enter or double-click a note to open it in the Notes window. In **Settings**, choose recently modified or title order. Press ⌘E (Windows Ctrl+E) to open the editor directly. Use **New Note** in the footer or press ⌘N (Windows Ctrl+N) to start a draft.
+Press Enter or double-click a note to open it in the Notes window. Hover over a note or select it to pin it with the star. Click the filled star to unpin. Use ⌘F / Ctrl+F to focus search and ⌘⇧F / Ctrl+Shift+F to filter notes. In **Settings**, choose recently modified or title order. Press ⌘E (Windows Ctrl+E) to open the editor directly. Use **New Note** in the footer or press ⌘N (Windows Ctrl+N) to start a draft.
 
 ## Browse files in the editor
 

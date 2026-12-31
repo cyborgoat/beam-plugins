@@ -1,6 +1,6 @@
 import type { State, Recovery } from "./state.ts";
 import { groupActions, newGroup, edit } from "./actions.ts";
-import { filterFor, groupOptions, actions, hasTag, modifiedLabel } from "./library.ts";
+import { filterFor, groupOptions, actions, pinAction, hasTag, modifiedLabel } from "./library.ts";
 import { editor } from "./editor.ts";
 import { sharedTab, find, load, readRecoveries, pin, readPins } from "./workspace.ts";
 import { draftRow, fileSidebar, handleSidebar, imageTabArgument, tabArgument } from "./sidebar.ts";
@@ -97,18 +97,23 @@ const command = defineCommand<State>({
       ...(s.error && { status: { kind: "error" as const, message: s.error } }),
       aiPlaceholder: "Type @ to reference a saved note…",
     };
-    if (s.group) return {
-      recovery, sidebar, tab: ctx.presentation === "tab" ? tab : undefined,
-      kind: "form", canGoBack: true, navigationKey: "group", title: s.group.path ? "Rename Group" : "New Group",
-      submitLabel: s.group.path ? "Rename Group" : "Create Group", submitActionId: s.group.path ? "renameGroup" : "createGroup",
-      errors: s.group.error ? { name: s.group.error } : undefined,
-      dirty: s.group.name !== (s.group.path ? filename(s.group.path) : ""),
-      fields: [
-        { kind: "text", id: "name", label: "Group name", value: s.group.name, placeholder: "Design", required: true },
-        ...(s.group.path ? [] : [{ kind: "select" as const, id: "parent", label: "Create inside", value: s.group.parent,
-          options: groupOptions(data).map(option => option.value ? option : { ...option, label: "Notes folder" }) }]),
-      ],
-    };
+    if (s.group) {
+      const submit = { id: s.group.path ? "renameGroup" : "createGroup",
+        label: s.group.path ? "Rename Group" : "Create Group", keybinding: shortcuts.save };
+      return {
+        recovery, sidebar, tab: ctx.presentation === "tab" ? tab : undefined,
+        kind: "form", canGoBack: true, navigationKey: "group", title: s.group.path ? "Rename Group" : "New Group",
+        submitLabel: submit.label, submitActionId: submit.id, actions: [submit],
+        confirmLeave: s.draft || recovery ? undefined : {},
+        errors: s.group.error ? { name: s.group.error } : undefined,
+        dirty: s.group.name !== (s.group.path ? filename(s.group.path) : ""),
+        fields: [
+          { kind: "text", id: "name", label: "Group name", value: s.group.name, placeholder: "Design", required: true },
+          ...(s.group.path ? [] : [{ kind: "select" as const, id: "parent", label: "Create inside", value: s.group.parent,
+            options: groupOptions(data).map(option => option.value ? option : { ...option, label: "Notes folder" }) }]),
+        ],
+      };
+    }
     if (s.draft) return {
       ...editor(s, s.draft), sidebar, recovery, tab, aiPlaceholder: "Type @ to reference a saved note…",
       markdownDocument: true, markdownImages: { workspace: data.workspace, folder: s.draft.folder },
@@ -171,7 +176,8 @@ const command = defineCommand<State>({
             id: item.id, title: stem(item.path),
             subtitle: groupName(folder(item.path)) + (item.problem || item.metadataError ? " · Read only" : ""),
             meta: modifiedLabel(item.modified, today),
-            leading: { kind: "icon" as const, icon: pinned ? "star" : "file", color: pinned ? "amber" as const : "muted" as const },
+            leading: { kind: "icon" as const, icon: "file" },
+            trailingAction: pinAction(pinned),
             accessories: tags.length ? [
               { text: "#" + tags[0] + (tags.length > 1 ? " +" + (tags.length - 1) : ""), color: "muted" as const, tooltip: tags.join(", ") },
             ] : undefined,

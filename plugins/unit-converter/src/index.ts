@@ -1,5 +1,7 @@
-import { defineCommand, definePlugin, type ListControl } from "@x21labs/beam-plugin-sdk";
+import { defineCommand, definePlugin, shortcuts, type ListControl } from "@x21labs/beam-plugin-sdk";
 import { calculate, categoryOf, convert, editInput, selectUnit, unitName, units, type State } from "./units";
+
+const swap = { id: "swap", label: "Swap Units", icon: "arrow-left-right" };
 
 function controls({ from, to }: State): ListControl[] {
   const group = (title: string, selected: string) => ({
@@ -13,7 +15,7 @@ function controls({ from, to }: State): ListControl[] {
       id: "from", label: "From", value: from, placeholder: "Search source units…",
       groups: Object.keys(units).map(category => group(category, from)),
     } },
-    { kind: "action", action: { id: "swap", label: "Swap units", icon: "arrow-left-right" }, disabled: to === "all" },
+    { kind: "action", action: swap, disabled: to === "all" },
     { kind: "filter", filter: {
       id: "to", label: "To", value: to, placeholder: "Search target units…",
       groups: [
@@ -39,18 +41,19 @@ const open = defineCommand<State>({
     const include = ctx.preferences.include_unit !== "false";
     const copy = { id: "copy", label: "Copy Result" };
     const numberOnly = { id: "number", label: "Copy Number Only" };
+    const primary = { ...(include ? copy : numberOnly), icon: "copy", keybinding: shortcuts.copy };
     return {
       canGoBack: false, kind: "list", title: "Units", badge: { label: "Units", icon: "calculator" },
       searchValue: state.input, searchPlaceholder: "Enter an amount or try 180 cm to ft…",
-      controls: controls(state),
+      controls: controls(state), actions: state.to === "all" ? [] : [swap],
       sections: conversion ? [{
         id: "results", title: conversion.category, subtitle: conversion.category === "Volume" ? "US liquid measures" : undefined,
         items: conversion.results.map(({ unit, number }) => ({
           id: conversion.from + ":" + unit, title: number + " " + unit,
           subtitle: state.to === "all" ? undefined : conversion.amount + " " + conversion.from + " → " + unit,
           meta: state.to === "all" ? unitName(unit) : undefined,
-          trailingAction: { ...(include ? copy : numberOnly), icon: "copy" },
-          primaryAction: include ? copy : numberOnly, actions: [include ? numberOnly : copy],
+          trailingAction: primary,
+          primaryAction: primary, actions: [include ? numberOnly : copy],
         })),
       }] : [],
       emptyState: {

@@ -47,7 +47,14 @@ test("Manage keeps older links editable alongside unreadable entries", async t =
   const list = await update();
   assert.equal(list.status.kind, "error");
   assert.equal(list.sections[0].items.length, 1);
+  const row = list.sections[0].items[0];
+  assert.equal(list.actions[0].keybinding, "mod+KeyN");
+  assert.equal(row.openAction.keybinding, "mod+KeyE");
+  assert.equal(row.trailingAction.id, "toggle");
+  assert.equal(row.actions.find(a => a.id === "duplicate").keybinding, "mod+KeyD");
+  assert.ok(row.actions.find(a => a.id === "delete").confirmation);
   const form = await update({ type: "action", actionId: "edit", itemId: first.id });
+  assert.equal(form.actions.find(a => a.id === form.submitActionId).keybinding, "mod+KeyS");
   assert.equal(form.fields.find(f => f.id === "prompt").value, "");
   assert.equal(form.dirty, false);
   assert.equal(form.confirmLeave.cancelActionId, "cancel");

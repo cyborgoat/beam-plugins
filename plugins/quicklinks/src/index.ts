@@ -1,4 +1,4 @@
-import { defineCommand, definePlugin, iconPicker, type SearchItem } from "@x21labs/beam-plugin-sdk";
+import { defineCommand, definePlugin, iconPicker, shortcuts, type SearchItem } from "@x21labs/beam-plugin-sdk";
 import { destination, linkFields } from "./links.ts";
 import { templates } from "./templates.ts";
 
@@ -38,8 +38,10 @@ const blank = (): Draft => ({
   id: crypto.randomUUID(), name: "", alias: "", enabled: true, icon: "link",
   version: 0, data: "", url: "https://", prompt: "",
 });
-const editAction = { id: "edit", label: "Edit" };
-const add = { id: "add", label: "Add Quicklink" };
+const editAction = { id: "edit", label: "Edit Quicklink", icon: "pencil", keybinding: shortcuts.edit };
+const add = { id: "add", label: "Add Quicklink", icon: "plus", keybinding: shortcuts.new };
+const save = { id: "save", label: "Save Quicklink", keybinding: shortcuts.save };
+const toggle = (enabled: boolean) => ({ id: "toggle", label: enabled ? "Disable" : "Enable" });
 
 const editor = defineCommand<State>({
   async init(ctx) { return { ...links(await ctx.searchItems.list()), query: "" }; },
@@ -54,7 +56,7 @@ const editor = defineCommand<State>({
         kind: "form", canGoBack: true, navigationKey: "editor", title: items.some(i => i.id === draft.id) ? "Edit Quicklink" : "New Quicklink",
         preferredHeight: 680, dirty,
         confirmLeave: { cancelActionId: "cancel" },
-        submitActionId: "save", submitLabel: "Save Quicklink",
+        submitActionId: save.id, submitLabel: save.label,
         notice: error === errors?.url ? undefined : error, errors,
         fields: [
           { kind: "text", id: "name", label: "Name", value: draft.name, required: true, maxLength: 100 },
@@ -65,7 +67,7 @@ const editor = defineCommand<State>({
           { kind: "checkbox", id: "enabled", label: "Enabled", value: draft.enabled ? "true" : "false" },
         ],
         outputs: [{ label: "Preview", value }],
-        actions: [{ id: "cancel", label: "Cancel", confirmation: dirty ? {
+        actions: [save, { id: "cancel", label: "Cancel", confirmation: dirty ? {
           title: "Discard changes?", description: "Your unsaved edits will be lost.", confirmLabel: "Discard",
         } : undefined }],
       };
@@ -80,9 +82,10 @@ const editor = defineCommand<State>({
         { id: "links", title: "Saved links", items: filtered.map(item => ({
           id: item.id, title: item.name, subtitle: item.url, meta: item.enabled ? item.alias : "Disabled",
           leading: { kind: "icon" as const, icon: item.icon }, openAction: editAction,
-          actions: [editAction, { id: "duplicate", label: "Duplicate" },
-            { id: "toggle", label: item.enabled ? "Disable" : "Enable" },
-            { id: "delete", label: "Delete", style: "destructive" as const,
+          trailingAction: toggle(item.enabled),
+          actions: [editAction, { id: "duplicate", label: "Duplicate", icon: "copy", keybinding: shortcuts.duplicate },
+            toggle(item.enabled),
+            { id: "delete", label: "Delete Quicklink", icon: "trash", keybinding: shortcuts.delete, style: "destructive" as const,
               confirmation: { title: "Delete " + item.name + "?", description: "Remove this link and its alias.", confirmLabel: "Delete" } }],
         })) },
         { id: "templates", title: "Templates", items: templates.filter(site =>

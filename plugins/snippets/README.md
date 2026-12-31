@@ -1,6 +1,6 @@
 # Snippets
 
-Search saved snippets by title, category, language or content. Filter by category or pinned items and preview the selected snippet beside the list. Press Enter to copy. Snippets stays open so you can switch to another app, paste with ⌘V or Ctrl+V and return for the next snippet. Use Back or Esc to leave.
+Search saved snippets by title, category, language or content. Filter by category or pinned items and preview the selected snippet beside the list. Press Enter to copy or double-click a snippet to edit it. Hover over a row or select it to pin it with the star. Click the filled star to unpin. Use ⌘F / Ctrl+F to focus search and ⌘⇧F / Ctrl+Shift+F to open filters. Snippets stays open so you can switch to another app, paste with ⌘V or Ctrl+V and return for the next snippet. Use Back or Esc to leave.
 
 Content starts with room for 12 lines. In Beam 0.2.8 or later, leaving an edited snippet or hiding the launcher lets you choose **Save**, **Discard** or **Cancel**. Save requires a title and content. Temporary answers to template prompts stay outside this flow.
 

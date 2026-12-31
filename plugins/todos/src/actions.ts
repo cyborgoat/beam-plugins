@@ -1,8 +1,6 @@
 import { shortcuts, type ActionItem } from "@x21labs/beam-plugin-sdk";
 import type { TodoItem } from "./model.ts";
 
-export const deleteTaskShortcut = /Win/.test(navigator.platform) ? "mod+KeyD" : shortcuts.delete;
-
 export const addTaskAction: ActionItem = {
   id: "todo.new",
   label: "Add Todo",
@@ -39,7 +37,7 @@ export function taskActions(todo: TodoItem, toggleFirst: boolean) {
   const edit: ActionItem = {
     id: "todo.edit",
     label: "Edit Todo",
-    icon: "tag",
+    icon: "pencil",
     keybinding: shortcuts.edit,
     payload: { id: todo.id },
   };
@@ -81,7 +79,7 @@ export function deleteTaskAction(todo: TodoItem, editing = false): ActionItem {
     icon: "trash",
     style: "destructive",
     group: 2,
-    keybinding: editing ? undefined : deleteTaskShortcut,
+    keybinding: editing ? undefined : shortcuts.delete,
     confirmation: {
       title: `Delete “${todo.title}”?`,
       description: todo.repeat !== "never" ? "This deletes the task and stops future occurrences. Completed tasks stay in history." : "This permanently deletes the task.",

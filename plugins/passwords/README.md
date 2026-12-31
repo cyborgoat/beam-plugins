@@ -45,6 +45,8 @@ Use the star or pencil in the preview to favorite or edit the selected item. Eac
 | Enter | Unlock, open an item or submit a single-line field |
 | Cmd/Ctrl + Enter | Submit a form from any field |
 | Cmd/Ctrl + K | Open Actions |
+| Cmd/Ctrl + F | Focus vault search in the item list |
+| Cmd/Ctrl + Shift + F | Open the category filter |
 | Cmd/Ctrl + N | Create an item |
 | Cmd/Ctrl + S | Save the item |
 | Cmd/Ctrl + E | Edit the selected item |

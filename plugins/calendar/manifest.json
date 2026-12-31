@@ -2,7 +2,7 @@
   "apiVersion": 1,
   "id": "calendar",
   "name": "Calendar",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "Plan your day with local events, reminders, calendar widgets and Beam AI.",
   "primaryCommand": "open",
   "alternateNames": ["Agenda", "Schedule", "Planner"],

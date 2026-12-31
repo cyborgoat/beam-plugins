@@ -98,15 +98,17 @@ To delete the task, click the trash icon beside the completion button in the foo
 | Enter in the list | Edit the selected task or toggle completion, according to your settings |
 | Enter in the title or notes | Save and return to the list |
 | Shift+Enter in notes | Insert a line break |
+| ⌘F / Ctrl+F | Focus and select the search text in Today or All Tasks |
+| ⌘⇧F / Ctrl+Shift+F | Open task filters |
 | ⌘N / Ctrl+N | Add todo |
 | ⌘E / Ctrl+E | Edit task |
 | ⌘C / Ctrl+C | Copy task title when no text is selected |
 | ⌘S / Ctrl+S | Save a new or edited task |
 | ⌘Enter / Ctrl+Enter | Complete or reopen the selected or edited task, or save a new task |
-| ⌘⌫ / Ctrl+D | Confirm deletion of the selected task or tasks |
+| ⌘⌫ / Delete | Confirm deletion of the selected task or tasks with an empty search field |
 | Esc | Dismiss a popup or return to the previous screen |
 
-On Windows, Delete edits the search text and Ctrl+D opens the task deletion dialog. On Mac, ⌘⌫ edits a nonempty query. Use **Actions** to delete a task while keeping the query. The delete dialog names the task. Press Enter to confirm deletion or Esc to cancel. Returning to the list restores the query, filter, and selected task. If the selected task leaves the visible results, the highlight moves to the nearest row.
+On Windows, use Delete or keypad Del with Num Lock off. On Mac, use ⌘⌫. These keys edit text when the search field contains a query. Use **Actions** to delete a task while keeping the query. The delete dialog names the task. Press Enter to confirm deletion or Esc to cancel. Returning to the list restores the query, filter, and selected task. If the selected task leaves the visible results, the highlight moves to the nearest row.
 
 ### Clear completed tasks
 

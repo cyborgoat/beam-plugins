@@ -39,7 +39,11 @@ const create: ActionItem = {
   icon: "plus-circle",
   keybinding: shortcuts.new,
 };
-const copy = { id: "copy", label: "Copy Snippet", keybinding: shortcuts.copy };
+const copy = { id: "copy", label: "Copy Snippet", icon: "copy", keybinding: shortcuts.copy };
+const editAction = { id: "snippet.edit", label: "Edit Snippet", icon: "pencil", keybinding: shortcuts.edit };
+const pinAction = (pinned: boolean) => ({
+  id: "pin", label: pinned ? "Unpin" : "Pin", icon: pinned ? "star-filled" : "star", showOnHover: !pinned,
+});
 const blank = (title = "", format = "Text"): Snippet => ({
   version: 1,
   id: "snippet-" + crypto.randomUUID(),
@@ -257,15 +261,16 @@ const command = defineCommand<State>({
               subtitle: x.category || undefined,
               leading: {
                 kind: "icon" as const,
-                icon: pinned ? "star" : x.format === "Code" ? "code" : x.format === "Template" ? "copy" : "file",
-                color: pinned ? "amber" as const : "muted" as const,
+                icon: x.format === "Code" ? "code" : x.format === "Template" ? "copy" : "file",
               },
+              openAction: editAction,
+              trailingAction: pinAction(pinned),
               actions: [
                 copy,
-                { id: "snippet.edit", label: "Edit Snippet", keybinding: shortcuts.edit },
+                editAction,
                 ...(sidePreview ? [] : [{ id: "view", label: "View Snippet" }]),
                 { id: "duplicate", label: "Duplicate", keybinding: shortcuts.duplicate },
-                { id: "pin", label: pinned ? "Unpin" : "Pin" },
+                pinAction(pinned),
                 {
                   id: "delete",
                   keybinding: shortcuts.delete,

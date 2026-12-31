@@ -106,11 +106,17 @@ test("launcher forms validate, persist and open an event", async (t) => {
     return last.view;
   };
   assert.equal((await update()).date, date());
-  await update({ type: "action", actionId: "new" });
+  const form = await update({ type: "action", actionId: "new" });
+  assert.equal(form.actions.find(a => a.id === form.submitActionId).keybinding, "mod+KeyS");
   assert.ok((await update({ type: "form_submit", actionId: "save" })).notice);
   await update({ type: "form_change", fieldId: "title", value: "Demo" });
   const saved = await update({ type: "form_submit", actionId: "save" });
   assert.equal(saved.events[0].title, "Demo");
+  assert.equal(saved.actions.find(a => a.id === "search").keybinding, "mod+KeyF");
+  const bindings = Object.fromEntries(saved.events[0].actions.map(a => [a.id, a.keybinding]));
+  assert.equal(bindings.edit, "mod+KeyE");
+  assert.equal(bindings.copy, "mod+KeyD");
+  assert.equal(bindings.delete, /Mac/.test(navigator.platform) ? "mod+Backspace" : "Delete");
   assert.equal((await update({ type: "action", itemId: saved.events[0].id, actionId: "details" })).title, "Demo");
 });
 

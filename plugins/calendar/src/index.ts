@@ -52,30 +52,31 @@ interface State {
   importPage?: boolean;
 }
 const create = { id: "new", label: "New Event", icon: "plus", keybinding: shortcuts.new };
+const search = { id: "search", label: "Search Events", icon: "search", keybinding: "mod+KeyF" };
 const manage = { id: "calendars", label: "Manage Calendars" };
 const importAction = { id: "import", label: "Import .ics File" };
 const details = { id: "details", label: "Event Details" };
-const addGroup = { id: "newGroup", label: "New Calendar" };
-const editGroup = { id: "editGroup", label: "Edit Calendar" };
+const addGroup = { id: "newGroup", label: "New Calendar", keybinding: shortcuts.new };
+const editGroup = { id: "editGroup", label: "Edit Calendar", icon: "pencil", keybinding: shortcuts.edit };
 const options = (values: readonly string[]) =>
   values.map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) }));
 const remove = (id: string, label: string, title: string): ActionItem => ({
   id,
   label,
-  style: "destructive",
+  style: "destructive", icon: "trash",
   confirmation: { title: label + "?", description: title, confirmLabel: "Delete" },
 });
 function actions(e: Event): ActionItem[] {
   const series = e.id.includes("@");
   return [
-    { id: "edit", label: series ? "Edit This Occurrence" : "Edit Event" },
+    { id: "edit", label: series ? "Edit This Occurrence" : e.repeat === "never" ? "Edit Event" : "Edit Entire Series",
+      icon: "pencil", keybinding: shortcuts.edit },
     ...(series ? [{ id: "series", label: "Edit Entire Series" }] : []),
-    { id: "copy", label: "Duplicate" },
-    remove(
-      "delete",
-      series ? "Delete This Occurrence" : e.repeat === "never" ? "Delete Event" : "Delete Entire Series",
-      e.title,
-    ),
+    { id: "copy", label: "Duplicate", icon: "copy", keybinding: shortcuts.duplicate },
+    {
+      ...remove("delete", series ? "Delete This Occurrence" : e.repeat === "never" ? "Delete Event" : "Delete Entire Series", e.title),
+      keybinding: series || e.repeat === "never" ? shortcuts.delete : undefined,
+    },
     ...(series ? [remove("deleteSeries", "Delete Entire Series", e.title)] : []),
   ];
 }
@@ -98,13 +99,15 @@ async function pick(s: State, ctx: CommandContext) {
 }
 function render(s: State): PluginView {
   const { data, draft: e, group: g, preview } = s;
+  const submitLabel = e ? "Save Event" : "Save Calendar";
   const common = {
     kind: "form" as const,
     canGoBack: !s.direct || s.mode === "search",
     dirty: s.original !== JSON.stringify(e ?? g),
     confirmLeave: {},
     submitActionId: "save",
-    submitLabel: "Save",
+    submitLabel,
+    actions: [{ id: "save", label: submitLabel, keybinding: shortcuts.save }],
     notice: s.error,
   };
   const calendars = data.calendars.map((c) => ({ label: c.name, value: c.id, color: c.color }));
@@ -384,9 +387,9 @@ function render(s: State): PluginView {
     events,
     filter,
     status,
-    headerActions: [{ id: "search", label: "Search", icon: "search" }, create],
+    headerActions: [search, create],
     primaryAction: create,
-    actions: [create, { id: "search", label: "Search Events" }, manage, importAction],
+    actions: [create, search, manage, importAction],
   };
 }
 

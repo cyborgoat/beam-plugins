@@ -17,14 +17,17 @@ export function modifiedLabel(modified: number, today: Date) {
 export function hasTag(tags: string[] | string, value: string) {
   return (typeof tags === "string" ? parseTags(tags) : tags).some(tag => tag.toLowerCase() === value.toLowerCase());
 }
+export function pinAction(pinned: boolean) {
+  return { id: "pin", label: pinned ? "Unpin" : "Pin", icon: pinned ? "star-filled" : "star", group: 1, showOnHover: !pinned };
+}
+
 export function actions(s: State, item: WorkspaceItem): ActionItem[] {
-  const pinned = s.pins.has(item.id);
-  const pinAction = { id: "pin", label: pinned ? "Unpin" : "Pin", icon: "star", group: 1 };
-  if (item.problem || item.metadataError) return [open, reveal, pinAction];
+  const pin = pinAction(s.pins.has(item.id));
+  if (item.problem || item.metadataError) return [open, reveal, pin];
   return [
     edit,
     { id: "title", label: "Rename", keybinding: shortcuts.rename },
-    pinAction,
+    pin,
     { id: "copy", label: "Copy Markdown", keybinding: shortcuts.copy, group: 2 },
     { ...duplicate, label: "Duplicate", group: 2 }, open, reveal,
     { ...trashNote(item.path), keybinding: shortcuts.delete, group: 4, payload: item.revision },

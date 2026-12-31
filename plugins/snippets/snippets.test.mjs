@@ -35,8 +35,11 @@ async function snippets(t, overrides = {}, preferences = {}) {
 
 test("an older code snippet opens with editable defaults and validates before leaving", async t => {
   const w = await snippets(t, { format: "Code", language: undefined, category: undefined });
-  await w.update();
-  const edit = await w.update({ type: "action", actionId: "snippet.edit", itemId: w.item.id });
+  const row = (await w.update()).sections[0].items[0];
+  assert.equal(row.actions[0].id, "copy");
+  assert.equal(row.openAction.id, "snippet.edit");
+  assert.equal(row.trailingAction.id, "pin");
+  const edit = await w.update({ type: "action", actionId: row.openAction.id, itemId: w.item.id });
   assert.ok(edit.confirmLeave);
   assert.equal(edit.dirty, false);
   for (const id of ["language", "category"]) assert.equal(edit.fields.find(f => f.id === id).value, "");

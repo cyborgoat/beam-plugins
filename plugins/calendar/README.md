@@ -9,6 +9,12 @@ Open **Calendar** or type `cal today`. Pick a date to see the agenda from that d
 - Search titles, locations and notes with `cal search`. Search results show each series once.
 - Add **Today’s Agenda** or **Month** under **Settings → Widgets**. Filter each separately. The agenda shows times and calendar colors beside each event. Use the arrows to browse months, the month name to return to today and a date to open its agenda.
 
+## Shortcuts
+
+Use ⌘ on Mac or Ctrl on Windows. Press ⌘F / Ctrl+F to search, ⌘⇧F / Ctrl+Shift+F to filter calendars, and ⌘N / Ctrl+N for a new event. Enter opens details. Use ⌘E / Ctrl+E to edit, ⌘D / Ctrl+D to duplicate and ⌘S / Ctrl+S to save. Enter in Notes adds a line.
+
+With an empty search, ⌘⌫ on Mac or Delete on Windows requests deletion of a single event or occurrence. To remove an entire series, choose **Delete Entire Series** in Actions and confirm.
+
 ## Import
 
 Use `cal import` to pick an .ics file up to 2 MB. Review the event count and sample before choosing a destination. Imports skip duplicate UIDs, cancelled events and unsupported recurrence rules such as multiple weekdays, counts or separate overrides. Imported reminders are off. Times convert to local time, and repetitions follow the local clock. There is no account or sync.

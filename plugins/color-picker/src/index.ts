@@ -1,4 +1,4 @@
-import { defineCommand, definePlugin, type FormField } from "@x21labs/beam-plugin-sdk";
+import { defineCommand, definePlugin, shortcuts, type FormField } from "@x21labs/beam-plugin-sdk";
 import { formats } from "./colors.ts";
 
 type Format = "HEX" | "RGB" | "HSL";
@@ -28,7 +28,9 @@ const open = defineCommand<State>({
     return {
       canGoBack: false, kind: "form", title: "Color Picker", fields,
       outputs: values ? actions.map(action => ({
-        label: action.id, value: values[action.id], action, highlighted: action.id === output,
+        label: action.id, value: values[action.id],
+        action: action.id === output ? { ...action, keybinding: shortcuts.submit } : action,
+        highlighted: action.id === output,
       })) : undefined,
       errors: values ? undefined : { input: "Try #08F, rgb(0, 136, 255) or hsl(208, 100%, 50%)." },
       submitActionId: values ? "copy" : pickColor.id,

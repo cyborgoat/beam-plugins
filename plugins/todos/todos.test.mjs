@@ -130,17 +130,18 @@ test("launcher suggestions open the matching view with launcher preferences", as
   }
 });
 
-test("task deletion shares the platform shortcut and leaves group deletion alone", async t => {
+test("single, batch and group deletion use the platform shortcut", async t => {
   const w = await worker(t);
   const list = await w.mount();
-  const expected = /Win/.test(navigator.platform) ? "mod+KeyD" : /Mac/.test(navigator.platform) ? "mod+Backspace" : "Delete";
+  const expected = /Mac/.test(navigator.platform) ? "mod+Backspace" : "Delete";
+  assert.ok(![...rows(list)[0].actions, ...list.batchActions, ...list.actions].some(action => action.keybinding === "mod+KeyD"));
   for (const action of [rows(list)[0].actions.find(a => a.id === "todo.delete"), list.batchActions.find(a => a.id === "batch.delete")]) {
     assert.equal(action.keybinding, expected);
     assert.ok(action.confirmation);
   }
   const groups = await w.event({ type: "filter_change", value: "lists.manage" });
   const remove = rows(groups).flatMap(row => row.actions).find(a => a.id === "lists.delete");
-  assert.equal(remove.keybinding, /Mac/.test(navigator.platform) ? "mod+Backspace" : "Delete");
+  assert.equal(remove.keybinding, expected);
 });
 
 function completedSection(view) {

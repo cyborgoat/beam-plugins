@@ -39,7 +39,7 @@ export function renderManager(data: TodoData, { search, draft }: ListManager): L
       const isDefault = id === data.defaultListId;
       const count = counts.get(id) ?? 0;
       const taskCount = count + (count === 1 ? " task" : " tasks");
-      const rename: ActionItem = { id: "lists.rename", label: "Rename Group", icon: "tag", keybinding: shortcuts.edit };
+      const rename: ActionItem = { id: "lists.rename", label: "Rename Group", icon: "pencil", keybinding: shortcuts.edit };
       const actions = [rename];
       if (!isDefault) {
         actions.push(

@@ -7,7 +7,7 @@
   "name": "Notes",
   "primaryCommand": "list",
   "alternateNames": ["Notebook", "Quick Notes", "Quick Note"],
-  "version": "0.0.23",
+  "version": "0.0.24",
   "description": "Search and edit Markdown notes in tabs. Update Beam first to keep your existing workspace and settings.",
   "icon": "book",
   "entry": "dist/index.js",

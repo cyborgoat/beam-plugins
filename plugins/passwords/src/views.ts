@@ -9,9 +9,9 @@ const generator: GeneratorOptions = {
   groups: ["Uppercase", "Lowercase", "Numbers", "Symbols"],
   excludeSimilar: false,
 };
-const lock = { id: "lock", label: "Lock Vault", keybinding: "mod+KeyL", group: 4 };
+const lock = { id: "lock", label: "Lock Vault", icon: "lock", keybinding: "mod+KeyL", group: 4 };
 const create = { id: "new", label: "New Item", icon: "plus-circle", keybinding: shortcuts.new };
-const edit = { id: "edit", label: "Edit Item", keybinding: shortcuts.edit };
+const edit = { id: "edit", label: "Edit Item", icon: "pencil", keybinding: shortcuts.edit };
 const change = { id: "change", label: "Change Mastercode", group: 4 };
 const settings = { id: "settings", label: "Vault Settings", group: 4 };
 const switchVault = { id: "switch", label: "Switch Vault", group: 4 };
@@ -234,7 +234,7 @@ export function detail(item: Item, preview: boolean, feedback: Feedback): Detail
   return {
     kind: "detail", title: item.title, subtitle: categories[item.kind].label,
     composition: { kind: "inspector", icon: categories[item.kind].icon, footnote: updated(item.updatedAt),
-      actions: [favorite(item), { ...edit, icon: "pencil" }] },
+      actions: [favorite(item), edit] },
     metadata,
     body: !shown.length ? "No fields saved yet." : undefined,
     bodyFormat: "text",

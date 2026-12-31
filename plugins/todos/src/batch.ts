@@ -2,7 +2,6 @@ import { parseTags, shortcuts, type ActionItem, type FormField, type FormView, t
 import { addDaysIso, listColor, normalizePriority, PRIORITY_LABEL, taskTags, todayIso,
   type BatchDraft, type BatchField, type TodoItem, type TodoState } from "./model.ts";
 import { anchor, scheduleErrors, toggleTask } from "./schedule.ts";
-import { deleteTaskShortcut } from "./actions.ts";
 import { formActions } from "./views/form.ts";
 
 const labels = {
@@ -23,7 +22,7 @@ export const batchActions: (ActionItem & { completed?: boolean })[] = [
   { id: "batch.clearReminder", label: "Clear Reminders", completed: false, group: 1,
     confirmation: { title: "Clear reminders?", description: "Cancel reminders for the selected open tasks.", confirmLabel: "Clear Reminders" } },
   { id: "batch.delete", label: "Delete Selected", style: "destructive", icon: "trash", group: 2,
-    keybinding: deleteTaskShortcut, confirmation: { title: "Delete selected tasks?",
+    keybinding: shortcuts.delete, confirmation: { title: "Delete selected tasks?",
       description: "This permanently deletes the tasks and their subtasks. Deleting a repeating task stops future occurrences.",
       confirmLabel: "Delete ({count})" } },
 ];

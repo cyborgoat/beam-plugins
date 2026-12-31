@@ -134,6 +134,7 @@ test("a draft survives detaching, repeated saves, a rename and an external edit"
   assert.equal((await last()).sections[0].items[0].actions.find(a => a.id === "trash").payload, "4");
   const actions = selected.sections[0].items[0].actions;
   assert.equal(actions[0].id, "note.edit");
+  assert.equal(selected.sections[0].items[0].trailingAction.id, "pin");
   assert.ok(!actions.some(action => action.id === "view"));
   event({ type: "action", actionId: actions[0].id, itemId: "3" });
   const opened = await last();
