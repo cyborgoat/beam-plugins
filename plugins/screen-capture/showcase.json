@@ -1,17 +1,17 @@
 {
-  "about": "Capture a full display or drag to select an area. Take a PNG screenshot or record a GIF up to 60 seconds long. Review the result before copying or saving it, or skip the preview in settings. Requires Beam 0.2.9 or later.",
+  "about": "Capture a display or drag to select a region. Take a PNG screenshot or record a GIF up to 60 seconds long. Review the result before copying or saving it, or skip the preview in settings. Update Beam for nested commands. Use cap show on Beam 0.2.9 and later.",
   "examples": [
     {
       "input": "cap show",
       "description": "Choose the display and capture mode."
     },
     {
-      "input": "cap area",
-      "description": "Select an area for a screenshot."
+      "input": "cap screenshot region",
+      "description": "Select a region for a screenshot."
     },
     {
-      "input": "cap region",
-      "description": "Record part of a display as a GIF."
+      "input": "cap gif region",
+      "description": "Select a region to record as a GIF."
     }
   ],
   "previews": [

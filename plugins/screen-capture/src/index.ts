@@ -9,7 +9,7 @@ const guide = defineCommand<void>({
       kind: "detail",
       title: "Screen Capture",
       metadata: [],
-      body: "Start Screen Capture from Beam search to choose a display or select an area.",
+      body: "Search for cap show to open the capture bar. Type cap screenshot or cap gif to choose a display or region.",
     };
   },
 });

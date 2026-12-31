@@ -2,11 +2,11 @@
 
 Requires Beam 0.2.9 or later.
 
-Open **Calendar** or type `cal today`. Pick a date to see the agenda from that day onward. Filter by one or more calendars. Use **Actions → Manage Calendars** to add, recolor or choose a default calendar. Move events before deleting an empty calendar.
+Open **Calendar** with `cal list` or `cal show`. Type `cal today` for today’s schedule. Pick a date to see the agenda from that day onward. Filter by one or more calendars. Use **Actions → Manage Calendars** to add, recolor or choose a default calendar. Move events before deleting an empty calendar.
 
-- Use `cal new Team review` for a timed or all-day event. For an all-day event, select the last included day. Reminders count back from 9 AM for all-day events. Keep Beam running for alerts.
+- Use `cal new Team review` or `cal add Team review` for a timed or all-day event. For an all-day event, select the last included day. Reminders count back from 9 AM for all-day events. Keep Beam running for alerts.
 - Repeat daily, weekly, monthly or yearly with an optional last date. Missing dates such as February 30 are skipped. Open an occurrence in the agenda to edit or delete that date or the entire series. Editing one date creates an independent exception. Deleting the series also deletes its exceptions.
-- Search titles, locations and notes with `cal search`. Search results show each series once.
+- Search titles, locations and notes with `cal search` or `cal find`. Search results show each series once.
 - Add **Today’s Agenda** or **Month** under **Settings → Widgets**. Filter each separately. The agenda shows times and calendar colors beside each event. Use the arrows to browse months, the month name to return to today and a date to open its agenda.
 
 ## Shortcuts

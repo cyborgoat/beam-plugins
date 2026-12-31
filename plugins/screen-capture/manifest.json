@@ -2,7 +2,7 @@
   "apiVersion": 1,
   "id": "screen-capture",
   "name": "Screen Capture",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "primaryCommand": "open",
   "alternateNames": ["Screenshot", "Screen Recording", "Snipping Tool", "GIF Recorder"],
   "description": "Take screenshots and record short GIFs. Copy the result or save it to a file.",
@@ -59,7 +59,13 @@
   ],
   "aliasGroup": {
     "alias": "cap",
-    "subcommands": { "open": ["show"], "full": ["full"], "area": ["area"], "gif": ["gif"], "region": ["region"] }
+    "subcommands": { "open": ["show"] }
+  },
+  "subcommandPaths": {
+    "full": ["screenshot display", "screenshot full"],
+    "area": ["screenshot region", "screenshot area"],
+    "gif": ["gif display", "gif full"],
+    "region": ["gif region", "gif area"]
   },
   "commands": [
     {
@@ -72,32 +78,36 @@
     {
       "id": "full",
       "capture": "display",
-      "name": "Screenshot Full Display",
+      "name": "Screenshot Display",
+      "subtitle": "Capture the entire display under the pointer.",
       "keywords": ["screenshot", "screen", "full"],
       "acceptsArgument": false
     },
     {
       "id": "area",
       "capture": "area",
-      "name": "Screenshot Selected Area",
-      "keywords": ["snip", "screenshot", "region"],
+      "name": "Screenshot Region",
+      "subtitle": "Select a region to capture as a PNG.",
+      "keywords": ["snip", "screenshot", "region", "selected area"],
       "acceptsArgument": false
     },
     {
       "id": "gif",
       "capture": "gif-display",
       "name": "Record Display as GIF",
-      "keywords": ["record", "screen", "gif"],
+      "subtitle": "Record the entire display under the pointer.",
+      "keywords": ["record", "screen", "gif", "full display"],
       "acceptsArgument": false
     },
     {
       "id": "region",
       "capture": "gif-area",
-      "name": "Record Area as GIF",
-      "keywords": ["record", "region", "gif"],
+      "name": "Record Region as GIF",
+      "subtitle": "Select a region to record as a GIF.",
+      "keywords": ["record", "region", "gif", "area"],
       "acceptsArgument": false
     }
   ],
-  "searchExample": { "commandId": "open", "description": "Choose a screenshot or GIF and the area to capture." },
+  "searchExample": { "commandId": "open", "description": "Choose a screenshot or GIF and the region to capture." },
   "showcase": "showcase.json"
 }

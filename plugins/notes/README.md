@@ -13,9 +13,9 @@ Compatible updates and reinstalls keep your workspace folder automatically. If y
 | `note`, `quick notes` or `quick note` | Open **Notes** to browse notes |
 | `notes` | Show both commands |
 | `notes list` or `notes show` | Choose **Open Notes** |
-| `notes list meeting` | Find notes matching “meeting” |
+| `notes search meeting` or `notes find meeting` | Find notes matching “meeting” |
 | `notes show Work #release` | Search for release notes in Work |
-| `notes new` | Open **New Note** |
+| `notes new` or `notes add` | Open **New Note** |
 | `notes new Project ideas` | Start a note titled “Project ideas” |
 
 Change the prefix or edit the comma-separated subcommands in **Settings → Plugins → Notes → Commands**.

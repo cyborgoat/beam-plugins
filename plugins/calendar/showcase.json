@@ -1,6 +1,7 @@
 {
   "about": "Choose a day to see what’s coming up across your calendars. Set reminders, repeat events and make exceptions for individual dates. Import .ics files locally or enable Beam AI to find openings and propose changes for your review. Requires Beam 0.2.9 or later.",
   "examples": [
+    { "input": "cal list", "description": "Browse the calendar." },
     {
       "input": "cal today",
       "description": "See today’s schedule."

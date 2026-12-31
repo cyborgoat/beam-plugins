@@ -6,7 +6,7 @@
   "name": "Todos",
   "primaryCommand": "list",
   "alternateNames": ["Todo", "Task", "Tasks"],
-  "version": "0.0.24",
+  "version": "0.0.25",
   "description": "Plan tasks with a calendar, reminders and subtasks. Desktop widgets and editor controls require Beam 0.1.22 or later.",
   "icon": "check-square",
   "entry": "dist/index.js",
@@ -88,8 +88,8 @@
   "aliasGroup": {
     "alias": "td",
     "subcommands": {
-      "add": ["new"],
-      "list": ["list", "show"],
+      "add": ["new", "add"],
+      "list": ["list", "show", "search", "find"],
       "today": ["today"],
       "upcoming": ["upcoming"],
       "all": ["all"]

@@ -21,14 +21,14 @@ The panel fits its content up to 820 px or the available screen height, then scr
 | `Upcoming Tasks` or `td upcoming` | Open the **Upcoming** calendar |
 | `All Tasks` or `td all` | Open **All Tasks** |
 | `td` | Show available Todo commands |
-| `td new` | Open **Add Todo** |
+| `td new` or `td add` | Open **Add Todo** |
 | `td new Buy milk` | Start a task titled “Buy milk” |
 | `td list` or `td show` | Open **Todos** |
-| `td list groceries` or `td show groceries` | Search your tasks for “groceries” |
+| `td search groceries` or `td find groceries` | Search your tasks for “groceries” |
 
 Start typing a view name, such as `tod`, `upc` or `all t`, and choose the matching suggestion.
 
-Use **Settings → Plugins → Todos → Commands** to change the main alias or edit the comma-separated subcommands. To create a task, include `new` before the title. Unrecognized text after `td` never becomes a task title.
+Use **Settings → Plugins → Todos → Commands** to change the main alias or edit the comma-separated subcommands. You can still search with `td list groceries` or `td show groceries`. To create a task, include `new` or `add` before the title. Unrecognized text after `td` never becomes a task title.
 
 ## Desktop widgets
 

@@ -37,6 +37,8 @@ Follow the [developer guide](https://github.com/x21labs/beam/blob/main/docs/plug
 
 After installing [Todos](plugins/todos), search for `todo`, `todos`, `task` or `tasks` to open **Todos** with Enter. **Add Todo** appears with **Todos** on the right. Search for `Open Todos` to find the main command by its full title. Shortcuts such as `td new Buy milk` still go straight to a command.
 
+Type a group such as `td`, `notes` or `cap gif` to see its commands. When several match, select one with the arrow keys or a click before pressing Enter. You can also keep typing to narrow the list. For example, `cap gif region` records a selected region and `cap screenshot display` captures a still image.
+
 Set `primaryCommand` in the plugin manifest to the command ID that opens the plugin. Beam uses the only command by default. For a plugin with several commands, omitting the field keeps each result under its own command title. Use `alternateNames` for additional exact names such as `["Todo"]`. See the [manifest guide](https://github.com/x21labs/beam/blob/main/docs/plugin-developer-guide.md#manifestjson).
 
 ## List preferences

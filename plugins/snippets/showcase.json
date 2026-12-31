@@ -2,7 +2,7 @@
   "about": "Search by title, category, language or content. Press Enter to copy a snippet. For a template, fill in the named fields and copy the finished text.",
   "examples": [
     {
-      "input": "sn list signature",
+      "input": "sn search signature",
       "description": "Press Enter to search Snippets for “signature”."
     },
     {

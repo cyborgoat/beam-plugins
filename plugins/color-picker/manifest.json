@@ -4,7 +4,7 @@
   "name": "Color Picker",
   "primaryCommand": "open",
   "alternateNames": ["ColorPicker"],
-  "version": "0.0.12",
+  "version": "0.0.13",
   "description": "Sample a screen color and copy its HEX, RGB or HSL value. Requires Beam 0.1.17 or later.",
   "icon": "sun",
   "entry": "dist/index.js",
@@ -50,7 +50,7 @@
       "name": "Color Picker",
       "alias": "color",
       "label": "Open",
-      "subtitle": "Pick a color and convert between HEX, RGB and HSL.",
+      "subtitle": "Edit a color and convert between HEX, RGB and HSL.",
       "keywords": [
         "color",
         "colour",
@@ -58,7 +58,9 @@
         "hex",
         "rgb",
         "hsl",
-        "color picker & converter"
+        "color picker & converter",
+        "convert color",
+        "edit color"
       ],
       "acceptsArgument": false
     },
@@ -67,8 +69,8 @@
       "name": "Pick Color from Screen",
       "alias": "pick",
       "label": "Pick Color",
-      "subtitle": "Select a pixel and copy the color.",
-      "keywords": ["eyedropper", "sampler", "pipette"],
+      "subtitle": "Sample a screen pixel and copy your preferred color format.",
+      "keywords": ["eyedropper", "sampler", "pipette", "sample color", "pick pixel", "screen color"],
       "acceptsArgument": false
     }
   ],

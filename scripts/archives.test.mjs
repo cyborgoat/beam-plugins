@@ -6,6 +6,37 @@ import { runInNewContext } from "node:vm";
 import { unzipSync } from "fflate";
 import { packageFiles, validateManifest } from "@x21labs/beam-plugin-sdk/manifest";
 
+test("registry aliases are unique and grouped examples resolve to a single command", () => {
+  const owners = new Map();
+  for (const folder of readdirSync("plugins")) {
+    const root = join("plugins", folder);
+    if (!existsSync(join(root, "manifest.json"))) continue;
+    const spec = JSON.parse(readFileSync(join(root, "manifest.json")));
+    const group = spec.aliasGroup;
+    const items = spec.registeredCommands?.initial.filter(item => item.enabled) ?? [];
+    const aliases = [group?.alias, ...spec.commands.map(c => c.alias), ...items.map(i => i.alias)];
+    for (const alias of aliases.filter(Boolean)) {
+      const key = alias.toLowerCase();
+      assert.ok(!owners.has(key), key + " claimed by " + owners.get(key) + " and " + folder);
+      owners.set(key, folder);
+    }
+    if (!group) continue;
+    const shortcuts = spec.commands.flatMap(command => {
+      const paths = [...(group.subcommands[command.id] ?? []), ...(spec.subcommandPaths?.[command.id] ?? [])];
+      assert.ok(paths.length, folder + " missing shortcut for " + command.id);
+      return paths.map(path => ({ text: (group.alias + " " + path).toLowerCase(), command }));
+    });
+    const examples = spec.showcase && JSON.parse(readFileSync(join(root, spec.showcase))).examples;
+    for (const example of examples ?? []) {
+      const input = example.input.toLowerCase();
+      if (input.split(" ")[0] !== group.alias.toLowerCase()) continue;
+      const matches = shortcuts.filter(({ text, command }) =>
+        input === text || (command.acceptsArgument !== false && input.startsWith(text + " ")));
+      assert.equal(matches.length, 1, input);
+    }
+  }
+});
+
 for (const folder of readdirSync("plugins")) {
   const root = join("plugins", folder);
   if (!existsSync(join(root, "manifest.json"))) continue;

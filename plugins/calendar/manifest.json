@@ -2,7 +2,7 @@
   "apiVersion": 1,
   "id": "calendar",
   "name": "Calendar",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "description": "Plan your day with local events, reminders, calendar widgets and Beam AI.",
   "primaryCommand": "open",
   "alternateNames": ["Agenda", "Schedule", "Planner"],
@@ -29,7 +29,7 @@
   "aliasGroup": {
     "alias": "cal",
     "subcommands": {
-      "open": ["show"],
+      "open": ["show", "list"],
       "today": ["today"],
       "new": ["new", "add"],
       "search": ["search", "find"],

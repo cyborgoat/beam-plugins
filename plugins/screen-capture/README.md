@@ -1,15 +1,21 @@
 # Screen Capture
 
-Requires Beam 0.2.9 or later.
+The capture toolbar requires Beam 0.2.9 or later. Update Beam for nested commands. On older versions use `cap show`.
 
-Open **Screen Capture** or type `cap show`. The bar starts on the display under the pointer. Choose **Full** or **Area** under **Screenshot** or **GIF** to start immediately. Open **Options** to switch displays, adjust GIF recording or choose what happens after capture. These choices apply to this session. Set permanent defaults under **Settings → Plugins**.
+Open **Screen Capture** or type `cap show`. The bar starts on the display under the pointer. Choose **Display** or **Region** under **Screenshot** or **GIF** to start immediately. Open **Options** to switch displays, adjust GIF recording or choose what happens after capture. These choices apply to this session. Set permanent defaults under **Settings → Plugins**.
 
 | Command | Result |
 | --- | --- |
-| `cap full` | Take a PNG screenshot of the display under the pointer |
-| `cap area` | Select an area for a screenshot |
-| `cap gif` | Record the display under the pointer |
-| `cap region` | Record a selected area |
+| `cap` | Browse all capture commands |
+| `cap show` | Open the capture toolbar |
+| `cap screenshot` | Choose a screenshot target |
+| `cap screenshot display` | Take a PNG screenshot of the display under the pointer |
+| `cap screenshot region` | Select a region for a screenshot |
+| `cap gif` | Choose a GIF recording target |
+| `cap gif display` | Record the display under the pointer |
+| `cap gif region` | Record a selected region |
+
+When several commands match, select one with the arrow keys or a click, then press Enter. You can also narrow the results by typing more, such as `cap gif r`. Use `full` for `display` or `area` for `region` after the format. The old target-only shortcuts are retired.
 
 Drag to select, move the box or adjust its corners. Confirm with Enter. A ring counts down for three seconds before GIF recording begins. Stop early with the square button or press Esc to cancel.
 

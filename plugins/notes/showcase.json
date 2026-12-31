@@ -6,7 +6,7 @@
       "description": "Browse your notes or choose a Markdown folder to get started."
     },
     {
-      "input": "notes show Work #release",
+      "input": "notes search Work #release",
       "description": "Search for release notes in Work."
     },
     {

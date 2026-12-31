@@ -11,9 +11,11 @@ Content starts with room for 12 lines. In Beam 0.2.8 or later, leaving an edited
 | `snippets` or `snippet` | Open **Snippets** to browse saved snippets |
 | `sn` | Show both commands |
 | `sn list` or `sn show` | Open **List Snippets** |
-| `sn list signature` or `sn show signature` | Find snippets matching “signature” |
-| `sn new` | Open **New Snippet** |
+| `sn search signature` or `sn find signature` | Find snippets matching “signature” |
+| `sn new` or `sn add` | Open **New Snippet** |
 | `sn new Signature` | Start a snippet titled “Signature” |
+
+You can still search with `sn list signature` or `sn show signature`.
 
 Change the prefix or edit the comma-separated subcommands in **Settings → Plugins → Snippets → Commands**.
 
