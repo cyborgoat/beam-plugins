@@ -47,7 +47,7 @@ Use the **…** menu for either widget in Settings to change its size or reset i
 
 ## Manage groups
 
-In **Add Todo** or **Edit Todo**, open **Group → New Group…**. Enter a name and choose **Create Group**. The new group is saved and selected in your draft. Save the task to apply the assignment.
+In **Add Todo** or **Edit Todo**, open **Group → New Group…**. Enter a name and choose **Create Group**. The new group is saved and selected in your draft. Press Enter in the title or notes to save the assignment.
 
 From the task list, **All Groups → New Group…** creates a group and filters to it. Choose **All Groups → Manage Groups…** to manage Inbox, Work, Personal and your own groups. In Manage Groups, use **New Group** (⌘N / Ctrl+N) to create another group. Press Enter on a group to rename it. The number beside each group includes completed tasks.
 
@@ -65,7 +65,7 @@ Search with `td list #release` or combine terms like `review #release #design`. 
 
 ## Subtasks
 
-Choose **Add subtask** in a task. Enter creates the next step and Backspace removes an empty one. Use the arrows on a row or Option/Alt with ↑ or ↓ to move it. Save the task to keep your changes. Search includes subtask titles.
+Choose **Add subtask** in a task. Enter creates the next step and Backspace removes an empty one. Use the arrows on a row or Option/Alt with ↑ or ↓ to move it. Press Enter in the task title or notes to keep your changes. Search includes subtask titles.
 
 The list shows completed steps next to the task, such as **2/4**. Checking every step leaves the parent open. If you complete the parent first, choose **Complete All** to finish its remaining steps too.
 
@@ -87,11 +87,17 @@ The reminders permission lets Beam show the task title, group and due date on sc
 
 In Beam 0.2.8 or later, leaving an edited task, group or bulk edit lets you choose **Save**, **Discard** or **Cancel**. This also applies when Beam would hide or a widget opens another task. Save runs the usual checks. If you create a group while editing a task, Beam asks about each edited item separately. Restoring the original task values clears the prompt.
 
-In **Todos**, click a row to select it or double-click it to open **Edit Todo**. The row checkbox changes completion immediately. In **Edit Todo**, choose **Mark as Done** or **Reopen** in the footer to save your edits and change the task’s status. The editor stays open. A blue circle beside the title means **Open**. A green check means **Completed**. For a repeating task, you stay on the occurrence you completed. **Save Changes** keeps the current status and returns to the list. To delete the task, click the trash icon beside the completion button in the footer and confirm. Set priority and due date in the same editor. Completed tasks move to **Completed** by default, and **All Groups → Show Completed** controls their visibility. Enter opens the editor by default and follows any saved **Primary Enter action** preference.
+In **Todos**, click a row to select it or double-click it to open **Edit Todo**. The row checkbox changes completion immediately. In **Add Todo** or **Edit Todo**, press Enter in the title or notes to save and return to the list. **Finish Editing** keeps the current status and skips saving if nothing changed. Click the round checkbox beside the title to complete or reopen a task. Completed tasks show a filled check and a struck-through title in the editor and task list. The checkbox, **Complete** or **Reopen** in the footer, and ⌘Enter / Ctrl+Enter save pending edits and keep the editor open. Press Enter in the title or notes to return to the list.
+
+If you press Esc, go back or click away while the launcher would hide, Beam asks about unsaved edits. **Save** keeps the changes, **Discard** leaves them behind and **Cancel** keeps the editor open. If a field is invalid or saving fails, your draft stays open.
+
+To delete the task, click the trash icon beside the completion button in the footer and confirm. Set priority and due date in the same editor. Completed tasks move to **Completed** by default, and **All Groups → Show Completed** controls their visibility. Enter opens the editor by default and follows any saved **Primary Enter action** preference.
 
 | Shortcut in Todos | Action |
 | --- | --- |
-| Enter | Edit the selected task or toggle completion, according to your settings |
+| Enter in the list | Edit the selected task or toggle completion, according to your settings |
+| Enter in the title or notes | Save and return to the list |
+| Shift+Enter in notes | Insert a line break |
 | ⌘N / Ctrl+N | Add todo |
 | ⌘E / Ctrl+E | Edit task |
 | ⌘C / Ctrl+C | Copy task title when no text is selected |
@@ -126,7 +132,7 @@ Enable **Allow agent tool calls** and **Todos** under **Settings → Beam AI →
 
 Try “Create a weekly Friday task with a Thursday reminder at 9 AM and subtasks for drafting and reviewing.” Review the proposed schedule and checklist before applying it. Undoing a supported change also restores the previous schedule.
 
-Search, read, create, edit, move, complete, reopen or delete tasks. You can also create, rename and delete groups or change the default. The model can receive saved task details, including private notes. An approved change is already saved. A clean task shows **Done**. Use **Done** or Back to return to the list without writing again. If you’re editing a different field, your draft stays open and **Save Changes** saves your edits. If you and Beam AI change the same field differently or the task is deleted, use **Save a Copy** to keep your draft. Expand proposed edits to review them and uncheck any you want to skip. Multiple task deletions proposed together have their own review. Uncheck any tasks you want to keep. Approved changes appear immediately. If a new task falls outside Today or Upcoming, the unfiltered view switches to All Tasks. Active searches and filters stay in place. Removing a group moves its tasks to the default group. Set a different default before deleting the current one.
+Search, read, create, edit, move, complete, reopen or delete tasks. You can also create, rename and delete groups or change the default. The model can receive saved task details, including private notes. An approved change is already saved. If there are no pending edits, use **Finish Editing** or Back to return to the list without writing again. If you’re editing a different field, your draft stays open. Press Enter in the title or notes to save your edits. If you and Beam AI change the same field differently or the task is deleted, use **Save a Copy** to keep your draft. Expand proposed edits to review them and uncheck any you want to skip. Multiple task deletions proposed together have their own review. Uncheck any tasks you want to keep. Approved changes appear immediately. If a new task falls outside Today or Upcoming, the unfiltered view switches to All Tasks. Active searches and filters stay in place. Removing a group moves its tasks to the default group. Set a different default before deleting the current one.
 
 ## Move scheduled tasks with Beam AI
 

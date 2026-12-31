@@ -57,7 +57,7 @@ async function worker(t, tasks = legacy) {
     failSave: reason => { saveError = reason; },
     saved: () => JSON.parse(store.get("todos:v2")),
     mount: async (commandId = "list", preferences = {}, argument = null, mode = "all") => {
-      const view = await render({ type: "mount", commandId, preferences, argument, capabilities: ["sortControl", "sectionDisclosure"] });
+      const view = await render({ type: "mount", commandId, preferences, argument, capabilities: ["sortControl", "sectionDisclosure", "enterSubmit"] });
       return (view.kind === "list" || view.kind === "calendar") && mode === "all" ? event({ type: "control_change", controlId: "mode", value: "all" }) : view;
     },
     action: (actionId, itemId, confirmed) => event({ type: "action", actionId, itemId, confirmed }),
@@ -283,11 +283,11 @@ test("batch edits affect only selected rows and validate the entire selection be
   assert.ok(w.saved().todos.some(t => t.id === "c"));
 });
 
-test("clean AI edits use Done and Back without another write, including repeated updates and undo", async t => {
+test("clean AI edits use Finish Editing and Back without another write, including repeated updates and undo", async t => {
   const w = await worker(t);
   await w.mount();
   const initial = await w.action("todo.edit", "a");
-  assert.equal(initial.submitLabel, "Done");
+  assert.equal(initial.submitLabel, "Finish Editing");
   const saved = w.saved();
   const refresh = async title => {
     saved.todos[0].title = title;
@@ -296,7 +296,7 @@ test("clean AI edits use Done and Back without another write, including repeated
     const form = await w.event({ type: "agent_data_change", changeType: "update", affectedIds: ["a"] });
     assert.equal(form.fields[0].value, title);
     assert.equal(form.dirty, false);
-    assert.equal(form.submitLabel, "Done");
+    assert.equal(form.submitLabel, "Finish Editing");
     assert.equal(form.actions.find(a => a.id === "form.cancel").confirmation, undefined);
   };
   await refresh("After one edit");
@@ -327,13 +327,13 @@ test("local edits survive independent AI changes and become clean when the value
     assert.equal(form.fields.find(f => f.id === "notes").value, "AI notes");
     assert.equal(form.fields.find(f => f.id === "priority").value, "low");
     assert.equal(form.dirty, true);
-    assert.equal(form.submitLabel, "Save Changes");
+    assert.equal(form.submitLabel, "Finish Editing");
     assert.equal(form.notice, undefined);
   }
   saved.todos[0].title = "Local title";
   const matched = await refresh();
   assert.equal(matched.dirty, false);
-  assert.equal(matched.submitLabel, "Done");
+  assert.equal(matched.submitLabel, "Finish Editing");
   await w.field("notes", "Local notes");
   saved.todos.shift();
   const deleted = await refresh();
@@ -384,13 +384,20 @@ test("migrates once and opens the editor directly, preserving task context", asy
   await w.event({ type: "search_change", value: "keys" });
   const edit = await w.action(row.openAction.id, row.id);
   assert.equal(edit.title, "Edit Todo");
-  assert.deepEqual(edit.statusBadge, { label: "Open", icon: "circle", color: "blue" });
+  assert.deepEqual(edit.statusBadge, { checkbox: { actionId: "form.toggle", checked: false }, label: "Open", icon: "circle", color: "blue" });
   assert.equal(listField(edit).value, data.defaultListId);
-  assert.equal((await w.field("notes", "Tomorrow")).dirty, true);
+  const changed = await w.field("notes", "Tomorrow");
+  assert.equal(changed.dirty, true);
+  assert.equal(changed.confirmLeave.cancelActionId, "form.cancel");
+  assert.equal(changed.submitLabel, "Finish Editing");
+  assert.equal(changed.actions.find(a => a.id === changed.submitActionId).keybinding, "Enter");
   assert.equal((await w.back()).searchValue, "keys");
   await w.action("todo.edit", row.id);
   await w.field("notes", "This afternoon");
-  assert.equal((await w.submit()).title, "Todos");
+  const returned = await w.submit();
+  assert.equal(returned.title, "Todos");
+  assert.equal(returned.searchValue, "keys");
+  assert.equal(w.saved().todos[0].completed, false);
   const reopened = await w.mount("list", { primary_action: "Toggle Complete" });
   assert.equal(rows(reopened)[0].subtitle, "This afternoon");
   assert.equal(rows(reopened)[0].primaryAction.id, "todo.toggle");
@@ -630,15 +637,16 @@ test("an independent reminder works without a due date and the last step never c
   assert.deepEqual(w.saved().$beamReminders, []);
 });
 
-test("editor completion saves edits, preserves failed drafts and can reopen the same task", async t => {
+test("editor completion saves edits, preserves failed drafts and stays open for reopening", async t => {
   const w = await worker(t);
   const footer = view => view.actions.find(a => a.id === view.footerActionIds[0]);
   await w.mount();
   const editor = await w.action("todo.edit", "a");
   assert.ok(!editor.fields.some(field => field.id === "completed"));
-  assert.equal(footer(editor).label, "Mark as Done");
+  assert.equal(footer(editor).label, "Complete");
+  assert.equal(editor.statusBadge.checkbox.actionId, footer(editor).id);
   assert.equal(footer(editor).keybinding, "mod+Enter");
-  assert.equal(editor.actions.find(a => a.id === editor.submitActionId).keybinding, "mod+KeyS");
+  assert.equal(editor.actions.find(a => a.id === editor.submitActionId).keybinding, "Enter");
   await w.field("notes", "Collected");
   w.failSave("Storage unavailable");
   const retry = await w.action(editor.footerActionIds[0]);
@@ -647,20 +655,23 @@ test("editor completion saves edits, preserves failed drafts and can reopen the 
   assert.equal(retry.fields.find(field => field.id === "notes").value, "Collected");
   assert.equal(w.saved().todos[0].completed, false);
   w.failSave(null);
-  const completed = await w.action(retry.footerActionIds[0]);
+  const completed = await w.action(retry.statusBadge.checkbox.actionId);
   const saved = w.saved().todos[0];
   assert.equal(saved.notes, "Collected");
   assert.ok(saved.completed && saved.completedAt);
   assert.equal(completed.kind, "form");
-  assert.deepEqual(completed.statusBadge, { label: "Completed", icon: "circle-check", color: "green" });
+  assert.equal(completed.navigationKey, editor.navigationKey);
   assert.equal(completed.dirty, false);
+  assert.deepEqual(completed.statusBadge.checkbox, { actionId: "form.toggle", checked: true });
   assert.equal(footer(completed).label, "Reopen");
   assert.equal(completed.fields.find(field => field.id === "notes").value, "Collected");
-  const reopened = await w.action(completed.footerActionIds[0]);
-  assert.deepEqual(reopened.statusBadge, editor.statusBadge);
+  assert.equal((await w.field("title", "Reopened task")).dirty, true);
+  const reopened = await w.action(completed.statusBadge.checkbox.actionId);
+  assert.equal(reopened.kind, "form");
+  assert.equal(reopened.statusBadge.checkbox.checked, false);
   assert.equal(reopened.dirty, false);
-  assert.equal(footer(reopened).label, "Mark as Done");
-  assert.equal((await w.back()).kind, "list");
+  assert.equal((await w.action(reopened.submitActionId)).kind, "list");
+  assert.equal(w.saved().todos[0].title, "Reopened task");
   assert.equal(w.saved().todos[0].completed, false);
   assert.equal(w.saved().todos[0].completedAt, null);
 });
@@ -669,6 +680,7 @@ test("footer deletion requires confirmation and removes only the edited task", a
   const w = await worker(t);
   await w.mount();
   const add = await w.action("todo.new");
+  assert.equal(add.actions.find(a => a.id === add.submitActionId).keybinding, "Enter");
   assert.equal(add.statusBadge, undefined);
   assert.equal(add.footerActionIds, undefined);
   await w.back();
@@ -709,13 +721,12 @@ test("completing from a reminder confirms edited steps and advances the edited s
   assert.equal(next.dueDate, "2096-02-29");
   assert.equal(next.subtasks[0].completed, false);
   assert.deepEqual(w.saved().$beamReminders.map(r => r.at), ["2096-02-28T10:00"]);
-  assert.equal(completed.fields.find(f => f.id === "title").value, done.title);
-  assert.deepEqual(completed.statusBadge, { label: "Completed", icon: "circle-check", color: "green" });
-  assert.equal(completed.dirty, false);
+  assert.equal(completed.kind, "form");
+  assert.equal(completed.statusBadge.checkbox.checked, true);
   assert.equal(JSON.parse(completed.fields.find(f => f.id === "subtasks").value)[0].completed, true);
   const reopened = await w.action(completed.footerActionIds[0]);
-  assert.equal(reopened.statusBadge.label, "Open");
-  assert.equal((await w.submit()).kind, "list");
+  assert.equal(reopened.kind, "form");
+  assert.equal(reopened.statusBadge.checkbox.checked, false);
   assert.equal(w.saved().todos.length, 2);
   assert.equal(w.saved().todos.filter(todo => todo.repeat !== "never").length, 1);
 });

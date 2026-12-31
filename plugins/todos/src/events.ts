@@ -118,12 +118,9 @@ async function saveToggle(ctx: CommandContext, state: TodoState, todo: TodoItem,
   const { item, next } = toggleTask(todo, Date.now());
   const todos = state.todos.map(t => t.id === todo.id ? item : t);
   if (next) todos.unshift(next);
-  const updated = { ...state, todos };
-  if (state.draft?.editingId === item.id) {
-    updated.draft = editDraft(item);
-    updated.initialDraft = null;
-  }
-  return saveChange(ctx, updated,
+  // Continue editing the saved occurrence, including any completed steps and schedule changes.
+  const draft = state.draft?.editingId === item.id ? editDraft(item) : null;
+  return saveChange(ctx, { ...state, todos, draft, initialDraft: null },
     next ? "Next occurrence · " + next.dueDate : item.completed ? "Task completed" : "Task reopened", state);
 }
 

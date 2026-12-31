@@ -1,5 +1,5 @@
 import { shortcuts, type FormView, type ActionItem } from "@x21labs/beam-plugin-sdk";
-import { completionConfirmation, deleteTaskAction, newListOption } from "../actions.ts";
+import { completionConfirmation, completionLabel, deleteTaskAction, newListOption } from "../actions.ts";
 import {
   addDaysIso,
   isDraftDirty,
@@ -12,9 +12,9 @@ import {
   type TodoState,
 } from "../model.ts";
 
-export function formActions(submitLabel: string, dirty: boolean): ActionItem[] {
+export function formActions(submitLabel: string, dirty: boolean, keybinding: string = shortcuts.save): ActionItem[] {
   return [
-    { id: "form.submit", label: submitLabel, keybinding: shortcuts.save },
+    { id: "form.submit", label: submitLabel, keybinding },
     {
       id: "form.cancel",
       label: "Cancel",
@@ -29,16 +29,22 @@ export function formActions(submitLabel: string, dirty: boolean): ActionItem[] {
   ];
 }
 
-export function renderFormView(state: TodoState, draft: TodoDraft): FormView {
+export function renderFormView(state: TodoState, draft: TodoDraft, enterSubmit: boolean): FormView {
   const saved = !draft.conflict && state.todos.find(item => item.id === draft.editingId);
   const isEditing = draft.editingId !== null;
   const dirty = isDraftDirty(state, draft);
-  const submitLabel = draft.conflict ? "Save a Copy" : !isEditing ? "Add Todo" : dirty ? "Save Changes" : "Done";
-  const actions = formActions(submitLabel, dirty);
+  const submitLabel = draft.conflict ? "Save a Copy" : !isEditing ? "Add Todo" : "Finish Editing";
+  const actions = formActions(submitLabel, dirty, enterSubmit ? "Enter" : shortcuts.save);
+  const statusBadge = saved ? {
+    checkbox: { actionId: "form.toggle", checked: saved.completed },
+    label: saved.completed ? "Completed" : "Open",
+    icon: saved.completed ? "circle-check" : "circle",
+    color: saved.completed ? "green" as const : "blue" as const,
+  } : undefined;
   if (saved) {
     actions.push({
       id: "form.toggle",
-      label: saved.completed ? "Reopen" : "Mark as Done",
+      label: completionLabel(saved.completed),
       icon: saved.completed ? "undo" : "check",
       keybinding: shortcuts.submit,
       confirmation: saved.completed ? undefined : completionConfirmation(draft.title.trim(), draft.subtasks),
@@ -52,9 +58,7 @@ export function renderFormView(state: TodoState, draft: TodoDraft): FormView {
     dirty,
     notice: draft.conflict ? "This task changed or was removed. Save your edits as a copy or cancel to discard them." : undefined,
     title: isEditing ? "Edit Todo" : "Add Todo",
-    statusBadge: saved ? (saved.completed
-      ? { label: "Completed", icon: "circle-check", color: "green" }
-      : { label: "Open", icon: "circle", color: "blue" }) : undefined,
+    statusBadge,
     badge: { icon: "check-square", label: isEditing ? "Edit Todo" : "Add Todo" },
     submitLabel,
     actions,

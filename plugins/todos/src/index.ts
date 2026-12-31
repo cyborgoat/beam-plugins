@@ -48,7 +48,7 @@ const command = defineCommand<TodoState>({
         ...confirmLeave, parentDirty: !!state.draft && isDraftDirty(state, state.draft),
       } }),
       navigationKey: state.manager.draft ? "edit-list" : "lists" };
-    if (state.draft) return { confirmLeave, ...renderFormView(state, state.draft),
+    if (state.draft) return { confirmLeave, ...renderFormView(state, state.draft, ctx.capabilities.includes("enterSubmit")),
       canGoBack: !state.startedInForm, navigationKey: "edit-task" };
     return { ...renderListView(state, ctx), canGoBack: false, navigationKey: state.mode };
   },

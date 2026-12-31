@@ -14,6 +14,10 @@ export const newListOption = { value: "lists.new", label: "New Group…", icon: 
 
 export const manageListsOption = { value: "lists.manage", label: "Manage Groups…", icon: "folder" };
 
+export function completionLabel(completed: boolean) {
+  return completed ? "Reopen" : "Complete";
+}
+
 export function completionConfirmation(title: string, subtasks: TodoItem["subtasks"]): ActionItem["confirmation"] {
   const remaining = subtasks.filter(step => step.title.trim() && !step.completed).length;
   return remaining ? {
@@ -27,7 +31,7 @@ export function taskActions(todo: TodoItem, toggleFirst: boolean) {
   const toggle: ActionItem = {
     confirmation: todo.completed ? undefined : completionConfirmation(todo.title, todo.subtasks),
     id: "todo.toggle",
-    label: todo.completed ? "Mark as Incomplete" : "Mark as Completed",
+    label: completionLabel(todo.completed),
     icon: "check-square",
     keybinding: shortcuts.submit,
     payload: { id: todo.id },
