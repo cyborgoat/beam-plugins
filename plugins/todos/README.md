@@ -34,8 +34,10 @@ Use **Settings → Plugins → Todos → Commands** to change the main alias or 
 
 In **Settings → Widgets**, find the **Todos** card and enable either or both widgets. Each shows open tasks. In the footer, choose **All Groups** to check one or more groups, or reset to all. Use the sort arrows to change the order. Each widget and the launcher remember their choices separately.
 
-- **Today** sorts overdue, due-today and undated tasks together using your selected order. Overdue tasks keep their label.
+- **Today** shows overdue tasks and tasks due today in your selected order. Overdue tasks keep their label.
 - **Upcoming** starts today and shows scheduled tasks in date order.
+
+Both widgets show open tasks without a date or reminder after the scheduled tasks. Select **Undated** to collapse or expand that section. It starts expanded in each widget. Group filters and sorting apply to undated tasks too. Older versions of Beam show these tasks without a section heading.
 
 Choose **+** to add a task due today. A single selected group is prefilled. Otherwise the default group is used. The **↗** arrow opens that widget’s tab, groups and sort order in the launcher for this session, leaving your regular launcher settings intact. Scroll for more tasks. Click a title to edit or the circle to complete. Tasks with unfinished subtasks ask for confirmation. Recurring tasks advance as they do in the launcher. Changes appear in both widgets.
 

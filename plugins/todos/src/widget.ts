@@ -4,8 +4,8 @@ import { groupFilters, matchesSelection, sortOptions, sortOrder, compareGroup, f
 import { toggleTask } from "./schedule.ts";
 import { decodeTodos, snapshot } from "./storage.ts";
 
-// Footer menus are optional on Beam hosts predating widget selections.
-type TaskWidgetContext = WidgetContext & { selections?: Readonly<Record<string, string[]>> };
+// Older hosts render the same tasks as a flat list.
+type TaskWidgetContext = WidgetContext & { trailingSection?: boolean };
 
 // Keep legacy names within the host menu limit without changing saved data.
 function menuLabel(name: string) {
@@ -17,20 +17,28 @@ function taskWidget(mode: "today" | "upcoming"): WidgetDefinition {
   const argument = "beam:" + mode;
 
   function visible(task: TodoItem, today: string) {
-    return !task.completed && (upcoming ? scheduledDate(task) >= today : inToday(task, today));
+    const date = scheduledDate(task);
+    return !task.completed && (!date || (upcoming ? date >= today : inToday(task, today)));
   }
 
   return {
-    render({ record, size, preferences, page, selections }: TaskWidgetContext) {
+    render({ record, size, preferences, page, selections, trailingSection }: TaskWidgetContext) {
       const today = todayIso();
       const { lists, todos } = record === null ? { lists: [], todos: [] } : decodeTodos(record);
       const filters = groupFilters(selections?.groups, lists);
       const order = sortOrder(selections?.sort?.[0], preferences.sort_order);
-      const tasks = todos.filter(t => visible(t, today) && matchesSelection(t, filters));
-      tasks.sort((a, b) => {
+      const dated: TodoItem[] = [];
+      const undated: TodoItem[] = [];
+      for (const task of todos) {
+        if (!visible(task, today) || !matchesSelection(task, filters)) continue;
+        (scheduledDate(task) ? dated : undated).push(task);
+      }
+      dated.sort((a, b) => {
         const byDate = upcoming ? scheduledDate(a).localeCompare(scheduledDate(b)) : 0;
         return byDate || compareGroup(a, b, order);
       });
+      undated.sort((a, b) => compareGroup(a, b, order));
+      const tasks = dated.concat(undated);
       const { offset, limit } = page ?? { offset: 0, limit: size === "small" ? 3 : 5 };
       return {
         ...(selections && { controls: [
@@ -38,6 +46,9 @@ function taskWidget(mode: "today" | "upcoming"): WidgetDefinition {
             options: lists.map(l => ({ value: l.id, label: menuLabel(l.name) })), selected: filters.map(v => v.slice(5)) },
           { id: "sort", kind: "sort" as const, label: "Sort by", options: sortOptions, selected: [order] },
         ] }),
+        ...(trailingSection && undated.length > 0 && {
+          trailingSection: { label: "Undated (" + undated.length + ")", start: dated.length },
+        }),
         ...(page && { hasMore: tasks.length > offset + limit }),
         summary: tasks.length ? tasks.length + " left" : undefined,
         text: tasks.length ? undefined : filters.length ? "No matching tasks" : upcoming ? "Nothing scheduled" : "All clear for today",
@@ -46,8 +57,8 @@ function taskWidget(mode: "today" | "upcoming"): WidgetDefinition {
           const date = scheduledDate(t);
           const urgent = !!date && date < today;
           const time = date && t.reminder.startsWith(date) ? t.reminder.slice(11, 16) : undefined;
-          const detail = upcoming ? [formatShortDate(date), time].filter(Boolean).join(" · ")
-            : !date ? "No date" : urgent ? "Overdue" : time;
+          const detail = !date ? undefined : upcoming ? [formatShortDate(date), time].filter(Boolean).join(" · ")
+            : urgent ? "Overdue" : time;
           return {
             id: t.id, title: t.title, urgent, detail,
             complete: { label: "Complete", confirm: completionConfirmation(t.title, t.subtasks)?.description },

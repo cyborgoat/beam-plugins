@@ -23,11 +23,11 @@ test("Today sorts the whole list before paging, keeps overdue labels and refresh
   const card = todayWidget.render(ctx);
   assert.equal(card.summary, "8 left");
   const rest = todayWidget.render({ ...ctx, page: { offset: 5, limit: 5 } }).rows;
-  assert.deepEqual(rest.map(row => row.id), ["E", "none", "Z"]);
-  assert.equal(rest[1].detail, "No date");
-  assert.equal(rest[1].urgent, false);
-  assert.equal(rest[2].detail, "Overdue");
-  assert.equal(rest[2].urgent, true);
+  assert.deepEqual(rest.map(row => row.id), ["E", "Z", "none"]);
+  assert.equal(rest[1].detail, "Overdue");
+  assert.equal(rest[1].urgent, true);
+  assert.equal(rest[2].detail, undefined);
+  assert.equal(rest[2].urgent, false);
   const record = todayWidget.complete(ctx, "none");
   assert.equal(todayWidget.render({ ...ctx, record }).summary, "7 left");
   assert.equal(card.refreshAt, new Date().setHours(24, 0, 0, 0));
@@ -40,14 +40,14 @@ test("Today sorts the whole list before paging, keeps overdue labels and refresh
   assert.throws(() => todayWidget.render({ ...ctx, record: "{}" }));
 });
 
-test("Today applies the selected sort across overdue, current and undated tasks", () => {
+test("Today sorts overdue and current tasks together ahead of undated tasks", () => {
   const ctx = context(
     { id: "c", dueDate: addDaysIso(-1), priority: "low", createdAt: 2 },
     { id: "a", dueDate: todayIso(), priority: "medium", createdAt: 1 },
     { id: "b", priority: "high", createdAt: 3 },
   );
   for (const [order, expected] of Object.entries({
-    "Due date": "cab", Priority: "bac", "Title A–Z": "abc", "Newest first": "bca", "Oldest first": "acb",
+    "Due date": "cab", Priority: "acb", "Title A–Z": "acb", "Newest first": "cab", "Oldest first": "acb",
   })) {
     const card = todayWidget.render({ ...ctx, selections: { sort: [order] } });
     assert.equal(card.rows.map(row => row.id).join(""), expected, order);
@@ -61,16 +61,36 @@ test("Upcoming starts today, pages in date order and shares completion with Toda
     { id: "A", reminder: addDaysIso(1) + "T12:30" }, { id: "Z", dueDate: todayIso() },
   );
   const card = upcomingWidget.render(ctx);
-  assert.deepEqual(card.rows.map(r => r.detail), ["Today", "Tomorrow · 12:30"]);
+  assert.deepEqual(card.rows.map(r => r.detail), ["Today", "Tomorrow · 12:30", undefined]);
   assert.equal(card.primary.argument, "beam:upcoming");
   assert.equal(card.secondary.argument, "beam:upcoming");
   assert.equal(card.refreshAt, new Date().setHours(24, 0, 0, 0));
   assert.equal(upcomingWidget.render({ ...ctx, page: {offset: 1, limit: 1} }).rows[0].id, "A");
   assert.throws(() => upcomingWidget.complete(ctx, "previous"));
-  assert.throws(() => upcomingWidget.complete(ctx, "unscheduled"));
+  const finished = upcomingWidget.complete(ctx, "unscheduled");
+  assert.deepEqual(todayWidget.render({ ...ctx, record: finished }).rows.map(r => r.id), ["previous", "Z"]);
   const record = upcomingWidget.complete(ctx, "Z");
   assert.deepEqual(todayWidget.render({ ...ctx, record }).rows.map(r => r.id), ["previous", "unscheduled"]);
-  assert.deepEqual(upcomingWidget.render({ ...ctx, record }).rows.map(r => r.id), ["A"]);
+  assert.deepEqual(upcomingWidget.render({ ...ctx, record }).rows.map(r => r.id), ["A", "unscheduled"]);
+});
+
+test("both widgets show a single undated section across pages, including undated-only lists", () => {
+  const ctx = context({ id: "B" }, { id: "A" }, { id: "Z", dueDate: todayIso() }, { id: "done", completed: true });
+  for (const widget of [todayWidget, upcomingWidget]) {
+    const page = offset => widget.render({ ...ctx, trailingSection: true, page: { offset, limit: 1 } });
+    assert.deepEqual(page(0).trailingSection, { label: "Undated (2)", start: 1 });
+    assert.equal(page(0).summary, "3 left");
+    assert.deepEqual([0, 1, 2].map(i => page(i).rows[0].id), ["Z", "A", "B"]);
+    assert.equal(page(1).rows[0].detail, undefined);
+    assert.equal(page(2).hasMore, false);
+    const only = widget.render({ ...context({ id: "A" }), trailingSection: true });
+    assert.deepEqual(only.trailingSection, { label: "Undated (1)", start: 0 });
+    assert.equal(only.rows[0].open.argument, "beam:task:A");
+    assert.equal(widget.render({ ...context({ id: "Z", dueDate: todayIso() }), trailingSection: true }).trailingSection, undefined);
+    const legacy = widget.render(ctx);
+    assert.equal(legacy.trailingSection, undefined);
+    assert.deepEqual(legacy.rows.map(r => r.id), ["Z", "A", "B"]);
+  }
 });
 
 test("completion confirms unfinished steps and rolls the reminder forward exactly once", () => {

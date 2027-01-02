@@ -6,7 +6,7 @@
   "name": "Todos",
   "primaryCommand": "list",
   "alternateNames": ["Todo", "Task", "Tasks"],
-  "version": "0.0.26",
+  "version": "0.0.27",
   "description": "Plan tasks with a calendar, reminders and subtasks. Desktop widgets and editor controls require Beam 0.1.22 or later.",
   "icon": "check-square",
   "entry": "dist/index.js",
@@ -22,7 +22,7 @@
     {
       "id": "upcoming",
       "title": "Upcoming",
-      "description": "See open tasks scheduled for today and the days ahead in date order.",
+      "description": "See tasks scheduled for today and later, followed by tasks without a date.",
       "storageKey": "todos:v2"
     }
   ],
